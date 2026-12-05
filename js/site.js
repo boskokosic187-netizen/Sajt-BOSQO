@@ -51,9 +51,19 @@
   let heroVisible = true;
   let heroOnScreen = true; // any of it in view (heroVisible flips a little earlier)
   const onLiteOff = []; // features that start when the visitor opts into motion
+  /* the hero's screens wait for a visitor: a move, a touch, a key or a scroll. A page that is
+     only loaded (a crawler, a speed test, a tab opened for later) gets no video at all; the
+     wall and the mobile reel rest on their stills until then */
+  const firstInput = new Promise((resolve) => {
+    const kinds = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'];
+    const opts = { capture: true, passive: true };
+    const go = () => { kinds.forEach((k) => removeEventListener(k, go, opts)); resolve(); };
+    kinds.forEach((k) => addEventListener(k, go, opts));
+  });
 
   /* ------------------------------------------------------------------ video */
-  function makeVideo(src) {
+  // preload 'none': a video loads nothing until it is played ('auto' only where one is cued ahead)
+  function makeVideo(src, preload = 'none') {
     const v = document.createElement('video');
     v.muted = true;
     v.defaultMuted = true;
@@ -62,7 +72,7 @@
     v.setAttribute('muted', '');
     v.setAttribute('playsinline', '');
     v.setAttribute('disablepictureinpicture', '');
-    v.preload = 'auto';
+    v.preload = preload;
     v.src = src;
     return v;
   }
@@ -841,10 +851,28 @@
       return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
     };
     const ownVideo = (t) => t.querySelector('video:not(.fx-static)');
+    /* a screen on the wall is small: it plays the 480 px copy of its loop (<name>-480.mp4)
+       when that covers its box at this screen's pixel density (object-fit: cover, so the
+       box's other side counts too), the full loop when it doesn't or there is no copy.
+       Opening the project brings the full loop in (sharpen) */
+    function tileSrc(t) {
+      const r = t.getBoundingClientRect();
+      const f = /(\d+):(\d+)/.exec(($('.ch__fmt', t) || {}).textContent || '');
+      const ar = f ? f[1] / f[2] : 16 / 9; // the loop's own shape, as its channel card names it
+      const side = ar >= 1 ? Math.max(r.width, r.height * ar) : Math.max(r.height, r.width / ar); // its long side on screen
+      return LOOPS + t.dataset.video + (side * (devicePixelRatio || 1) <= 480 ? '-480' : '') + '.mp4';
+    }
     function tileVideo(t) {
       let v = ownVideo(t);
       if (!v) {
-        v = makeVideo(LOOPS + t.dataset.video + '.mp4');
+        const src = tileSrc(t);
+        v = makeVideo(src);
+        if (src.endsWith('-480.mp4')) {
+          v.addEventListener('error', () => {
+            v.src = LOOPS + t.dataset.video + '.mp4';
+            if (live.includes(t) || held.includes(t)) play(v);
+          }, { once: true });
+        }
         v.addEventListener('playing', () => t.classList.add('has-video'));
         t.appendChild(v);
       }
@@ -867,7 +895,7 @@
     let staticV = null, staticTile = null, staticT = 0;
     function flashStatic(t) {
       if (!staticV) {
-        staticV = makeVideo(FX + 'static.mp4');
+        staticV = makeVideo(FX + 'static.mp4', 'auto');
         staticV.className = 'fx-static';
       }
       if (staticTile) staticTile.classList.remove('is-cut');
@@ -1020,12 +1048,14 @@
     });
 
     /* mobile: vertical reel behind the hero. The biggest file on the page, so it loads only
-       once the page has settled and the hero is in view; a data saver or a slow connection
-       keeps the poster (unless the visitor asked for motion with the lite chip). */
-    let reelReady = false, motionAsked = false;
+       once the page has settled, the visitor has touched or scrolled it and the hero is in
+       view; a data saver or a slow connection keeps the poster (unless the visitor asked for
+       motion with the lite chip). */
+    let reelReady = false, motionAsked = false, touched = false;
+    firstInput.then(() => { touched = true; startMobileReel(); });
     const slowNet = () => !!conn.saveData || /(^|-)[23]g$/.test(conn.effectiveType || '') || (conn.downlink > 0 && conn.downlink < 1);
     function startMobileReel() {
-      if (!reelReady || mqDesktop.matches || lite || !heroOnScreen) return;
+      if (!reelReady || !touched || mqDesktop.matches || lite || !heroOnScreen) return;
       if (slowNet() && !motionAsked) return;
       const box = $('.hero__reel');
       if (!box || box.querySelector('video')) return;
@@ -1289,7 +1319,7 @@
       };
       const makePreview = () => {
         if (pv) return;
-        pv = makeVideo(REEL + (scr.clientWidth > 1000 ? 'preview-1600' : 'preview') + '.mp4' + RV); // never past its own pixels
+        pv = makeVideo(REEL + (scr.clientWidth > 1000 ? 'preview-1600' : 'preview') + '.mp4' + RV, 'auto'); // never past its own pixels; cued ahead
         pv.setAttribute('aria-hidden', 'true');
         pv.tabIndex = -1;
         pv.addEventListener('loadedmetadata', () => { if (!talking) pv.currentTime = CH[2]; }, { once: true }); // the poster is this frame
@@ -1769,16 +1799,18 @@
     function cap(el, w, h) {
       Object.assign(el.style, { maxWidth: Math.round(w) + 'px', maxHeight: Math.round(h) + 'px', margin: 'auto' });
     }
-    // the screen's own loop came along at 960 px: on a big monitor the 1920 copy takes over, in step
+    // the screen's own loop came along at the wall's size (480 or 960 px): on the monitor the
+    // copy that fills it takes over, in step (960, or 1920 on a big monitor)
     function sharpen(p) {
       const m = p.mons[0], v = p.tv;
-      if (!v || !m.hd || p.tvOld || !needsHd(p.pgm)) return;
-      const hv = makeVideo(m.hd);
+      if (!v || p.tvOld || p.sharp) return;
+      const want = m.hd && needsHd(p.pgm) ? m.hd : m.src;
+      if ((v.currentSrc || v.src).endsWith(want)) return;
+      const hv = p.sharp = makeVideo(want, 'auto');
       hv.addEventListener('canplay', () => {
-        if (proj !== p || p.tv !== v || v.parentNode !== p.screen) return;
+        if (proj !== p || p.tv !== v) return;
         hv.currentTime = v.currentTime;
-        play(hv);
-        v.replaceWith(hv);
+        if (v.parentNode === p.screen) { play(hv); v.replaceWith(hv); } // else showOn puts it on with the loop
         v.pause();
         p.tvOld = v;   // the wall gets its own back on close
         p.tv = hv;
@@ -1789,7 +1821,7 @@
       hush(p.screen, p.slug);
       // the wall's own loop goes back on as it was
       const el = m.kind === 'loop' && p.tv ? p.tv : piece(m, p);
-      if (el === p.tv) play(el);
+      if (el === p.tv) { play(el); sharpen(p); }
       p.screen.replaceChildren(el);
       if (el.tagName === 'IFRAME') { const c = coach(p, el); if (c) p.screen.appendChild(c); }
       p.screen.className = 'mv__screen is-' + m.fit;
@@ -1808,7 +1840,11 @@
       const tpl = projTpl[slug];
       if (!tpl || proj) return;
       if (scrollY > 0) scrollTo({ top: 0, behavior: 'instant' });
-      const el = tpl.content.firstElementChild.cloneNode(true);
+      /* the project is built in this document. A clone made inside the template belongs to the
+         template's own inert document, and a playing video moved into it is reset (Chrome
+         reloads a media element that changes document): here the wall's loop carries on from
+         the frame it is on */
+      const el = document.importNode(tpl.content.firstElementChild, true);
       const p = proj = {
         slug, el, tile, tv: null, cur: 0,
         mons: JSON.parse($('script[data-mons]', el).textContent),
@@ -1827,7 +1863,8 @@
         $$('.tile.is-take').forEach((t) => t.classList.remove('is-take'));
         // the screen's loop carries on in the monitor, from the frame it is on
         const tv = tile && ownVideo(tile);
-        const running = tv && !tv.paused && p.mons[0].kind === 'loop' && tv.currentSrc.endsWith(p.mons[0].src);
+        const running = tv && !tv.paused && p.mons[0].kind === 'loop' &&
+          [p.mons[0].src, p.mons[0].src.replace(/\.mp4$/, '-480.mp4')].some((s) => tv.currentSrc.endsWith(s));
         stopDirector();
         if (running) { p.tv = tv; p.screen.replaceChildren(tv); play(tv); } else showOn(p, 0, false);
         hero.appendChild(el);
@@ -2011,10 +2048,11 @@
     });
     fontsReady.then(fitName);
     addEventListener('load', () => {
-      // the screens start playing 0.9 s after the page has loaded, and never before the intro is
-      // over: the first videos start decoding once the iris has closed, not while it moves
+      // the screens start playing once the visitor is there (firstInput), at the earliest 0.9 s
+      // after the page has loaded and never before the intro is over: the first videos start
+      // decoding once the iris has closed, not while it moves
       const settled = new Promise((r) => setTimeout(r, reduceMotion ? 0 : 900));
-      Promise.all([settled, introDone.then(() => new Promise((r) => setTimeout(r, introPlayed ? 250 : 0)))]).then(() => { startDirector(); setupFeed(); setupSpecLab(); });
+      Promise.all([settled, firstInput, introDone.then(() => new Promise((r) => setTimeout(r, introPlayed ? 250 : 0)))]).then(() => { startDirector(); setupFeed(); setupSpecLab(); });
       const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
       setTimeout(() => idle(() => { reelReady = true; startMobileReel(); }, { timeout: 3000 }), 900);
     });

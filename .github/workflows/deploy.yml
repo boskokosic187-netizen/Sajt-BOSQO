@@ -11,8 +11,30 @@ concurrency:
 
 jobs:
   deploy:
+    # only master is the site: a manual run on another branch must not publish that branch
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # pushes the built site to the live branch
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Build dist/ (public files only, every local link checked)
+        run: python3 -I tools/build_dist.py
+
+      - name: Publish dist/ as the live branch
+        # live = this master commit minus every file that isn't public. Its files are the same
+        # blobs as master's, so the push carries only new trees. The server checks out live.
+        run: |
+          set -euo pipefail
+          export GIT_INDEX_FILE="$RUNNER_TEMP/live.index"
+          git --work-tree=dist add --all
+          tree=$(git write-tree)
+          commit=$(git -c user.name="github-actions[bot]" \
+                       -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                       commit-tree "$tree" -p HEAD -m "live: public files of ${GITHUB_SHA::7}")
+          git push --force origin "$commit:refs/heads/live"
+
       - name: Trigger restricted deploy on VPS
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}

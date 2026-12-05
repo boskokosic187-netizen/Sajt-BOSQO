@@ -498,14 +498,14 @@ HEAD = """<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{title} — Boško Kosić</title>
+  <title>{title} | Boško Kosić</title>
   <meta name="description" content="{desc}">
   <meta name="theme-color" content="#0A0A0B">
   <link rel="canonical" href="{url}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Boško Kosić">
   <meta property="og:url" content="{url}">
-  <meta property="og:title" content="{title} — Boško Kosić">
+  <meta property="og:title" content="{title} | Boško Kosić">
   <meta property="og:description" content="{desc}">
   <meta property="og:image" content="{og}">
   <meta property="og:image:width" content="1200">
@@ -1475,7 +1475,7 @@ def render_ux(c, cases, media):
     extra = f'\n  <link rel="stylesheet" href="{R}css/case.css">\n  <script src="{R}js/case.js" defer></script>'
     og = og_image(c["slug"], [U[c["og"]]])
 
-    return (HEAD.format(title=E(c["title"]) + " — UX case study", desc=E(c["line"]), og=E(og), url=SITE + "work/" + c["slug"] + "/", R=R, extra=extra) + f"""
+    return (HEAD.format(title=E(c["title"]) + " UX case study", desc=E(c["line"]), og=E(og), url=SITE + "work/" + c["slug"] + "/", R=R, extra=extra) + f"""
 <body class="page-case page-story page-ux">
   <a class="skip" href="#case-main">Skip to content</a>
   <div class="field" aria-hidden="true"></div>
