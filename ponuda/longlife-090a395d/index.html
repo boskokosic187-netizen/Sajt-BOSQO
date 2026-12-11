@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Long Life – tinkture od gljiva (demo redizajna)</title>
+<meta name="description" content="Reiši, Lavlja griva, Kordiceps i Ćuranov rep – tinkture od gljiva, 50 ml.">
+<link rel="preload" href="fonts/Cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="seq/l/0000.webp" as="image" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" href="seq/p/0000.webp" as="image" media="(max-aspect-ratio: 1/1)">
+<style>
+@font-face { font-family: "Cormorant"; src: url(fonts/Cormorant.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url(fonts/Cormorant-Italic.woff2) format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url(fonts/Manrope.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --tlo: #0e0a07;          /* ivica kadra iz filma */
+  --tlo-2: #19110b;
+  --cilibar: #d98a2b;      /* tinktura na svetlu */
+  --cilibar-tamni: #a55f14;
+  --etiketa: #f1eadf;      /* papir etikete */
+  --etiketa-60: rgba(241, 234, 223, .66);
+  --mahagoni: #6e2217;     /* slovo „Reiši“ */
+  --ink: #2a1a10;
+  --serif: "Cormorant", serif;
+  --sans: "Manrope", sans-serif;
+  --pad: clamp(20px, 5vw, 72px);
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--tlo); color: var(--etiketa); font: 400 17px/1.6 var(--sans); -webkit-text-size-adjust: 100%; }
+body { min-height: 100svh; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--cilibar); outline-offset: 3px; }
+
+/* ---------- zaglavlje ---------- */
+.top {
+  position: fixed; inset: 0 0 auto 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px var(--pad);
+  background: linear-gradient(rgba(14,10,7,.72), rgba(14,10,7,0));
+}
+.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+.brand img { width: 38px; height: 38px; border-radius: 50%; }
+.brand span { font: 500 1.45rem/1 var(--serif); letter-spacing: .01em; }
+.top nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 32px); font-size: .92rem; }
+.top nav a { color: var(--etiketa-60); text-decoration: none; }
+.top nav a:hover { color: var(--etiketa); }
+.cart-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: none; border: 1px solid rgba(241,234,223,.28); border-radius: 999px; padding: 7px 14px;
+}
+.cart-btn b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1ch; }
+@media (max-width: 640px) { .top nav a { display: none; } }
+
+/* ---------- priča (sekvenca) ---------- */
+.story { position: relative; height: 640vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.stage canvas, .stage .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stage .poster { z-index: 0; }
+.stage canvas { z-index: 1; }
+.beat {
+  position: absolute; z-index: 2; left: var(--pad); bottom: clamp(56px, 12vh, 140px);
+  max-width: 30rem; opacity: 0; transform: translateY(14px);
+  transition: opacity .6s ease, transform .6s ease; pointer-events: none;
+}
+.beat.on { opacity: 1; transform: none; pointer-events: auto; }
+.beat h1, .beat h2 {
+  font: 300 clamp(2.7rem, 6.2vw, 5.6rem)/1.0 var(--serif); letter-spacing: -.012em; margin-bottom: .35em;
+  text-wrap: balance;
+}
+.beat p { color: var(--etiketa-60); max-width: 24rem; }
+.hint { position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: .8rem; color: var(--etiketa-60); transition: opacity .4s; }
+.hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 8px auto 0; background: linear-gradient(var(--etiketa-60), transparent); animation: kap 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes kap { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* kartica proizvoda u filmu */
+.beat.buy { left: auto; right: var(--pad); bottom: auto; top: 50%; transform: translateY(-46%); max-width: 21rem; }
+.beat.buy.on { transform: translateY(-50%); }
+.buy h2 { font-size: clamp(2.4rem, 4.4vw, 3.8rem); margin-bottom: .15em; }
+.buy .lat { font: italic 400 1.25rem/1.3 var(--serif); color: var(--etiketa-60); margin-bottom: 18px; }
+.price { font: 500 1.9rem/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.price small { font-size: .9rem; font-weight: 500; margin-left: 4px; }
+.add {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: 999px; padding: 15px 26px; margin-top: 18px;
+  background: var(--cilibar); color: #1b0f05; font-weight: 600; font-size: 1rem;
+  transition: background .2s;
+}
+.add:hover { background: #e79a3a; }
+.add:active { transform: translateY(1px); }
+.buy .note { font-size: .85rem; color: var(--etiketa-60); margin-top: 12px; }
+
+@media (max-aspect-ratio: 1/1) {
+  .beat { bottom: calc(clamp(56px, 10vh, 120px) + 64px); right: var(--pad); }
+  .beat h1, .beat h2 { font-size: clamp(2.4rem, 10.5vw, 3.6rem); }
+  .beat.buy { top: auto; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateY(14px); left: var(--pad); max-width: none; }
+  .beat.buy.on { transform: none; }
+  .beat.buy .add { display: none; }  /* na telefonu je dugme u traci na dnu */
+  .beat.buy h2 { font-size: 2.6rem; }
+  .beat::before { content: ""; position: absolute; inset: -40px calc(-1 * var(--pad)) -30px; z-index: -1; background: radial-gradient(ellipse at 30% 60%, rgba(14,10,7,.7), transparent 70%); }
+}
+
+/* statična verzija: smanjeno kretanje, ušteda podataka, slab uređaj */
+.static .story { height: auto; }
+.static .stage { position: relative; height: auto; overflow: visible; }
+.static .stage canvas, .static .stage .poster, .static .hint { display: none; }
+.static .beat { position: relative; inset: auto; transform: none; opacity: 1; max-width: none; padding: 0 var(--pad) 72px; }
+.static .beat.buy { top: auto; transform: none; }
+.static .beat::before { display: none; }
+.still { display: none; }
+.static .still { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; margin-bottom: 28px; }
+@media (max-aspect-ratio: 1/1) { .static .still { aspect-ratio: 4/5; } }
+
+/* ---------- prodavnica ---------- */
+.shop { background: var(--tlo-2); padding: clamp(80px, 12vw, 160px) var(--pad) clamp(64px, 9vw, 120px); }
+.shop > header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 24px 64px; align-items: end; margin-bottom: clamp(40px, 5vw, 64px); }
+.shop h2, .quiz h2 { font: 300 clamp(2.5rem, 5vw, 4.4rem)/1.02 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
+.shop > header p { color: var(--etiketa-60); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shop > header { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+.card { background: var(--bg); color: var(--ink); border-radius: 6px; padding: 0 22px 24px; display: flex; flex-direction: column; scroll-margin-top: 90px; transition: box-shadow .4s; }
+.card.flash { box-shadow: 0 0 0 3px var(--cilibar); }
+.card[data-id="reisi"] { --bg: #e9d6cb; --acc: #6e2217; }
+.card[data-id="lavlja-griva"] { --bg: #ece6d9; --acc: #5b4626; }
+.card[data-id="kordiceps"] { --bg: #f0d6bb; --acc: #b3501f; }
+.card[data-id="curanov-rep"] { --bg: #d9dcd5; --acc: #3e4a4c; }
+.card figure { margin: 0 -22px 6px; aspect-ratio: 686 / 760; overflow: hidden; border-radius: 6px 6px 0 0; }
+.card figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; mix-blend-mode: multiply; }
+.card h3 { font: 500 2.25rem/1 var(--serif); color: var(--acc); letter-spacing: -.005em; }
+.card .lat { font: italic 400 1.15rem/1.3 var(--serif); margin: 4px 0 12px; opacity: .8; }
+.card .desc { font-size: .95rem; line-height: 1.55; margin-bottom: 18px; }
+.packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: auto; border: 0; padding: 0; }
+.packs legend { font-size: .82rem; margin-bottom: 8px; opacity: .75; }
+.packs label { position: relative; text-align: center; border: 1px solid rgba(42,26,16,.22); border-radius: 999px; padding: 8px 4px; font-size: .9rem; cursor: pointer; }
+.packs input { position: absolute; opacity: 0; pointer-events: none; }
+.packs label:has(input:checked) { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.packs label:has(input:focus-visible) { outline: 2px solid var(--cilibar); outline-offset: 2px; }
+.card .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.card .price { font-size: 1.55rem; }
+.card .save { font-size: .85rem; color: var(--acc); font-weight: 600; min-height: 1.3em; }
+.card .add { width: 100%; margin-top: 14px; background: var(--ink); color: var(--bg); }
+.card .add:hover { background: #000; }
+.ship { margin-top: 36px; color: var(--etiketa-60); font-size: .95rem; }
+
+/* ---------- kviz ---------- */
+.quiz { padding: clamp(80px, 11vw, 150px) var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(40px, 7vw, 120px); align-items: start; }
+@media (max-width: 900px) { .quiz { grid-template-columns: 1fr; } }
+.quiz > div > p { color: var(--etiketa-60); margin-top: 18px; max-width: 28rem; }
+.opts { display: grid; gap: 10px; }
+.opts button {
+  text-align: left; background: none; border: 1px solid rgba(241,234,223,.22); border-radius: 6px;
+  padding: 18px 20px; font: 400 1.6rem/1.15 var(--serif); transition: border-color .2s, background .2s;
+}
+.opts button:hover { border-color: rgba(241,234,223,.5); }
+.opts button[aria-pressed="true"] { border-color: var(--cilibar); background: rgba(217,138,43,.1); }
+.answer { margin-top: 14px; display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center; padding: 16px; border-radius: 6px; background: var(--tlo-2); }
+.answer[hidden] { display: none; }
+.answer img { width: 96px; height: 120px; object-fit: cover; border-radius: 4px; background: #efefef; }
+.answer h3 { font: 500 1.9rem/1 var(--serif); margin-bottom: 6px; }
+.answer p { color: var(--etiketa-60); font-size: .95rem; margin-bottom: 10px; }
+.answer a { color: var(--cilibar); font-weight: 600; text-underline-offset: 3px; }
+
+footer { padding: 40px var(--pad) 120px; border-top: 1px solid rgba(241,234,223,.1); color: var(--etiketa-60); font-size: .85rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+/* ---------- traka za kupovinu (telefon) i obaveštenje ---------- */
+.bar {
+  position: fixed; z-index: 25; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  background: rgba(25,17,11,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(241,234,223,.12); border-radius: 999px; padding: 8px 8px 8px 20px;
+}
+.bar div { line-height: 1.25; font-size: .9rem; }
+.bar b { display: block; font: 500 1.25rem/1.1 var(--serif); }
+.bar .add { margin: 0; padding: 12px 20px; font-size: .92rem; }
+@media (max-width: 760px) { .bar { display: flex; } .hint { bottom: auto; top: 78px; } }
+.toast {
+  position: fixed; z-index: 30; right: var(--pad); top: 74px; max-width: 22rem;
+  background: var(--etiketa); color: var(--ink); border-radius: 6px; padding: 14px 18px; font-size: .92rem;
+  opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .3s; pointer-events: none;
+}
+.toast.on { opacity: 1; transform: none; }
+.toast b { display: block; }
+.toast .meter { height: 3px; background: rgba(42,26,16,.15); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+.toast .meter i { display: block; height: 100%; background: var(--cilibar-tamni); transition: width .5s; }
+@media (max-width: 760px) { .toast { left: 10px; right: 10px; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<script>
+  // statična verzija bez sekvence: smanjeno kretanje, ušteda podataka ili slab uređaj
+  (function () {
+    var c = navigator.connection || {};
+    var slab = (navigator.deviceMemory && navigator.deviceMemory < 3) || /2g/.test(c.effectiveType || "");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || c.saveData || slab || /[?&]staticno/.test(location.search))
+      document.documentElement.classList.add("static");
+  })();
+</script>
+
+<header class="top">
+  <a class="brand" href="#"><img src="img/logo.webp" alt="" width="38" height="38"><span>Long Life</span></a>
+  <nav>
+    <a href="#tinkture">Tinkture</a>
+    <a href="#izbor">Koju da izaberem</a>
+    <button class="cart-btn" type="button" aria-label="Korpa"><span>Korpa</span><b id="count">0</b></button>
+  </nav>
+</header>
+
+<main>
+  <section class="story" id="prica" aria-label="Od gljive do kapi">
+    <div class="stage">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="seq/p/0000.webp">
+        <img class="poster" src="seq/l/0000.webp" alt="" fetchpriority="high">
+      </picture>
+      <canvas id="seq" aria-hidden="true"></canvas>
+
+      <div class="beat on" data-from="0" data-to="30">
+        <picture class="still"><source media="(max-aspect-ratio: 1/1)" srcset="seq/p/0000.webp"><img src="seq/l/0000.webp" alt="Reiši gljive na mahovini" loading="lazy"></picture>
+        <h1>Sve počinje u&nbsp;šumi.</h1>
+        <p>Reiši raste polako, na starom drvetu. Njegov sjajni crveni šešir ljudi beru i&nbsp;čuvaju vekovima.</p>
+      </div>
+      <div class="beat" data-from="38" data-to="78">
+        <picture class="still"><source media="(max-aspect-ratio: 1/1)" srcset="seq/p/0066.webp"><img src="seq/l/0066.webp" alt="Zlatne spore ulaze u bočicu koja se puni" loading="lazy"></picture>
+        <h2>Iz gljive u&nbsp;bočicu.</h2>
+        <p>Ono najvrednije iz gljive završava u&nbsp;tinkturi od 50&nbsp;ml.</p>
+      </div>
+      <div class="beat buy" data-from="94" data-to="118">
+        <picture class="still"><source media="(max-aspect-ratio: 1/1)" srcset="seq/p/0104.webp"><img src="seq/l/0104.webp" alt="Bočica Reiši tinkture sa pipetom" loading="lazy"></picture>
+        <h2>Reiši tinktura</h2>
+        <p class="lat">Ganoderma lucidum, 50&nbsp;ml</p>
+        <div class="price">2.990<small>RSD</small></div>
+        <button class="add" type="button" data-add="reisi">Dodaj u&nbsp;korpu</button>
+        <p class="note">Tri bočice su 8.073&nbsp;RSD, uštedite 897&nbsp;RSD.</p>
+      </div>
+      <div class="beat" data-from="146" data-to="180">
+        <picture class="still"><source media="(max-aspect-ratio: 1/1)" srcset="seq/p/0172.webp"><img src="seq/l/0172.webp" alt="Kap tinkture pada u čašu vode" loading="lazy"></picture>
+        <h2>Par kapi u&nbsp;čaši vode.</h2>
+        <p>Svako jutro, isti mali ritual.</p>
+      </div>
+      <div class="hint" id="hint">Skrolujte polako</div>
+    </div>
+  </section>
+
+  <section class="shop" id="tinkture">
+    <header>
+      <h2>Četiri gljive, četiri tinkture.</h2>
+      <p>Svaka bočica ima 50&nbsp;ml i&nbsp;pipetu. Uzmite tri ili šest i&nbsp;plaćate manje po bočici.</p>
+    </header>
+    <div class="grid" id="grid"></div>
+    <p class="ship">Dostava je besplatna za porudžbine od 14.950&nbsp;RSD.</p>
+  </section>
+
+  <section class="quiz" id="izbor">
+    <div>
+      <h2>Koju gljivu da izaberem?</h2>
+      <p>Recite nam šta vam je najvažnije, pa vam pokazujemo odakle ljudi najčešće počinju.</p>
+    </div>
+    <div>
+      <div class="opts" id="opts" role="group" aria-label="Šta vam je najvažnije">
+        <button type="button" data-pick="reisi" aria-pressed="false">Miran dan i&nbsp;dobar san</button>
+        <button type="button" data-pick="lavlja-griva" aria-pressed="false">Fokus na poslu i&nbsp;učenju</button>
+        <button type="button" data-pick="kordiceps" aria-pressed="false">Trening i&nbsp;energija</button>
+        <button type="button" data-pick="curanov-rep" aria-pressed="false">Otpornost tokom zime</button>
+      </div>
+      <div class="answer" id="answer" hidden aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Long Life, tinkture od gljiva</span>
+  <span>Demo predloga redizajna, decembar 2026.</span>
+</footer>
+
+<div class="bar" id="bar">
+  <div><b>Reiši tinktura</b>2.990 RSD</div>
+  <button class="add" type="button" data-add="reisi">Dodaj u&nbsp;korpu</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const PRODUCTS = [
+  { id: "reisi", name: "Reiši", lat: "Ganoderma lucidum", desc: "Sjajna crvena gljiva sa starog drveta. Najpoznatija od svih, i prva koju ljudi probaju.", pick: "Ljudi koji traže miran dan najčešće počinju sa Reišijem." },
+  { id: "lavlja-griva", name: "Lavlja griva", lat: "Hericium erinaceus", desc: "Bela gljiva koja visi u slapovima mekih bodlji, kao griva.", pick: "Za fokus ljudi najčešće biraju Lavlju grivu." },
+  { id: "kordiceps", name: "Kordiceps", lat: "Cordyceps militaris", desc: "Narandžasta gljiva tankih plodova, ista ona koju vole sportisti.", pick: "Uz trening najčešće ide Kordiceps." },
+  { id: "curanov-rep", name: "Ćuranov rep", lat: "Trametes versicolor", desc: "Gljiva u prugama, raširena po panju kao rep ćurana.", pick: "Kad dođe zima, ljudi najčešće uzimaju Ćuranov rep." },
+];
+const PACKS = { 1: { price: 2990, save: 0 }, 3: { price: 8073, save: 897 }, 6: { price: 15249, save: 2691 } };
+const FREE = 14950;
+const money = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+// ---------- kartice ----------
+const grid = document.getElementById("grid");
+grid.innerHTML = PRODUCTS.map(p => `
+  <article class="card" id="p-${p.id}" data-id="${p.id}">
+    <figure><img src="img/${p.id}.webp" alt="Bočica ${p.name} tinkture, 50 ml" width="686" height="900" loading="lazy"></figure>
+    <h3>${p.name}</h3>
+    <p class="lat">${p.lat}</p>
+    <p class="desc">${p.desc}</p>
+    <fieldset class="packs">
+      <legend>Broj bočica</legend>
+      ${[1, 3, 6].map(n => `<label><input type="radio" name="pk-${p.id}" value="${n}" ${n === 1 ? "checked" : ""}>${n}</label>`).join("")}
+    </fieldset>
+    <div class="row"><div class="price"><span data-price>2.990</span><small>RSD</small></div><span class="save" data-save></span></div>
+    <button class="add" type="button" data-add="${p.id}">Dodaj u korpu</button>
+  </article>`).join("");
+grid.addEventListener("change", e => {
+  const card = e.target.closest(".card"); const n = +e.target.value;
+  card.querySelector("[data-price]").textContent = money(PACKS[n].price);
+  card.querySelector("[data-save]").textContent = PACKS[n].save ? `Uštedite ${money(PACKS[n].save)} RSD` : "";
+});
+
+// ---------- korpa (demo) ----------
+let items = 0, total = 0, tt;
+const toast = document.getElementById("toast");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-add]"); if (!b) return;
+  const p = PRODUCTS.find(x => x.id === b.dataset.add);
+  const card = b.closest(".card");
+  const n = card ? +card.querySelector("input:checked").value : 1;
+  items += n; total += PACKS[n].price;
+  document.getElementById("count").textContent = items;
+  const left = FREE - total;
+  toast.innerHTML = `<b>Dodato u korpu: ${p.name}, ${n === 1 ? "1 bočica" : n + " bočice"}</b>` +
+    (left > 0 ? `Još ${money(left)} RSD do besplatne dostave.` : "Dostava je besplatna.") +
+    `<div class="meter"><i style="width:${Math.min(100, total / FREE * 100)}%"></i></div>`;
+  toast.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("on"), 3200);
+});
+
+// ---------- kviz ----------
+const answer = document.getElementById("answer");
+document.getElementById("opts").addEventListener("click", e => {
+  const b = e.target.closest("[data-pick]"); if (!b) return;
+  document.querySelectorAll("#opts button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const p = PRODUCTS.find(x => x.id === b.dataset.pick);
+  answer.innerHTML = `<img src="img/${p.id}.webp" alt=""><div><h3>${p.name}</h3><p>${p.pick}</p><a href="#p-${p.id}" data-go="${p.id}">Pogledajte tinkturu</a></div>`;
+  answer.hidden = false;
+});
+answer.addEventListener("click", e => {
+  const a = e.target.closest("[data-go]"); if (!a) return;
+  const c = document.getElementById("p-" + a.dataset.go);
+  setTimeout(() => { c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); }, 500);
+});
+
+// ---------- sekvenca ----------
+(function () {
+  if (document.documentElement.classList.contains("static")) return;
+  const N = 180, story = document.querySelector(".story"), cv = document.getElementById("seq"), ctx = cv.getContext("2d");
+  const beats = [...document.querySelectorAll(".beat")], hint = document.getElementById("hint");
+  const mq = matchMedia("(max-aspect-ratio: 1/1)");
+  let set = null, frames = [], cur = 0, target = 0, drawn = -1;
+
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(innerWidth * d); cv.height = Math.round(cv.clientHeight * d); drawn = -1;
+  }
+  function load(kind) {
+    if (set === kind) return; set = kind; frames = new Array(N);
+    const order = [], seen = new Set();
+    for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < N; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
+    if (!seen.has(N - 1)) order.push(N - 1);
+    let k = 0; const mine = kind;
+    const next = () => {
+      if (set !== mine || k >= order.length) return;
+      const i = order[k++], im = new Image();
+      im.decoding = "async"; im.src = `seq/${kind}/${String(i).padStart(4, "0")}.webp`;
+      im.onload = () => { if (set === mine) { frames[i] = im; drawn = -1; } next(); };
+      im.onerror = next;
+    };
+    for (let c = 0; c < 6; c++) next();
+  }
+  function nearest(i) {
+    for (let d = 0; d < N; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; }
+    return null;
+  }
+  function draw(i) {
+    const im = nearest(i); if (!im) return;
+    const W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  function progress() {
+    const r = story.getBoundingClientRect(), len = r.height - innerHeight;
+    return Math.min(1, Math.max(0, -r.top / len));
+  }
+  function tick() {
+    target = progress() * (N - 1);
+    cur += (target - cur) * 0.2;
+    if (Math.abs(target - cur) < 0.05) cur = target;
+    const f = Math.round(cur);
+    if (f !== drawn) { draw(f); drawn = frames[f] ? f : -1; }
+    for (const b of beats) b.classList.toggle("on", f >= +b.dataset.from && f <= +b.dataset.to);
+    hint.style.opacity = f > 6 ? 0 : 1;
+    requestAnimationFrame(tick);
+  }
+  const start = () => { size(); load(mq.matches ? "p" : "l"); requestAnimationFrame(tick); };
+  addEventListener("resize", () => { size(); load(mq.matches ? "p" : "l"); });
+  // sekvenca se učitava tek kad je strana spremna; prvi kadar je već slika (poster)
+  if (document.readyState === "complete") start(); else addEventListener("load", start);
+})();
+</script>
+</body>
+</html>
