@@ -14,7 +14,7 @@
 ## Meta / SEO
 
 - **Title:** Boško Kosić, Visual & Motion Designer
-- **Description:** Belgrade-based visual and motion designer. Campaigns, key art and animation for education, gaming and Web3 brands, from social posts to city billboards.
+- **Description:** Belgrade-based motion and AI creative designer. Campaigns, ad creatives, key art and animation for education, gaming and Web3 brands, from feeds to billboards.
 - **OG title:** Boško Kosić: campaigns, key art & motion
 - **OG description:** 50+ billboards across Belgrade. Three years building a Web3 sports brand. See the work.
 
