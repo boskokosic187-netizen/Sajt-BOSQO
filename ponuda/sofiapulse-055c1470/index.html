@@ -88,10 +88,10 @@ h3{font-weight:800;font-stretch:75%;font-size:clamp(2rem,3.6vw,3.25rem);line-hei
 .how b{color:var(--text);font-weight:600}
 
 /* YouTube wall */
-.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}
-.wall li{display:grid;gap:9px;align-content:start}
-.wall li.big{grid-column:span 2;grid-row:span 2}
-.wall li.half{grid-column:span 2}
+/* seven equal screens: four, then three centred under them */
+.wall{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:26px 16px;list-style:none;margin:0;padding:0}
+.wall li{grid-column:span 2;display:grid;gap:10px;align-content:start}
+.wall li:nth-child(5){grid-column:2 / span 2}
 .yt{position:relative;display:block;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none}
 .yt img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--out),opacity .3s}
 .yt:hover img{transform:scale(1.03)}
@@ -99,12 +99,10 @@ h3{font-weight:800;font-stretch:75%;font-size:clamp(2rem,3.6vw,3.25rem);line-hei
   background:var(--rec) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%230a0a0b'/%3E%3C/svg%3E") center/26px no-repeat;
   transition:transform .25s var(--out)}
 .yt:hover::after{transform:scale(1.1)}
-.big .yt::after{width:64px;height:64px;background-size:36px;left:20px;bottom:20px}
 .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .yt.on::after{display:none}
-.cap{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:600;font-size:1rem;line-height:1.3}
-.cap span{color:var(--muted);font-weight:400;font-size:.875rem;white-space:nowrap}
-.big .cap{font-size:1.1875rem}
+.cap{display:grid;gap:2px;font-weight:600;font-size:1.0625rem;line-height:1.3}
+.cap span{color:var(--muted);font-weight:400;font-size:.875rem}
 
 /* 3D test */
 .bot{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
@@ -137,8 +135,9 @@ footer{padding-block:22px 36px;color:var(--muted);font-size:.875rem;border-top:1
   .open,.head,.film,.film:nth-of-type(even){grid-template-columns:1fr}
   .open{align-items:start}
   .film:nth-of-type(even) .screen{order:0}
-  .wall{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .wall li.big{grid-row:auto}
+  .wall{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wall li:nth-child(5){grid-column:span 2}
+  .wall li:nth-child(7){grid-column:2 / span 2}
   .row{grid-template-columns:1fr;gap:6px}
 }
 @media (max-width:620px){
@@ -148,7 +147,7 @@ footer{padding-block:22px 36px;color:var(--muted);font-size:.875rem;border-top:1
 }
 @media (max-width:460px){
   .wall{grid-template-columns:1fr}
-  .wall li.big,.wall li.half{grid-column:auto}
+  .wall li,.wall li:nth-child(5),.wall li:nth-child(7){grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -238,9 +237,9 @@ footer{padding-block:22px 36px;color:var(--muted);font-size:.875rem;border-top:1
       <p>Client work for Ballies, a Web3 sports gaming platform: launch promos, feature explainers and update announcements, turned around at product speed.</p>
     </div>
     <ul class="wall">
-      <li class="big">
+      <li>
         <a class="yt" href="https://youtu.be/IC6DA1O0cOw" data-id="IC6DA1O0cOw"><img src="yt-IC6DA1O0cOw.webp" width="1280" height="720" alt="Play: Ballies sports gaming platform promo" loading="lazy" decoding="async"></a>
-        <p class="cap">Ballies sports gaming platform <span>Platform promo</span></p>
+        <p class="cap">Ballies platform <span>Platform promo</span></p>
       </li>
       <li>
         <a class="yt" href="https://youtu.be/hw0DGKc1ly8" data-id="hw0DGKc1ly8"><img src="yt-hw0DGKc1ly8.webp" width="1280" height="720" alt="Play: Rookies promo video" loading="lazy" decoding="async"></a>
@@ -258,11 +257,11 @@ footer{padding-block:22px 36px;color:var(--muted);font-size:.875rem;border-top:1
         <a class="yt" href="https://youtu.be/jYv-1Z7NDwA" data-id="jYv-1Z7NDwA"><img src="yt-jYv-1Z7NDwA.webp" width="1280" height="720" alt="Play: Badges airdrop promo" loading="lazy" decoding="async"></a>
         <p class="cap">Badges <span>Airdrop promo</span></p>
       </li>
-      <li class="half">
+      <li>
         <a class="yt" href="https://youtu.be/P81xQpdxYCU" data-id="P81xQpdxYCU"><img src="yt-P81xQpdxYCU.webp" width="1280" height="720" alt="Play: Multiplayer mode announcement" loading="lazy" decoding="async"></a>
         <p class="cap">Multiplayer mode <span>Announcement</span></p>
       </li>
-      <li class="half">
+      <li>
         <a class="yt" href="https://youtu.be/CE-44C_QXns" data-id="CE-44C_QXns"><img src="yt-CE-44C_QXns.webp" width="1280" height="720" alt="Play: Badges and $BALL airdrop teaser" loading="lazy" decoding="async"></a>
         <p class="cap">Badges and $BALL airdrop <span>Teaser</span></p>
       </li>
@@ -320,7 +319,7 @@ footer{padding-block:22px 36px;color:var(--muted);font-size:.875rem;border-top:1
     <h2>Let&rsquo;s talk <em>next week</em></h2>
     <p class="lead">Send me a raw idea or a product demo and I&rsquo;ll show you what it becomes. Any day works for a call.</p>
     <div class="acts">
-      <a class="btn go" href="mailto:boskokosic187@gmail.com?subject=SofiaPulse%20call">Email Boško</a>
+      <a class="btn go" href="mailto:boskokosic187@gmail.com?subject=Re%3A%20Creative%20collaboration%20%E2%80%94%20SofiaPulse">Reply to our thread</a>
       <a class="btn" href="https://bosko.trif.rs/">See the full portfolio</a>
     </div>
   </div>
