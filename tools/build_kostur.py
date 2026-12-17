@@ -1,0 +1,322 @@
+"""Kostur redizajna 2027: studio (5 stanica) -> strana kategorije -> showcase.
+
+Čita izbor iz _sortiranje (kandidati.json + _skripte/seed.json), sprema medije u
+kostur/m/ i piše kostur/index.html + kostur/<kategorija>/index.html.
+
+  python tools/build_kostur.py          # sve
+  python tools/build_kostur.py --html   # samo strane, bez medija
+
+Video pregledi idu preko NVENC-a (grafička); slike preko Pillow-a (procesor).
+Ručni podaci o radovima (uloga, ideja, alati, linkovi) su u kostur/radovi.json:
+skripta ih ne briše, samo dopisuje nove radove.
+"""
+import json, os, subprocess, sys, html
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+SORT = ROOT / "_sortiranje"
+OUT = ROOT / "kostur"
+M = OUT / "m"
+HTML_ONLY = "--html" in sys.argv
+
+CATS = [  # slug, url, naziv, rečenica, rad za hero
+    ("motion", "motion", "Motion & Video", "Films, promos and loops cut to the beat, from the first frame to the final grade.", 2),
+    ("uiux", "uiux", "UI/UX", "Interfaces you can actually use: sites, shops and product screens.", 130),
+    ("aivideo", "ai-video", "AI Video", "Films directed with AI: Midjourney frames, Higgsfield shots, a real edit.", 1),
+    ("brending", "brending", "Branding", "Marks, systems and campaigns that hold together across every surface.", 52),
+    ("3d", "3d", "3D & CGI", "Characters, game assets and products built and lit in 3D.", 38),
+]
+CAT = {c[0]: c for c in CATS}
+
+# Naslovi na engleskom, vrsta rada (filter) i poznati podaci. Sve ostalo dopisuje Boško u radovi.json.
+OVR = {
+    1: dict(t="DEAD AIR — trailer", kind="Short film", tools="Midjourney · Higgsfield · Premiere", also=["motion"], case="/projects/deadair/"),
+    2: dict(t="BIGGER. — animated short", kind="Animated film", case="/projects/bigger/"),
+    3: dict(t="ACCORD — brand film", kind="Brand film", case="/projects/accord/"),
+    4: dict(t="UMBRA — brand film", kind="Brand film", case="/projects/umbra/"),
+    7: dict(t="ITS promo — AEBOT", kind="Social 9:16", client="ITS"),
+    8: dict(t="Cassa Realty — Reel “Who we are”", kind="Social 9:16"),
+    19: dict(t="FSU — pre-enrolment loop", kind="Loop"),
+    132: dict(t="WSG — MP", kind="Promo"), 133: dict(t="WSG — final", kind="Promo"),
+    134: dict(t="WSG — update promo", kind="Promo"), 135: dict(t="WSG — video 2", kind="Promo"),
+    130: dict(t="trif.rs — 3F Solutions website", kind="Website", link="https://trif.rs", scroll=True),
+    29: dict(t="APSIS — mobile", kind="Product UI", case="/work/apsis/"),
+    30: dict(t="APSIS — laptop", kind="Product UI", case="/work/apsis/"),
+    31: dict(t="APSIS — desk", kind="Product UI", case="/work/apsis/"),
+    32: dict(t="ACCORD — web shop", kind="E-commerce", case="/projects/accord/"),
+    35: dict(t="AEBOT — ITS mascot", kind="Character", tools="Blender"),
+    36: dict(t="AEBOT — turnaround", kind="Character", tools="Blender", scrub=True),
+    37: dict(t="AEBOT — wave", kind="Character", tools="Blender"),
+    38: dict(t="Crystal Dragon — game asset", kind="Game asset", tools="Hunyuan3D · Midjourney · Blender"),
+    40: dict(t="Scout Robot — game render", kind="Game asset"),
+    41: dict(t="ACCORD — packaging", kind="Product", case="/projects/accord/"),
+    52: dict(t="Nomad.ski — logo system", kind="Nomad.ski"),
+    53: dict(t="Cassa Realty — logo", kind="Cassa Realty"),
+    131: dict(t="Ballies — NFT collection", kind="Ballies", case="/work/ballies/"),
+    66: dict(t="Promo posters A3", kind="ITS · ITHS · FSU"),
+    129: dict(t="Milevina nedelja 2026", kind="ITS", client="ITS · ITHS"),
+    88: dict(t="20 years — jubilee packages", kind="ITS"), 90: dict(t="Blog — Game theory", kind="ITS"),
+    92: dict(t="Tolerance Day 2026", kind="ITS"), 96: dict(t="Annual pass-rate analysis", kind="ITS"),
+    101: dict(t="Schneider Electric Video Contest", kind="ITS"), 102: dict(t="Sony World Photography Student 2027", kind="ITS"),
+    105: dict(t="Adobe workshop — Kreativnost pre svega", kind="ITHS"), 113: dict(t="AI Priprema — mail", kind="ITHS"),
+    114: dict(t="PixelFrost 2026", kind="ITHS"), 115: dict(t="PixelFrost 2026 — series", kind="ITHS"),
+    67: dict(t="AI can’t build a strategy", kind="FSU"), 72: dict(t="Tolerance Day 2026", kind="FSU"),
+    80: dict(t="Eight agreements with architecture studios", kind="FSU"), 81: dict(t="Pogled iz blizine", kind="FSU"),
+    82: dict(t="Propter Omnia", kind="FSU"), 83: dict(t="Schneider Electric Video Contest", kind="FSU"),
+    84: dict(t="Sony World Photography Student 2027", kind="FSU"), 86: dict(t="WOLF congress 2026", kind="FSU"),
+    124: dict(t="Human Solidarity Day 2026", kind="FSU"), 125: dict(t="Human Rights Day 2026", kind="FSU"),
+    126: dict(t="Day of Persons with Disabilities", kind="FSU"), 127: dict(t="Volunteer Day 2026", kind="FSU"),
+    128: dict(t="NURDOR New Year stand", kind="FSU"),
+}
+BRANDS = ["Nomad.ski", "Cassa Realty", "Ballies", "ITS", "FSU", "ITHS"]
+ROLE = {"motion": "Direction · edit · motion", "uiux": "UI/UX design", "aivideo": "Direction · AI generation · edit",
+        "brending": "Identity & campaign design", "3d": "3D modelling · lighting · render"}
+
+
+def sh(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"FAIL {' '.join(map(str, cmd))[:200]}\n{r.stderr[-600:]}")
+    return r.stdout
+
+
+def probe(p):
+    o = sh(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+            "stream=width,height:format=duration", "-of", "json", p])
+    j = json.loads(o)
+    return j["streams"][0]["width"], j["streams"][0]["height"], float(j["format"]["duration"])
+
+
+def webp(src, dst, maxw, maxh=None):
+    if dst.exists():
+        return Image.open(dst).size
+    im = Image.open(src)
+    im = im.convert("RGB")
+    w, h = im.size
+    s = min(1, maxw / w, (maxh or 10**9) / h)
+    if s < 1:
+        im = im.resize((round(w * s), round(h * s)), Image.LANCZOS)
+    im.save(dst, "WEBP", quality=82, method=5)
+    return im.size
+
+
+NV = ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-b:v", "0", "-pix_fmt", "yuv420p",
+      "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"]
+
+
+def video(i, src, scrub=False):
+    w, h, d = probe(src)
+    full, loop, poster = M / f"{i}.mp4", M / f"{i}-loop.mp4", M / f"{i}-poster.webp"
+    sc = "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'"
+    if not full.exists():
+        if scrub:  # svaki frejm ključni, da prevlačenje bude glatko (6 s, x264 na procesoru je dovoljno brz)
+            sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, "-c:v", "libx264", "-crf", "26", "-g", "1",
+                "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(full)])
+        else:
+            sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, *NV, "-cq", "27",
+                "-c:a", "aac", "-b:a", "128k", str(full)])
+    if not loop.exists():
+        ss = 0 if d < 6 else d * 0.2
+        ls = "scale='if(gt(iw,ih),480,-2)':'if(gt(iw,ih),-2,480)'"
+        sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss:.2f}", "-i", src, "-t", "4", "-vf", ls, "-an",
+            *NV, "-cq", "30", str(loop)])
+    if not poster.exists():
+        sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(d * 0.2, d - 0.1):.2f}", "-i", src, "-frames:v", "1",
+            "-vf", "scale='if(gt(iw,ih),960,-2)':'if(gt(iw,ih),-2,960)'", "-c:v", "libwebp", "-q:v", "80", str(poster)])
+    return w, h
+
+
+def build_items():
+    k = json.loads((SORT / "kandidati.json").read_text(encoding="utf-8"))
+    seed = json.loads((SORT / "_skripte" / "seed.json").read_text(encoding="utf-8"))
+    rf = OUT / "radovi.json"
+    manual = json.loads(rf.read_text(encoding="utf-8")) if rf.exists() else {}
+    items = []
+    for sid, d in seed.items():
+        if not isinstance(d, dict) or d.get("v") != "y":
+            continue
+        i = int(sid)
+        it = k[i]
+        o = OVR.get(i, {})
+        cat = d["cat"]
+        p = it["path"].replace("\\", "/")
+        rec = dict(id=i, cat=cat, title=o.get("t", it["title"]), client=o.get("client", it["src"]),
+                   kind=o.get("kind", ""), year=2026, role=ROLE[cat], idea="", tools=o.get("tools", ""),
+                   link=o.get("link", ""), case=o.get("case", ""), also=o.get("also", []),
+                   scroll=o.get("scroll", False), scrub=o.get("scrub", False))
+        m = manual.get(str(i), {})
+        for f in ("title", "client", "kind", "year", "role", "idea", "tools", "link", "case"):
+            if m.get(f):
+                rec[f] = m[f]
+        manual[str(i)] = {f: rec[f] for f in ("title", "client", "kind", "year", "role", "idea", "tools", "link", "case")}
+        if p.startswith("http"):  # YouTube
+            yt = p.split("v=")[-1]
+            rec.update(type="yt", yt=yt, w=1920, h=1080)
+            if not HTML_ONLY:
+                webp(SORT / it["thumb"], M / f"{i}-card.webp", 720)
+            rec["card"] = f"{i}-card.webp"
+        elif it.get("video"):
+            rec["type"] = "video"
+            if not HTML_ONLY:
+                rec["w"], rec["h"] = video(i, p, rec["scrub"])
+            else:
+                rec["w"], rec["h"], _ = probe(p)
+            rec["card"] = f"{i}-poster.webp"
+        else:
+            rec["type"] = "img"
+            if not HTML_ONLY:
+                if rec["scroll"]:
+                    rec["w"], rec["h"] = webp(p, M / f"{i}-full.webp", 1440, 16000)
+                    with Image.open(M / f"{i}-full.webp") as im:  # hero = vrh strane 16:9, ne cela strana
+                        im.crop((0, 0, im.width, round(im.width * 9 / 16))).save(M / f"{i}-hero.webp", quality=82, method=6)
+                else:
+                    rec["w"], rec["h"] = webp(p, M / f"{i}-full.webp", 2000, 2000)
+                webp(p, M / f"{i}-card.webp", 720, 1200)
+            else:
+                rec["w"], rec["h"] = Image.open(M / f"{i}-full.webp").size
+            if rec["scroll"]:  # duga strana u delovima od 2000 px: jedna slika od 11000 px se ne iscrta
+                with Image.open(M / f"{i}-full.webp") as im:
+                    n = -(-im.height // 2000)
+                    for j in range(n):
+                        if not (M / f"{i}-s{j}.webp").exists():
+                            im.crop((0, j * 2000, im.width, min(im.height, (j + 1) * 2000))).save(M / f"{i}-s{j}.webp", quality=82, method=5)
+                rec["scroll"] = n
+            rec["card"] = f"{i}-card.webp"
+        items.append(rec)
+        print(f"  {cat:9} {i:4} {rec['type']:5} {rec['title']}")
+    for r in items:  # isti klijent u drugim kategorijama -> tagovi "Also in"
+        r["also"] = sorted({x["cat"] for x in items if x["client"] == r["client"] and x["cat"] != r["cat"]} | set(r["also"]))
+    rf.write_text(json.dumps(manual, ensure_ascii=False, indent=1), encoding="utf-8")
+    return items
+
+
+def page(title, desc, body, depth, cls):
+    up = "../" * depth
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{up}k.css">
+<script src="{up}k.js" defer></script>
+</head>
+<body class="{cls}">
+{body}
+</body>
+</html>
+"""
+
+
+def studio(items):
+    by = {c[0]: [x for x in items if x["cat"] == c[0]] for c in CATS}
+    st = []
+    for n, (slug, url, name, line, hero) in enumerate(CATS):
+        h = next(x for x in items if x["id"] == hero)
+        if h["type"] == "video":
+            scr = f'<video src="m/{h["id"]}-loop.mp4" poster="m/{h["card"]}" muted loop playsinline preload="none"></video>'
+        else:
+            src = f'{h["id"]}-hero.webp' if h["scroll"] else h["card"]
+            scr = f'<img src="m/{src}" alt="" decoding="async">'
+        st.append(f"""<a class="st st--{n}" href="{url}/" data-cat="{slug}" style="--x:{(12, 31, 50, 69, 88)[n]};--y:{(57, 51, 48, 51, 57)[n]}">
+  <span class="st__scr">{scr}</span>
+  <span class="st__lab"><b>{name}</b><small>{len(by[slug])} works</small></span>
+</a>""")
+    body = f"""<header class="bar">
+  <a class="bar__mark" href="/">Boško Kosić</a>
+  <span class="bar__onair"><i></i>On air</span>
+  <a class="bar__cta" href="/#contact">Contact</a>
+</header>
+<main class="studio" id="studio">
+  <h1 class="studio__h">Pick a station.</h1>
+  <div class="stage" aria-label="Studio">
+    <div class="stage__room" aria-hidden="true"><span class="stage__floor"></span><span class="stage__tag">Temporary studio · Unreal render replaces this</span></div>
+    <nav class="stage__st" aria-label="Categories">
+{chr(10).join(st)}
+    </nav>
+  </div>
+</main>"""
+    (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio"), encoding="utf-8")
+
+
+def category(slug, items):
+    _, url, name, line, hero = CAT[slug]
+    mine = [x for x in items if x["cat"] == slug]
+    mine.sort(key=lambda x: (x["id"] != hero, BRANDS.index(x["kind"]) if slug == "brending" and x["kind"] in BRANDS else 9))
+    h = mine[0]
+    if h["type"] == "video":
+        hm = f'<video src="../m/{h["id"]}.mp4" poster="../m/{h["card"]}" muted autoplay loop playsinline></video>'
+    elif h["type"] == "yt":
+        hm = f'<img src="../m/{h["card"]}" alt="">'
+    else:
+        hm = f'<img src="../m/{h["id"]}-{"hero" if h["scroll"] else "full"}.webp" alt="">'
+    kinds = []
+    for x in mine:
+        if x["kind"] and x["kind"] not in kinds:
+            kinds.append(x["kind"])
+    chips = "".join(f'<button type="button" class="chip" aria-pressed="false" data-k="{html.escape(k)}">{html.escape(k)}</button>' for k in kinds)
+    cur = ' aria-current="page"'
+    nav = "".join(f'<a href="../{c[1]}/"{cur if c[0] == slug else ""}>{c[2]}</a>' for c in CATS)
+    cards = []
+    for n, x in enumerate(mine):
+        ar = f'{x["w"]}/{x["h"]}'
+        cards.append(f"""<button type="button" class="card" data-n="{n}" data-k="{html.escape(x['kind'])}" style="--ar:{ar}">
+  <span class="card__m"><img src="../m/{x['card']}" alt="" loading="lazy" decoding="async"></span>
+  <span class="card__cap"><b>{html.escape(x['title'])}</b><small>{html.escape(x['client'])}</small></span>{'<i class="card__play" aria-hidden="true"></i>' if x['type'] != 'img' else ''}
+</button>""")
+    data = json.dumps([{k: v for k, v in x.items() if k != "cat"} | {"cat": x["cat"]} for x in mine], ensure_ascii=False)
+    cats = json.dumps({c[0]: [c[1], c[2]] for c in CATS}, ensure_ascii=False)
+    body = f"""<header class="bar">
+  <a class="bar__mark bar__back" href="../" data-back>← Studio</a>
+  <nav class="bar__nav" aria-label="Categories">{nav}</nav>
+  <a class="bar__cta" href="/#contact">Contact</a>
+</header>
+<main class="cat" data-cat="{slug}">
+  <div class="cat__head">
+    <h1 class="cat__h">{name}</h1>
+    <p class="cat__line">{line}</p>
+    <p class="cat__n">{len(mine)} works</p>
+  </div>
+  <figure class="cat__hero" data-n="0">{hm}</figure>
+  <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div>
+  <section class="wall" aria-label="Works">
+{chr(10).join(cards)}
+  </section>
+</main>
+<dialog class="sc" aria-label="Work">
+  <div class="sc__stage"></div>
+  <aside class="sc__side">
+    <p class="sc__kick"></p>
+    <h2 class="sc__t"></h2>
+    <dl class="sc__meta"></dl>
+    <p class="sc__idea"></p>
+    <div class="sc__tags"></div>
+    <div class="sc__acts"></div>
+  </aside>
+  <button type="button" class="sc__x" data-x aria-label="Close">Close <kbd>Esc</kbd></button>
+  <button type="button" class="sc__nav sc__prev" data-d="-1" aria-label="Previous work">←</button>
+  <button type="button" class="sc__nav sc__next" data-d="1" aria-label="Next work">→</button>
+</dialog>
+<script type="application/json" id="works">{data}</script>
+<script type="application/json" id="cats">{cats}</script>"""
+    d = OUT / url
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "index.html").write_text(page(f"{name} — Boško Kosić", line, body, 1, "is-cat"), encoding="utf-8")
+
+
+def main():
+    M.mkdir(parents=True, exist_ok=True)
+    items = build_items()
+    studio(items)
+    for c in CATS:
+        category(c[0], items)
+    print(f"OK: {len(items)} radova, {sum(f.stat().st_size for f in M.iterdir()) / 1e6:.1f} MB medija")
+
+
+if __name__ == "__main__":
+    main()
