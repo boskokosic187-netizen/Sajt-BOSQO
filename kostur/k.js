@@ -4,30 +4,179 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const ROOT = document.documentElement;
+// pagereveal je možda već prošao dok se skripta učitavala (glava ga hvata u window.__rev)
+const revealed = new Promise((r) => (window.__rev ? r(window.__rev) : addEventListener("pagereveal", r, { once: true })));
+const ready = (v, max = 4000) => (v.readyState >= 3 ? Promise.resolve() : Promise.race([new Promise((r) => v.addEventListener("canplay", r, { once: true })), wait(max)]));
+const S = document.body.classList.contains("is-studio") ? "m/studio/" : "../m/studio/";
+
 /* ---------- studio ---------- */
 if (document.body.classList.contains("is-studio")) {
-  for (const a of $$(".st")) {
-    const v = $("video", a);
-    const on = () => { if (v && !reduce) { v.preload = "auto"; v.play().catch(() => {}); } };
-    const off = () => v && v.pause();
-    a.addEventListener("pointerenter", on); a.addEventListener("focus", on);
-    a.addEventListener("pointerleave", off); a.addEventListener("blur", off);
-    // ekran stanice se u prelazu pretapa u hero strane kategorije
-    a.addEventListener("click", () => { $(".st__scr", a).style.viewTransitionName = "screen"; });
+  const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt");
+  const CNT = { motion: 1, ai: 1, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije
+  const T_END = 2;                                       // gde prelet ostavlja snimak na ekranu
+  const small = () => matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
+  const hv = Object.fromEntries($$(".hv").map((v) => [v.dataset.k, v]));
+  const ui = (k) => $$(`.hit[data-k="${k}"], .dock [data-k="${k}"]`);
+  let busy = false, hot = null, armed = null;
+  if (reduce) loop.pause();
+
+  // snimci za klik se učitavaju već na hover, da prelet krene bez čekanja
+  function arm(k) {
+    if (k === "bosko" || armed === k) return;
+    armed = k;
+    fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
+    if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4`; } else cnt.removeAttribute("src");
   }
-  // povratak iz kategorije: hero se vraća u ekran stanice iz koje je došao
-  addEventListener("pagereveal", (e) => {
-    const from = e.viewTransition && window.navigation?.activation?.from?.url;
-    if (!from) return;
-    const seg = new URL(from).pathname.split("/").filter(Boolean).pop();
-    const a = $$(".st").find((x) => x.getAttribute("href") === seg + "/");
-    if (!a) return;
-    const s = $(".st__scr", a);
-    s.style.viewTransitionName = "screen";
-    e.viewTransition.ready.catch(() => {});
-    e.viewTransition.finished.catch(() => {}).finally(() => (s.style.viewTransitionName = ""));
+  function heat(k) {
+    if (hot === k) return;
+    if (hot) {
+      ui(hot).forEach((e) => e.classList.remove("is-hot"));
+      const v = hv[hot];
+      v.classList.remove("on");
+      setTimeout(() => v.classList.contains("on") || v.pause(), 300);
+    }
+    hot = k;
+    if (!k || busy) return;
+    ui(k).forEach((e) => e.classList.add("is-hot"));
+    if (reduce || small()) return;
+    const v = hv[k];
+    v.preload = "auto";
+    v.currentTime = loop.currentTime % 4;                // hover snimak = prve 4 s petlje, isti kadar
+    v.play().then(() => hot === k && v.classList.add("on")).catch(() => {});
+  }
+  for (const el of $$(".hit, .dock [data-k]")) {
+    const k = el.dataset.k;
+    el.addEventListener("pointerenter", () => { heat(k); arm(k); });
+    el.addEventListener("pointerleave", () => heat(null));
+    el.addEventListener("focus", () => { heat(k); arm(k); });
+    el.addEventListener("blur", () => heat(null));
+    if (el.matches("a")) el.addEventListener("click", (e) => go(e, k, el.href));
+  }
+  // kad je studio miran, hover snimci se učitaju unapred
+  loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => Object.values(hv).forEach((v) => (v.preload = "auto")), { timeout: 3000 }), { once: true });
+
+  async function go(e, k, url) {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce || small() || !("onpagereveal" in window)) return;
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    arm(k); heat(null);
+    studio.classList.add("go");                           // natpisi i dock nestanu
+    await Promise.all([ready(fly), wait(200)]);
+    if (CNT[k]) cnt.currentTime = T_END;
+    fly.currentTime = 0;
+    scr.style.backgroundImage = "";
+    scr.classList.add("on");
+    try { await fly.play(); } catch { location.href = url; return; }
+    await new Promise((r) => fly.addEventListener("ended", r, { once: true }));   // kamera uleti u ekran
+    scr.style.backgroundImage = `url(${S}end-${k}.webp)`;
+    if (k === "3d") {                                     // udarac: kraj je crn, strana se otvara iz crnog
+      sessionStorage.setItem("k_in", JSON.stringify({ k, punch: 1 }));
+      location.href = url;
+      return;
+    }
+    if (CNT[k]) { cnt.play().catch(() => {}); cnt.classList.add("on"); }
+    scr.style.viewTransitionName = "screen";              // ekran se pretapa u hero strane
+    const save = () => sessionStorage.setItem("k_in", JSON.stringify({ k, t: CNT[k] ? cnt.currentTime : T_END }));
+    save();
+    addEventListener("pageswap", save, { once: true });
+    location.href = url;
+  }
+
+  // povratak iz kategorije: hero se vrati u ekran, pa kamera izleti nazad u studio
+  if (ROOT.dataset.back) {
+    const k = ROOT.dataset.back;
+    busy = true;
+    loop.pause(); loop.currentTime = 0;
+    fly.preload = "auto"; fly.src = `${S}back-${k}.mp4`;
+    const done = () => {
+      scr.classList.remove("on"); scr.style.backgroundImage = "";
+      delete ROOT.dataset.back;
+      busy = false; armed = null;
+      if (!reduce) loop.play().catch(() => {});
+    };
+    revealed.then(async (ev) => {
+      if (ev && ev.viewTransition) await ev.viewTransition.finished.catch(() => {});
+      scr.style.backgroundImage = `url(${S}end-${k}.webp)`;
+      scr.classList.add("on");
+      await ready(fly);
+      try { await fly.play(); } catch { return done(); }
+      fly.addEventListener("ended", done, { once: true });
+    });
+  }
+
+  // nazad iz istorije (bfcache): studio se vrati u mirno stanje
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    busy = false; armed = null;
+    studio.classList.remove("go");
+    scr.classList.remove("on"); cnt.classList.remove("on");
+    scr.style.viewTransitionName = ""; scr.style.backgroundImage = "";
+    fly.pause(); cnt.pause();
+    if (!reduce) loop.play().catch(() => {});
   });
-  addEventListener("pageshow", () => $$(".st__scr").forEach((s) => (s.style.viewTransitionName = "")));
+}
+
+/* ---------- dolazak na kategoriju i povratak u studio ---------- */
+if (document.body.classList.contains("is-cat")) {
+  const key = ROOT.dataset.page;
+  const hero = $(".cat__hero video");
+  const show = () => document.body.classList.add("show");
+  if (ROOT.dataset.in === "fly") {
+    if (hero) { hero.currentTime = +ROOT.dataset.t || 2; hero.play().catch(() => {}); }   // snimak nastavlja tamo gde je stao u studiju
+    revealed.then((ev) => setTimeout(show, ev && ev.viewTransition ? 380 : 0));
+  } else if (ROOT.dataset.in !== "punch") show();
+
+  // Scout (samo 3D): uleti posle udarca i ostane u desnoj koloni; senka i sjaj prate stopala
+  const bot = $("#bot");
+  if (bot) {
+    const bs = $("#bs"), bi = $("#bi"), sh = $(".sh", bot), gl = $(".gl", bot), blk = $("#blk");
+    const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);   // nema providan webm
+    const on = !safari && matchMedia("(min-width: 1101px)").matches;
+    if (!on) ROOT.classList.add("no-bot");
+    let idle = false;
+    const track = () => {
+      const T = window.STR, v = idle ? bi : bs, rows = T && T.seq[idle ? "i" : "s"];
+      if (rows) {
+        const n = Math.min(rows.length - 1, Math.floor(v.currentTime * 24)), f = rows[n].foot;
+        const k = idle ? 1 : Math.min(1, Math.max(0, (n - T.pb + 4) / 8));
+        if (f) for (const el of [sh, gl]) { el.style.left = (f[0] / T.w) * 100 + "%"; el.style.top = (f[1] / T.h) * 100 + "%"; el.style.opacity = k; }
+      }
+      requestAnimationFrame(track);
+    };
+    bs.addEventListener("ended", () => { idle = true; bi.currentTime = 0; bi.play().catch(() => {}); bi.style.opacity = 1; bs.style.opacity = 0; });
+    const start = () => {
+      if (!on) return;
+      if (reduce) { idle = true; bs.style.opacity = 0; bi.style.opacity = 1; track(); return; }
+      bs.play().catch(() => {}); track();
+    };
+    if (ROOT.dataset.in === "punch") {
+      (async () => {
+        if (on) await ready(bs, 1500);
+        start();
+        await wait(60);
+        blk.style.transition = "opacity .32s cubic-bezier(.3,0,.2,1)";   // pesnica se povlači, strana se otvara
+        blk.style.opacity = 0;
+        setTimeout(show, 420);
+      })();
+    } else start();
+  }
+
+  // ← Studio: hero se vrati u ekran stanice, pa kamera izleti u studio
+  for (const a of $$("[data-back]")) a.addEventListener("click", async (e) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce || !("onpagereveal" in window)) return;
+    e.preventDefault();
+    const ev = await revealed;                             // prelaz dolaska mora da se završi, inače Chrome prekine povratak
+    if (ev && ev.viewTransition) await ev.viewTransition.finished.catch(() => {});
+    if (scrollY > 4) {                                     // hero mora biti u kadru da bi se vratio u ekran
+      scrollTo({ top: 0, behavior: "smooth" });
+      await wait(450);
+    }
+    sessionStorage.setItem("k_back", key);
+    location.href = a.href;
+  });
 }
 
 /* ---------- kategorija ---------- */
@@ -62,7 +211,6 @@ if (document.body.classList.contains("is-cat")) {
     });
     c.addEventListener("pointerleave", () => { if (v) { v.pause(); c.classList.remove("is-on"); } });
   }
-  $(".cat__hero").addEventListener("click", () => open(0));
 
   const ratio = (w, h) => {
     const r = w / h, known = [[16 / 9, "16:9"], [9 / 16, "9:16"], [1, "1:1"], [4 / 5, "4:5"], [1200 / 630, "1.91:1"], [570 / 390, "Mail"], [16 / 10, "16:10"]];

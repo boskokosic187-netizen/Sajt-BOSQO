@@ -1,0 +1,75 @@
+"""Mediji UE studija za kostur: petlja, hoveri, preleti (i unazad), sadržaj ekrana, pozadina, Scout.
+Izvor je D:/UE/BOSQO_Hero (finalni renderi), izlaz kostur/m/studio/ (gitignore, kao ostatak kostur/m).
+  python tools/build_studio.py
+Web fajlovi idu kroz x264 na procesoru (pravilo: finalni web fajlovi ostaju x264, zbog veličine).
+Postojeći fajlovi se preskaču; obriši ga ako treba ponovo.
+"""
+import shutil, subprocess
+from pathlib import Path
+from PIL import Image, ImageEnhance, ImageFilter
+
+UE = Path("D:/UE/BOSQO_Hero")
+F = UE / "Renders/final"
+G = UE / "Import/ekrani/gotovo"
+OUT = Path(__file__).resolve().parent.parent / "kostur/m/studio"
+
+X264 = ["-c:v", "libx264", "-preset", "slow", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+
+
+def ff(dst, *args, crf=23, g=24, vf=None):
+    if dst.exists():
+        return
+    cmd = ["ffmpeg", "-y", "-v", "error", *args]
+    if vf:
+        cmd += ["-vf", vf]
+    cmd += [*X264, "-crf", str(crf), "-g", str(g), str(dst)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"FAIL {dst.name}\n{r.stderr[-800:]}")
+    print(f"  {dst.name:22} {dst.stat().st_size / 1e6:5.2f} MB")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    # petlja 20 s; ključni frejm svake sekunde, jer se posle hovera skače na 4,0 s
+    ff(OUT / "loop.mp4", "-i", F / "fin_hero_loop.mp4", crf=24)
+    for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
+        ff(OUT / f"hv-{n}.mp4", "-i", F / f"fin_hero_hv_{n}.mp4", crf=24)
+    # preleti: tamo i nazad; 3D ide sa udarcem (3dp), a nazad običnim preletom unazad
+    for n in ("motion", "ai", "uiux", "brand"):
+        ff(OUT / f"fly-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=22, g=12)
+        ff(OUT / f"back-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=22, g=12, vf="reverse")
+    ff(OUT / "fly-3d.mp4", "-i", F / "fin_klik_3dp.mp4", crf=22, g=12)
+    ff(OUT / "back-3d.mp4", "-i", F / "fin_klik_3d.mp4", crf=22, g=12, vf="reverse")
+    # sadržaj ekrana posle preleta (isti izvor i isto rastezanje kao u kompozitu, nastavlja od 2,0 s)
+    ff(OUT / "c-motion.mp4", "-i", G / "motion_loop_10s.mp4", crf=23)
+    ff(OUT / "c-ai.mp4", "-t", "10", "-i", G / "ai_loop_20s.mp4", crf=23, vf="scale=1920:1080,setsar=1")
+    ff(OUT / "c-uiux.mp4", "-i", G / "ui/ui_monitor_10s.mp4", crf=23)
+    # poslednji frejmovi preleta: poster sadržaja i prvi kadar povratka
+    for n, src in (("motion", "fin_klik_motion"), ("ai", "fin_klik_ai"), ("uiux", "fin_klik_uiux"),
+                   ("brand", "fin_klik_brand"), ("3d", "fin_klik_3d")):
+        p = OUT / f"end-{n}.webp"
+        if not p.exists():
+            Image.open(F / f"{src}_f47.png").convert("RGB").save(p, "WEBP", quality=84, method=6)
+    p = OUT / "loop.webp"
+    if not p.exists():
+        Image.open(F / "fin_hero_loop_f0.png").convert("RGB").save(p, "WEBP", quality=84, method=6)
+    # zamućen, zatamnjen studio za pozadinu strana kategorija
+    p = OUT / "bg.webp"
+    if not p.exists():
+        im = Image.open(F / "fin_hero_loop_f0.png").convert("RGB").crop((560, 150, 1840, 870)).resize((1600, 900), Image.LANCZOS)
+        im = im.filter(ImageFilter.GaussianBlur(70))
+        im = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(.32)).enhance(.8)
+        im.save(p, "WEBP", quality=80, method=6)
+    # Scout na strani 3D: ulazak i mirovanje (VP9 sa providnošću) + putanja stopala za senku
+    for a, b in (("fin_strana_s.webm", "scout-in.webm"), ("fin_strana_i.webm", "scout-idle.webm")):
+        if not (OUT / b).exists():
+            shutil.copyfile(F / a, OUT / b)
+    if not (OUT / "scout.js").exists():
+        shutil.copyfile(UE / "Renders/pregled_klik/prelaz_3d/strana.js", OUT / "scout.js")
+    print(f"OK {sum(f.stat().st_size for f in OUT.iterdir()) / 1e6:.1f} MB u {OUT}")
+
+
+if __name__ == "__main__":
+    main()

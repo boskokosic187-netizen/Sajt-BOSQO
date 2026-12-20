@@ -191,10 +191,20 @@ def build_items():
     return items
 
 
-def page(title, desc, body, depth, cls):
+# Rani skript u <head>: pročita zastavicu prelaza (studio -> kategorija ili nazad) pre prvog crtanja,
+# da strana od prvog kadra stoji u pravom stanju. Samo gde postoji pagereveal (prelaz između strana).
+EARLY = ("(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));"
+         "addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');"
+         "s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+         "if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}"
+         "if(b&&d.dataset.page==='studio')d.dataset.back=b;"
+         "addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();")
+
+
+def page(title, desc, body, depth, cls, key):
     up = "../" * depth
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="{key}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -203,6 +213,8 @@ def page(title, desc, body, depth, cls):
 <meta name="description" content="{html.escape(desc)}">
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{{navigation:auto}}</style>
+<script>{EARLY}</script>
 <link rel="stylesheet" href="{up}k.css">
 <script src="{up}k.js" defer></script>
 </head>
@@ -213,81 +225,112 @@ def page(title, desc, body, depth, cls):
 """
 
 
+# Stanice studija (UE render 1920x1080): ključ medija u m/studio, kategorija, zona klika u % kadra
+# (levo, gore, širina, visina; projektovani uglovi ekrana). Redosled = redosled u DOM-u: 3D posle Brendinga,
+# jer mu zona prelazi preko ugla zida sa posterima.
+STATIONS = [
+    ("brand", "brending", (18.0, 36.1, 19.8, 24.1)),
+    ("3d", "3d", (13.5, 55.0, 9.5, 18.0)),
+    ("ai", "aivideo", (38.7, 5.8, 22.5, 16.9)),
+    ("uiux", "uiux", (64.2, 33.7, 17.0, 18.7)),
+    ("motion", "motion", (77.8, 50.4, 18.1, 22.7)),
+]
+KEY = {slug: k for k, slug, _ in STATIONS}
+BOSKO = (41.0, 27.0, 18.0, 42.0)
+CONTENT = {"motion": "video", "ai": "video", "uiux": "video", "brand": "img", "3d": None}  # šta je na ekranu stanice
+
+
 def studio(items):
-    by = {c[0]: [x for x in items if x["cat"] == c[0]] for c in CATS}
-    st = []
-    for n, (slug, url, name, line, hero) in enumerate(CATS):
-        h = next(x for x in items if x["id"] == hero)
-        if h["type"] == "video":
-            scr = f'<video src="m/{h["id"]}-loop.mp4" poster="m/{h["card"]}" muted loop playsinline preload="none"></video>'
-        else:
-            src = f'{h["id"]}-hero.webp' if h["scroll"] else h["card"]
-            scr = f'<img src="m/{src}" alt="" decoding="async">'
-        st.append(f"""<a class="st st--{n}" href="{url}/" data-cat="{slug}" style="--x:{(12, 31, 50, 69, 88)[n]};--y:{(57, 51, 48, 51, 57)[n]}">
-  <span class="st__scr">{scr}</span>
-  <span class="st__lab"><b>{name}</b><small>{len(by[slug])} works</small></span>
-</a>""")
+    S = "m/studio/"
+    hv, hits = [], []
+    for k, slug, (x, y, w, h) in STATIONS:
+        _, url, name, _, _ = CAT[slug]
+        n = sum(1 for i in items if i["cat"] == slug)
+        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
+                    f'<span class="hit__lab"><b>{name}</b><small>{n} works</small></span></a>')
+    x, y, w, h = BOSKO
+    hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
+                   f'<span class="hit__lab"><b>Boško Kosić</b><small>About</small></span></button>')
+    for k in ("brand", "3d", "ai", "bosko", "uiux", "motion"):
+        hv.append(f'<video class="hv" data-k="{k}" src="{S}hv-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
+    order = ["motion", "uiux", "aivideo", "brending", "3d"]
+    dock = "".join(f'<a href="{CAT[c][1]}/" data-k="{KEY[c]}">{CAT[c][2]}</a>' for c in order)
     body = f"""<header class="bar">
   <a class="bar__mark" href="/">Boško Kosić</a>
   <span class="bar__onair"><i></i>On air</span>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
 <main class="studio" id="studio">
-  <h1 class="studio__h">Pick a station.</h1>
-  <div class="stage" aria-label="Studio">
-    <div class="stage__room" aria-hidden="true"><span class="stage__floor"></span><span class="stage__tag">Temporary studio · Unreal render replaces this</span></div>
-    <nav class="stage__st" aria-label="Categories">
-{chr(10).join(st)}
-    </nav>
+  <h1 class="vh">Boško Kosić — motion, UI/UX, AI video, branding and 3D</h1>
+  <div class="stage">
+    <video id="loop" src="{S}loop.mp4" poster="{S}loop.webp" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    {chr(10).join("    " + v for v in hv).strip()}
+    {chr(10).join("    " + v for v in hits).strip()}
+    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video></div>
   </div>
+  <nav class="dock" aria-label="Stations">{dock}<button type="button" data-k="bosko" data-about>About</button></nav>
 </main>"""
-    (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio"), encoding="utf-8")
+    (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio", "studio"), encoding="utf-8")
 
 
 def category(slug, items):
     _, url, name, line, hero = CAT[slug]
+    k = KEY[slug]
     mine = [x for x in items if x["cat"] == slug]
     mine.sort(key=lambda x: (x["id"] != hero, BRANDS.index(x["kind"]) if slug == "brending" and x["kind"] in BRANDS else 9))
-    h = mine[0]
-    if h["type"] == "video":
-        hm = f'<video src="../m/{h["id"]}.mp4" poster="../m/{h["card"]}" muted autoplay loop playsinline></video>'
-    elif h["type"] == "yt":
-        hm = f'<img src="../m/{h["card"]}" alt="">'
+    S = "../m/studio/"
+    if CONTENT[k] == "video":  # isti snimak koji je bio na ekranu u studiju: prelaz ga samo uveća
+        hm = f'<figure class="cat__hero"><video src="{S}c-{k}.mp4" poster="{S}end-{k}.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video></figure>'
+    elif CONTENT[k] == "img":
+        hm = f'<figure class="cat__hero"><img src="{S}end-{k}.webp" alt="" decoding="async"></figure>'
     else:
-        hm = f'<img src="../m/{h["id"]}-{"hero" if h["scroll"] else "full"}.webp" alt="">'
+        hm = ""
     kinds = []
     for x in mine:
         if x["kind"] and x["kind"] not in kinds:
             kinds.append(x["kind"])
-    chips = "".join(f'<button type="button" class="chip" aria-pressed="false" data-k="{html.escape(k)}">{html.escape(k)}</button>' for k in kinds)
+    chips = "".join(f'<button type="button" class="chip" aria-pressed="false" data-k="{html.escape(kk)}">{html.escape(kk)}</button>' for kk in kinds)
     cur = ' aria-current="page"'
     nav = "".join(f'<a href="../{c[1]}/"{cur if c[0] == slug else ""}>{c[2]}</a>' for c in CATS)
     cards = []
     for n, x in enumerate(mine):
         ar = f'{x["w"]}/{x["h"]}'
-        cards.append(f"""<button type="button" class="card" data-n="{n}" data-k="{html.escape(x['kind'])}" style="--ar:{ar}">
+        cards.append(f"""<button type="button" class="card rise" data-n="{n}" data-k="{html.escape(x['kind'])}" style="--ar:{ar};--d:{4 + min(n, 6)}">
   <span class="card__m"><img src="../m/{x['card']}" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>{html.escape(x['title'])}</b><small>{html.escape(x['client'])}</small></span>{'<i class="card__play" aria-hidden="true"></i>' if x['type'] != 'img' else ''}
 </button>""")
-    data = json.dumps([{k: v for k, v in x.items() if k != "cat"} | {"cat": x["cat"]} for x in mine], ensure_ascii=False)
+    data = json.dumps([{kk: v for kk, v in x.items() if kk != "cat"} | {"cat": x["cat"]} for x in mine], ensure_ascii=False)
     cats = json.dumps({c[0]: [c[1], c[2]] for c in CATS}, ensure_ascii=False)
+    aside = f"""<div class="cat__aside">
+      <p class="cat__line rise" style="--d:2">{line}<b>{len(mine)} works</b></p>
+      <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div>
+    </div>"""
+    bot = ""
+    if k == "3d":  # Scout uleti posle udarca i ostane u desnoj koloni (providan snimak, senka prati stopala)
+        bot = f"""
+<div class="stage" id="bot" aria-hidden="true"><span class="gl"></span><span class="sh"></span>
+  <video id="bs" src="{S}scout-in.webm" muted playsinline preload="auto"></video>
+  <video id="bi" src="{S}scout-idle.webm" muted playsinline loop preload="auto"></video>
+</div>
+<div id="blk" aria-hidden="true"></div>
+<script src="{S}scout.js" defer></script>"""
     body = f"""<header class="bar">
   <a class="bar__mark bar__back" href="../" data-back>← Studio</a>
   <nav class="bar__nav" aria-label="Categories">{nav}</nav>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
-<main class="cat" data-cat="{slug}">
-  <div class="cat__head">
-    <h1 class="cat__h">{name}</h1>
-    <p class="cat__line">{line}</p>
-    <p class="cat__n">{len(mine)} works</p>
+<div class="cat__bg" aria-hidden="true"></div>
+<main class="cat cat--{k}" data-cat="{slug}">
+  <h1 class="cat__h rise" style="--d:1">{name.replace(" & ", " &amp;&nbsp;")}</h1>
+  <div class="cat__first">
+    {hm}
+    {aside}
   </div>
-  <figure class="cat__hero" data-n="0">{hm}</figure>
-  <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div>
   <section class="wall" aria-label="Works">
 {chr(10).join(cards)}
   </section>
-</main>
+</main>{bot}
+<link rel="prefetch" href="{S}back-{k}.mp4">
 <dialog class="sc" aria-label="Work">
   <div class="sc__stage"></div>
   <aside class="sc__side">
@@ -306,7 +349,7 @@ def category(slug, items):
 <script type="application/json" id="cats">{cats}</script>"""
     d = OUT / url
     d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_text(page(f"{name} — Boško Kosić", line, body, 1, "is-cat"), encoding="utf-8")
+    (d / "index.html").write_text(page(f"{name} — Boško Kosić", line, body, 1, "is-cat", k), encoding="utf-8")
 
 
 def main():

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="3d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,8 @@
 <meta name="description" content="Characters, game assets and products built and lit in 3D.">
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}</style>
+<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
 <link rel="stylesheet" href="../k.css">
 <script src="../k.js" defer></script>
 </head>
@@ -17,41 +19,50 @@
   <nav class="bar__nav" aria-label="Categories"><a href="../motion/">Motion & Video</a><a href="../uiux/">UI/UX</a><a href="../ai-video/">AI Video</a><a href="../brending/">Branding</a><a href="../3d/" aria-current="page">3D & CGI</a></nav>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
-<main class="cat" data-cat="3d">
-  <div class="cat__head">
-    <h1 class="cat__h">3D & CGI</h1>
-    <p class="cat__line">Characters, game assets and products built and lit in 3D.</p>
-    <p class="cat__n">6 works</p>
+<div class="cat__bg" aria-hidden="true"></div>
+<main class="cat cat--3d" data-cat="3d">
+  <h1 class="cat__h rise" style="--d:1">3D &amp;&nbsp;CGI</h1>
+  <div class="cat__first">
+    
+    <div class="cat__aside">
+      <p class="cat__line rise" style="--d:2">Characters, game assets and products built and lit in 3D.<b>6 works</b></p>
+      <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Game asset">Game asset</button><button type="button" class="chip" aria-pressed="false" data-k="Character">Character</button><button type="button" class="chip" aria-pressed="false" data-k="Product">Product</button></div>
+    </div>
   </div>
-  <figure class="cat__hero" data-n="0"><video src="../m/38.mp4" poster="../m/38-poster.webp" muted autoplay loop playsinline></video></figure>
-  <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Game asset">Game asset</button><button type="button" class="chip" aria-pressed="false" data-k="Character">Character</button><button type="button" class="chip" aria-pressed="false" data-k="Product">Product</button></div>
   <section class="wall" aria-label="Works">
-<button type="button" class="card" data-n="0" data-k="Game asset" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="0" data-k="Game asset" style="--ar:1920/1080;--d:4">
   <span class="card__m"><img src="../m/38-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>Crystal Dragon — game asset</b><small>Igrica</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="1" data-k="Character" style="--ar:1600/2000">
+<button type="button" class="card rise" data-n="1" data-k="Character" style="--ar:1600/2000;--d:5">
   <span class="card__m"><img src="../m/35-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>AEBOT — ITS mascot</b><small>ITS</small></span>
 </button>
-<button type="button" class="card" data-n="2" data-k="Character" style="--ar:1080/1350">
+<button type="button" class="card rise" data-n="2" data-k="Character" style="--ar:1080/1350;--d:6">
   <span class="card__m"><img src="../m/36-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>AEBOT — turnaround</b><small>ITS</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="3" data-k="Character" style="--ar:1600/2000">
+<button type="button" class="card rise" data-n="3" data-k="Character" style="--ar:1600/2000;--d:7">
   <span class="card__m"><img src="../m/37-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>AEBOT — wave</b><small>ITS</small></span>
 </button>
-<button type="button" class="card" data-n="4" data-k="Game asset" style="--ar:2000/611">
+<button type="button" class="card rise" data-n="4" data-k="Game asset" style="--ar:2000/611;--d:8">
   <span class="card__m"><img src="../m/40-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>Scout Robot — game render</b><small>Igrica</small></span>
 </button>
-<button type="button" class="card" data-n="5" data-k="Product" style="--ar:2000/1333">
+<button type="button" class="card rise" data-n="5" data-k="Product" style="--ar:2000/1333;--d:9">
   <span class="card__m"><img src="../m/41-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>ACCORD — packaging</b><small>ACCORD</small></span>
 </button>
   </section>
 </main>
+<div class="stage" id="bot" aria-hidden="true"><span class="gl"></span><span class="sh"></span>
+  <video id="bs" src="../m/studio/scout-in.webm" muted playsinline preload="auto"></video>
+  <video id="bi" src="../m/studio/scout-idle.webm" muted playsinline loop preload="auto"></video>
+</div>
+<div id="blk" aria-hidden="true"></div>
+<script src="../m/studio/scout.js" defer></script>
+<link rel="prefetch" href="../m/studio/back-3d.mp4">
 <dialog class="sc" aria-label="Work">
   <div class="sc__stage"></div>
   <aside class="sc__side">

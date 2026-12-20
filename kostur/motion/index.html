@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="motion">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,8 @@
 <meta name="description" content="Films, promos and loops cut to the beat, from the first frame to the final grade.">
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}</style>
+<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
 <link rel="stylesheet" href="../k.css">
 <script src="../k.js" defer></script>
 </head>
@@ -17,57 +19,60 @@
   <nav class="bar__nav" aria-label="Categories"><a href="../motion/" aria-current="page">Motion & Video</a><a href="../uiux/">UI/UX</a><a href="../ai-video/">AI Video</a><a href="../brending/">Branding</a><a href="../3d/">3D & CGI</a></nav>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
-<main class="cat" data-cat="motion">
-  <div class="cat__head">
-    <h1 class="cat__h">Motion & Video</h1>
-    <p class="cat__line">Films, promos and loops cut to the beat, from the first frame to the final grade.</p>
-    <p class="cat__n">10 works</p>
+<div class="cat__bg" aria-hidden="true"></div>
+<main class="cat cat--motion" data-cat="motion">
+  <h1 class="cat__h rise" style="--d:1">Motion &amp;&nbsp;Video</h1>
+  <div class="cat__first">
+    <figure class="cat__hero"><video src="../m/studio/c-motion.mp4" poster="../m/studio/end-motion.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video></figure>
+    <div class="cat__aside">
+      <p class="cat__line rise" style="--d:2">Films, promos and loops cut to the beat, from the first frame to the final grade.<b>10 works</b></p>
+      <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Animated film">Animated film</button><button type="button" class="chip" aria-pressed="false" data-k="Brand film">Brand film</button><button type="button" class="chip" aria-pressed="false" data-k="Social 9:16">Social 9:16</button><button type="button" class="chip" aria-pressed="false" data-k="Loop">Loop</button><button type="button" class="chip" aria-pressed="false" data-k="Promo">Promo</button></div>
+    </div>
   </div>
-  <figure class="cat__hero" data-n="0"><video src="../m/2.mp4" poster="../m/2-poster.webp" muted autoplay loop playsinline></video></figure>
-  <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Animated film">Animated film</button><button type="button" class="chip" aria-pressed="false" data-k="Brand film">Brand film</button><button type="button" class="chip" aria-pressed="false" data-k="Social 9:16">Social 9:16</button><button type="button" class="chip" aria-pressed="false" data-k="Loop">Loop</button><button type="button" class="chip" aria-pressed="false" data-k="Promo">Promo</button></div>
   <section class="wall" aria-label="Works">
-<button type="button" class="card" data-n="0" data-k="Animated film" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="0" data-k="Animated film" style="--ar:1920/1080;--d:4">
   <span class="card__m"><img src="../m/2-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>BIGGER. — animated short</b><small>BIGGER.</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="1" data-k="Brand film" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="1" data-k="Brand film" style="--ar:1920/1080;--d:5">
   <span class="card__m"><img src="../m/3-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>ACCORD — brand film</b><small>ACCORD</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="2" data-k="Brand film" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="2" data-k="Brand film" style="--ar:1920/1080;--d:6">
   <span class="card__m"><img src="../m/4-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>UMBRA — brand film</b><small>UMBRA</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="3" data-k="Social 9:16" style="--ar:1080/1920">
+<button type="button" class="card rise" data-n="3" data-k="Social 9:16" style="--ar:1080/1920;--d:7">
   <span class="card__m"><img src="../m/7-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>ITS promo — AEBOT</b><small>ITS</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="4" data-k="Social 9:16" style="--ar:1080/1920">
+<button type="button" class="card rise" data-n="4" data-k="Social 9:16" style="--ar:1080/1920;--d:8">
   <span class="card__m"><img src="../m/8-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>Cassa Realty — Reel “Who we are”</b><small>Cassa Realty</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="5" data-k="Loop" style="--ar:1152/640">
+<button type="button" class="card rise" data-n="5" data-k="Loop" style="--ar:1152/640;--d:9">
   <span class="card__m"><img src="../m/19-poster.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>FSU — pre-enrolment loop</b><small>FSU</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="6" data-k="Promo" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="6" data-k="Promo" style="--ar:1920/1080;--d:10">
   <span class="card__m"><img src="../m/132-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>WSG — MP</b><small>Wall Street Games</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="7" data-k="Promo" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="7" data-k="Promo" style="--ar:1920/1080;--d:10">
   <span class="card__m"><img src="../m/133-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>WSG — final</b><small>Wall Street Games</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="8" data-k="Promo" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="8" data-k="Promo" style="--ar:1920/1080;--d:10">
   <span class="card__m"><img src="../m/134-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>WSG — update promo</b><small>Wall Street Games</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
-<button type="button" class="card" data-n="9" data-k="Promo" style="--ar:1920/1080">
+<button type="button" class="card rise" data-n="9" data-k="Promo" style="--ar:1920/1080;--d:10">
   <span class="card__m"><img src="../m/135-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>WSG — video 2</b><small>Wall Street Games</small></span><i class="card__play" aria-hidden="true"></i>
 </button>
   </section>
 </main>
+<link rel="prefetch" href="../m/studio/back-motion.mp4">
 <dialog class="sc" aria-label="Work">
   <div class="sc__stage"></div>
   <aside class="sc__side">

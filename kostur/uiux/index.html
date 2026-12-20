@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="uiux">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,6 +8,8 @@
 <meta name="description" content="Interfaces you can actually use: sites, shops and product screens.">
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}</style>
+<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
 <link rel="stylesheet" href="../k.css">
 <script src="../k.js" defer></script>
 </head>
@@ -17,37 +19,40 @@
   <nav class="bar__nav" aria-label="Categories"><a href="../motion/">Motion & Video</a><a href="../uiux/" aria-current="page">UI/UX</a><a href="../ai-video/">AI Video</a><a href="../brending/">Branding</a><a href="../3d/">3D & CGI</a></nav>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
-<main class="cat" data-cat="uiux">
-  <div class="cat__head">
-    <h1 class="cat__h">UI/UX</h1>
-    <p class="cat__line">Interfaces you can actually use: sites, shops and product screens.</p>
-    <p class="cat__n">5 works</p>
+<div class="cat__bg" aria-hidden="true"></div>
+<main class="cat cat--uiux" data-cat="uiux">
+  <h1 class="cat__h rise" style="--d:1">UI/UX</h1>
+  <div class="cat__first">
+    <figure class="cat__hero"><video src="../m/studio/c-uiux.mp4" poster="../m/studio/end-uiux.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video></figure>
+    <div class="cat__aside">
+      <p class="cat__line rise" style="--d:2">Interfaces you can actually use: sites, shops and product screens.<b>5 works</b></p>
+      <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Website">Website</button><button type="button" class="chip" aria-pressed="false" data-k="Product UI">Product UI</button><button type="button" class="chip" aria-pressed="false" data-k="E-commerce">E-commerce</button></div>
+    </div>
   </div>
-  <figure class="cat__hero" data-n="0"><img src="../m/130-hero.webp" alt=""></figure>
-  <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Website">Website</button><button type="button" class="chip" aria-pressed="false" data-k="Product UI">Product UI</button><button type="button" class="chip" aria-pressed="false" data-k="E-commerce">E-commerce</button></div>
   <section class="wall" aria-label="Works">
-<button type="button" class="card" data-n="0" data-k="Website" style="--ar:1440/11239">
+<button type="button" class="card rise" data-n="0" data-k="Website" style="--ar:1440/11239;--d:4">
   <span class="card__m"><img src="../m/130-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>trif.rs — 3F Solutions website</b><small>3F Solutions</small></span>
 </button>
-<button type="button" class="card" data-n="1" data-k="Product UI" style="--ar:960/1200">
+<button type="button" class="card rise" data-n="1" data-k="Product UI" style="--ar:960/1200;--d:5">
   <span class="card__m"><img src="../m/29-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>APSIS — mobile</b><small>APSIS</small></span>
 </button>
-<button type="button" class="card" data-n="2" data-k="Product UI" style="--ar:1456/816">
+<button type="button" class="card rise" data-n="2" data-k="Product UI" style="--ar:1456/816;--d:6">
   <span class="card__m"><img src="../m/30-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>APSIS — laptop</b><small>APSIS</small></span>
 </button>
-<button type="button" class="card" data-n="3" data-k="Product UI" style="--ar:1456/816">
+<button type="button" class="card rise" data-n="3" data-k="Product UI" style="--ar:1456/816;--d:7">
   <span class="card__m"><img src="../m/31-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>APSIS — desk</b><small>APSIS</small></span>
 </button>
-<button type="button" class="card" data-n="4" data-k="E-commerce" style="--ar:2000/1125">
+<button type="button" class="card rise" data-n="4" data-k="E-commerce" style="--ar:2000/1125;--d:8">
   <span class="card__m"><img src="../m/32-card.webp" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>ACCORD — web shop</b><small>ACCORD</small></span>
 </button>
   </section>
 </main>
+<link rel="prefetch" href="../m/studio/back-uiux.mp4">
 <dialog class="sc" aria-label="Work">
   <div class="sc__stage"></div>
   <aside class="sc__side">
