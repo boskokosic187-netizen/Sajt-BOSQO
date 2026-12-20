@@ -54,6 +54,37 @@ if (document.body.classList.contains("is-studio")) {
     el.addEventListener("blur", () => heat(null));
     if (el.matches("a")) el.addEventListener("click", (e) => go(e, k, el.href));
   }
+  // About: kamera stoji, dva ekrana uđu sa strane; zatvaranje je isti pokret unazad
+  const ab = $("#about");
+  const twoFrames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  async function openAbout() {
+    if (busy || ab.open) return;
+    heat(null);
+    ROOT.classList.add("ab-open");
+    ab.classList.remove("out");
+    ab.showModal();
+    await twoFrames();
+    ab.classList.add("in");
+  }
+  function shut() {
+    ab.classList.remove("in", "out");
+    ROOT.classList.remove("ab-open");
+    if (ab.open) ab.close();
+  }
+  async function closeAbout() {
+    if (!ab.open || ab.classList.contains("out")) return;
+    ab.classList.remove("in");
+    ab.classList.add("out");
+    await wait(reduce ? 220 : 620);
+    shut();
+  }
+  for (const b of $$("[data-about]")) b.addEventListener("click", openAbout);
+  $("[data-close]", ab).addEventListener("click", closeAbout);
+  ab.addEventListener("cancel", (e) => { e.preventDefault(); closeAbout(); });          // Esc
+  ab.addEventListener("click", (e) => { if (!e.target.closest(".ab__scr")) closeAbout(); });   // klik pored ekrana
+  ab.addEventListener("close", () => { ab.classList.remove("in", "out"); ROOT.classList.remove("ab-open"); });
+  if (location.hash === "#about") openAbout();
+
   // kad je studio miran, hover snimci se učitaju unapred
   loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => Object.values(hv).forEach((v) => (v.preload = "auto")), { timeout: 3000 }), { once: true });
 

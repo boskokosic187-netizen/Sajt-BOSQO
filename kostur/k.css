@@ -88,6 +88,71 @@ html[data-back="3d"] #scr { background-image: url(m/studio/end-3d.webp); }
   .dock a, .dock button { padding: 16px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; font: 800 30px/1 var(--f-disp); letter-spacing: -.02em; color: var(--text); }
 }
 
+/* ---------- About: dva ekrana uđu sa strane, studio se zatamni, Boško u sredini ostaje osvetljen ---------- */
+.ab { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: hidden; }
+.ab::backdrop { background: radial-gradient(ellipse 16% 34% at 50% 50%, rgba(5,5,6,.3), rgba(5,5,6,.86) 100%); opacity: 0; transition: opacity .5s var(--out); }
+.ab.in::backdrop { opacity: 1; }
+.ab__set { --h: min(86dvh, 1180px); display: flex; justify-content: space-between; align-items: center; gap: 24px; height: 100%; padding: 0 clamp(24px, 3.4vw, 64px); perspective: 1600px; }
+.ab__scr { position: relative; height: var(--h); margin: 0; padding: 9px; border-radius: 10px; background: #0c0c0e; transition: translate .8s var(--cut), rotate .8s var(--cut), opacity .3s; }
+.ab__scr--l { aspect-ratio: .6; translate: calc(-100% - 8vw) 0; rotate: y 24deg;
+  box-shadow: 0 0 0 1px rgba(102,238,216,.35), 0 0 48px -8px rgba(102,238,216,.45), 0 40px 90px -30px #000; }
+.ab__scr--r { display: flex; flex-direction: column; width: clamp(440px, 37vw, 860px); padding: clamp(22px, 2.6dvh, 46px) clamp(24px, 2.4vw, 58px); translate: calc(100% + 8vw) 0; rotate: y -24deg; overflow: auto; overscroll-behavior: contain; scrollbar-width: none;
+  background: radial-gradient(120% 60% at 100% 0%, rgba(255,77,31,.10), transparent 60%), #0c0c0e;
+  box-shadow: 0 0 0 1px rgba(255,140,80,.32), 0 0 48px -8px rgba(255,110,50,.38), 0 40px 90px -30px #000; }
+.ab.in .ab__scr { translate: 0 0; rotate: y 0deg; }
+.ab.in .ab__scr--r { transition-delay: .07s; }
+.ab.out .ab__scr--l { translate: calc(-100% - 8vw) 0; rotate: y 24deg; transition-timing-function: cubic-bezier(.6, 0, .9, .4); transition-duration: .55s; }
+.ab.out .ab__scr--r { translate: calc(100% + 8vw) 0; rotate: y -24deg; transition-timing-function: cubic-bezier(.6, 0, .9, .4); transition-duration: .55s; transition-delay: 0s; }
+.ab.out::backdrop { opacity: 0; transition-duration: .45s; }
+/* levo: portret na LED panelu */
+.ab__scr--l picture, .ab__scr--l img { width: 100%; height: 100%; }
+.ab__scr--l img { object-fit: cover; object-position: 50% 38%; border-radius: 4px; filter: contrast(1.04) brightness(.94); }
+.ab__scr--l::after { content: ""; position: absolute; inset: 9px; border-radius: 4px; pointer-events: none;
+  background: radial-gradient(circle, transparent 42%, rgba(0,0,0,.2) 72%) 0 0 / 3px 3px, linear-gradient(transparent 60%, rgba(5,5,6,.55)); }
+.ab__lt { position: absolute; z-index: 1; left: 9px; right: 9px; bottom: 9px; display: grid; gap: 3px; padding: 16px 18px 15px; border-radius: 0 0 4px 4px; }
+.ab__lt b { font: 800 clamp(20px, 1.6vw, 34px)/1 var(--f-disp); letter-spacing: -.01em; }
+.ab__lt span { font-size: clamp(12px, 1.05dvh, 15px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
+/* desno: ko je, šta radi, iskustvo, klijenti, kontakt */
+.ab__x { position: absolute; top: 14px; right: 14px; padding: 7px 13px; border: 1px solid var(--line-2); border-radius: 99px; background: none; font-size: clamp(13px, 1.05dvh, 16px); cursor: pointer; }
+.ab__x:hover { border-color: var(--text); }
+.ab__k { margin: 0 0 12px; font-size: clamp(12px, 1.05dvh, 15px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
+.ab__h { margin: 0 0 14px; padding-right: 64px; font: 800 clamp(26px, min(2.25vw, 4.3dvh), 62px)/1 var(--f-disp); letter-spacing: -.025em; text-wrap: balance; }
+.ab__lead { margin: 0 0 clamp(12px, 2dvh, 22px); max-width: 46ch; font-size: clamp(15px, 1.75dvh, 23px); line-height: 1.45; color: #d6d2cb; text-wrap: pretty; }
+.ab__t { margin: auto 0 8px; font-size: clamp(12px, 1.05dvh, 15px); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ab__xp { margin: 0 0 clamp(10px, 1.8dvh, 20px); padding: 0; list-style: none; }
+.ab__xp li { display: grid; grid-template-columns: 6.6em 1fr; column-gap: 12px; padding: clamp(6px, 1.05dvh, 14px) 0; border-top: 1px solid var(--line); font-size: clamp(13px, 1.45dvh, 20px); line-height: 1.3; }
+.ab__xp time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ab__xp p { margin: 0; }
+.ab__xp b { font-weight: 600; }
+.ab__xp span { margin-left: .35em; color: var(--muted); }
+.ab__cl { display: flex; flex-wrap: wrap; gap: 3px 16px; margin: 0 0 clamp(12px, 2dvh, 22px); padding: 0; list-style: none; font-size: clamp(13px, 1.45dvh, 20px); line-height: 1.45; color: #c9c5be; }
+.ab__ct { margin-top: auto; padding-top: clamp(14px, 2dvh, 20px); border-top: 1px solid var(--line-2); }
+.ab__ct p { margin: 0 0 14px; font-size: clamp(13px, 1.3dvh, 18px); line-height: 1.45; color: var(--muted); }
+.ab__ct p b { display: block; margin-bottom: 4px; font: 800 clamp(19px, min(1.5vw, 2.6dvh), 32px)/1.1 var(--f-disp); letter-spacing: -.01em; color: var(--text); }
+.ab__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ab__btns a { padding: clamp(10px, 1dvh, 14px) clamp(16px, 1.4dvh, 22px); border: 1px solid var(--line-2); border-radius: 99px; font-size: clamp(14px, 1.25dvh, 18px); text-decoration: none; transition: border-color .2s, background .2s; }
+.ab__btns a:hover { border-color: var(--text); }
+.ab__btns .ab__mail { border-color: var(--rec); background: var(--rec); color: #120a07; font-weight: 600; }
+.ab__btns .ab__mail:hover { background: #ff6a40; border-color: #ff6a40; }
+html.ab-open .dock, html.ab-open .hit { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ab__scr, .ab.out .ab__scr { translate: 0 0 !important; rotate: none !important; opacity: 0; transition: opacity .2s !important; }
+  .ab.in .ab__scr { opacity: 1; }
+  .ab.out .ab__scr { opacity: 0; }
+}
+/* uzan ekran: ekrani jedan ispod drugog, skrol */
+@media (max-width: 1000px), (max-aspect-ratio: 5/4) {
+  .ab { overflow: auto; }
+  .ab::backdrop { background: rgba(5,5,6,.92); }
+  .ab__set { flex-direction: column; justify-content: flex-start; height: auto; min-height: 100%; padding: 20px var(--pad) 40px; perspective: none; }
+  .ab__scr { height: auto; }
+  .ab__scr--l { width: min(100%, 420px); aspect-ratio: .75; }
+  .ab__scr--r { width: min(100%, 620px); overflow: visible; }
+  .ab__scr--l, .ab.out .ab__scr--l { translate: 0 -40px; rotate: none; opacity: 0; }
+  .ab__scr--r, .ab.out .ab__scr--r { translate: 0 60px; rotate: none; opacity: 0; }
+  .ab.in .ab__scr { opacity: 1; }
+}
+
 /* ---------- kategorija ---------- */
 .cat__bg { position: fixed; inset: 0; z-index: -1;
   background: radial-gradient(120% 90% at 50% 30%, transparent 30%, rgba(10,10,11,.75) 100%), linear-gradient(transparent 55%, rgba(10,10,11,.9)), #0a0a0b url(m/studio/bg.webp) center / cover; }

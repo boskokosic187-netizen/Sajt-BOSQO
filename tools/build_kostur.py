@@ -240,6 +240,44 @@ BOSKO = (41.0, 27.0, 18.0, 42.0)
 CONTENT = {"motion": "video", "ai": "video", "uiux": "video", "brand": "img", "3d": None}  # šta je na ekranu stanice
 
 
+# About: klik na Boška ne pomera kameru; dva ekrana uđu sa strane, studio se zatamni
+XP = [("2024–now", "Campaign &amp; Motion Designer", "ITS · ITHS · FSU"),
+      ("2024–now", "Teaching Assistant, Graphic Design", "ITS Belgrade"),
+      ("2023–2026", "Digital Artist", "Ballies · Web3 sports"),
+      ("2020–now", "Freelance Visual &amp; Motion Designer", "Brands and studios")]
+CLIENTS = ["Faculty of Contemporary Arts", "Information Technology School", "IT High School", "Ballies", "BeClutch",
+           "Wall Street Games", "LINK Group", "ArmaBeton", "Baby Boo", "micro1", "Telegraf"]
+ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
+  <div class="ab__set">
+    <figure class="ab__scr ab__scr--l">
+      <picture>
+        <source type="image/avif" srcset="/media/stills/portrait-480.avif 480w, /media/stills/portrait-960.avif 960w" sizes="30vw">
+        <img src="/media/stills/portrait-960.webp" srcset="/media/stills/portrait-480.webp 480w, /media/stills/portrait-960.webp 960w" sizes="30vw" alt="Boško Kosić sketching a logo on a tablet at his desk" width="960" height="1757" decoding="async">
+      </picture>
+      <figcaption class="ab__lt"><b>Boško Kosić</b><span>Belgrade, Serbia · CET</span></figcaption>
+    </figure>
+    <section class="ab__scr ab__scr--r">
+      <button type="button" class="ab__x" data-close>Close</button>
+      <p class="ab__k">Motion &amp; AI Creative Designer</p>
+      <h2 class="ab__h" id="ab-h">Designer who animates.<br>Animator who designs.</h2>
+      <p class="ab__lead">5+ years of work that has to perform: in feeds, in inboxes and on 50+ billboards across Belgrade.</p>
+      <h3 class="ab__t">Experience</h3>
+      <ol class="ab__xp">{"".join(f"<li><time>{t}</time><p><b>{r}</b> <span>{c}</span></p></li>" for t, r, c in XP)}</ol>
+      <h3 class="ab__t">Clients</h3>
+      <ul class="ab__cl">{"".join(f"<li>{c}</li>" for c in CLIENTS)}</ul>
+      <div class="ab__ct">
+        <p><b>Got a brief? Let’s make it move.</b>Full-time, remote or freelance. CET (UTC+1), 4h overlap with US East.</p>
+        <div class="ab__btns">
+          <a class="ab__mail" href="mailto:boskokosic187@gmail.com?subject=Project%20brief">boskokosic187@gmail.com</a>
+          <a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="/media/cv/Bosko-Kosic-CV.pdf" download>CV ↓</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</dialog>"""
+
+
 def studio(items):
     S = "m/studio/"
     hv, hits = [], []
@@ -269,7 +307,8 @@ def studio(items):
     <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video></div>
   </div>
   <nav class="dock" aria-label="Stations">{dock}<button type="button" data-k="bosko" data-about>About</button></nav>
-</main>"""
+</main>
+{ABOUT}"""
     (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio", "studio"), encoding="utf-8")
 
 
