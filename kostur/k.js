@@ -29,19 +29,25 @@ if (document.body.classList.contains("is-studio")) {
     fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
     if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4`; } else cnt.removeAttribute("src");
   }
-  function heat(k) {
-    if (hot === k) return;
-    if (hot) {
-      ui(hot).forEach((e) => e.classList.remove("is-hot"));
-      const v = hv[hot];
-      v.classList.remove("on");
-      setTimeout(() => v.classList.contains("on") || v.pause(), 300);
+  // hover snimak se gasi pretapanjem; pauza tek kad se pretapanje završi
+  const stop = (v) => { v.classList.remove("on"); v.loop = true; setTimeout(() => v.classList.contains("on") || v.pause(), 300); };
+  for (const v of Object.values(hv)) v.addEventListener("ended", () => stop(v));
+  // now: prelet i About gase hover odmah; inače odlazak pusti snimak da odigra krug do kraja
+  function heat(k, now = false) {
+    if (hot === k && !now) return;
+    if (hot) ui(hot).forEach((e) => e.classList.remove("is-hot"));
+    for (const [j, v] of Object.entries(hv)) {
+      if (j === k || v.paused) continue;
+      if (!now && !k && v.classList.contains("on")) v.loop = false;   // kraj snimka = isti kadar kao petlja
+      else stop(v);
     }
     hot = k;
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
     if (reduce || small()) return;
     const v = hv[k];
+    v.loop = true;
+    if (v.classList.contains("on") && !v.paused) return;  // vratio se dok se krug završava: snimak samo nastavi
     v.preload = "auto";
     v.currentTime = loop.currentTime % 4;                // hover snimak = prve 4 s petlje, isti kadar
     v.play().then(() => hot === k && v.classList.add("on")).catch(() => {});
@@ -59,7 +65,7 @@ if (document.body.classList.contains("is-studio")) {
   const twoFrames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   async function openAbout() {
     if (busy || ab.open) return;
-    heat(null);
+    heat(null, true);
     ROOT.classList.add("ab-open");
     ab.classList.remove("out");
     ab.showModal();
@@ -93,7 +99,7 @@ if (document.body.classList.contains("is-studio")) {
     e.preventDefault();
     if (busy) return;
     busy = true;
-    arm(k); heat(null);
+    arm(k); heat(null, true);
     studio.classList.add("go");                           // natpisi i dock nestanu
     await Promise.all([ready(fly), wait(200)]);
     if (CNT[k]) cnt.currentTime = T_END;
