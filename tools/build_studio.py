@@ -55,6 +55,12 @@ def main():
     p = OUT / "loop.webp"
     if not p.exists():
         Image.open(F / "fin_hero_loop_f0.png").convert("RGB").save(p, "WEBP", quality=84, method=6)
+    # pločice brenda: čista mreža na kraju preleta i u heroju strane Brending (800 px, bez uvećanja do 2560)
+    (OUT / "b").mkdir(exist_ok=True)
+    for src in sorted((G / "brand").glob("b_*.png")):
+        p = OUT / "b" / f"{src.stem}.webp"
+        if not p.exists():
+            Image.open(src).convert("RGB").resize((800, 800), Image.LANCZOS).save(p, "WEBP", quality=82, method=6)
     # zamućen, zatamnjen studio za pozadinu strana kategorija
     p = OUT / "bg.webp"
     if not p.exists():

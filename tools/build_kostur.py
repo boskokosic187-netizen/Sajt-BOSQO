@@ -237,7 +237,24 @@ STATIONS = [
 ]
 KEY = {slug: k for k, slug, _ in STATIONS}
 BOSKO = (41.0, 27.0, 18.0, 42.0)
-CONTENT = {"motion": "video", "ai": "video", "uiux": "video", "brand": "img", "3d": None}  # šta je na ekranu stanice
+CONTENT = {"motion": "video", "ai": "video", "uiux": "video", "brand": "grid", "3d": None}  # šta je na ekranu stanice
+
+# Brending: šest pločica zida kao čista mreža. Na kraju preleta pločice iz kadra (x, y, w, h u px kadra 1920×1080,
+# izmereno na end-brand) pređu u ravnomernu mrežu dok se studio oko njih ugasi; ista mreža je hero strane.
+BW_AT = [(150, 22, 518, 494), (725, 46, 470, 470), (1252, 10, 518, 506),
+         (150, 565, 518, 497), (725, 563, 470, 480), (1252, 565, 518, 497)]
+BW_FACE = ["b_1_kutija", "b_2_majica", "b_3_pin", "b_4_poster", "b_5_post", "b_6_figura"]
+
+
+def bgrid(S, flat=False):
+    pc = lambda v, d: f"{v / d * 100:.3f}%"
+    tiles = []
+    for i, ((x, y, w, h), f) in enumerate(zip(BW_AT, BW_FACE)):
+        X, Y = 150 + (i % 3) * 559, 40 + (i // 3) * 523          # mreža: 502×476, razmak 57 / 47
+        tiles.append(f'<span class="bw__t" style="--x:{pc(x, 1920)};--y:{pc(y, 1080)};--w:{pc(w, 1920)};--h:{pc(h, 1080)};'
+                     f'--X:{pc(X, 1920)};--Y:{pc(Y, 1080)}"><span class="bw__in">'
+                     f'<img src="{S}b/{f}.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span>')
+    return f'<div class="bw{" on flat" if flat else ""}" aria-hidden="true">{"".join(tiles)}</div>'
 
 
 # About: klik na Boška ne pomera kameru; dva ekrana uđu sa strane, studio se zatamni
@@ -304,7 +321,7 @@ def studio(items):
     <video id="loop" src="{S}loop.mp4" poster="{S}loop.webp" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
     {chr(10).join("    " + v for v in hv).strip()}
     {chr(10).join("    " + v for v in hits).strip()}
-    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video></div>
+    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
   </div>
   <nav class="dock" aria-label="Stations">{dock}<button type="button" data-k="bosko" data-about>About</button></nav>
 </main>
@@ -320,8 +337,8 @@ def category(slug, items):
     S = "../m/studio/"
     if CONTENT[k] == "video":  # isti snimak koji je bio na ekranu u studiju: prelaz ga samo uveća
         hm = f'<figure class="cat__hero"><video src="{S}c-{k}.mp4" poster="{S}end-{k}.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video></figure>'
-    elif CONTENT[k] == "img":
-        hm = f'<figure class="cat__hero"><img src="{S}end-{k}.webp" alt="" decoding="async"></figure>'
+    elif CONTENT[k] == "grid":  # ista mreža pločica kao na kraju preleta; pločice se okreću kroz primene brenda
+        hm = f'<figure class="cat__hero cat__hero--bw">{bgrid(S, flat=True)}</figure>'
     else:
         hm = ""
     kinds = []

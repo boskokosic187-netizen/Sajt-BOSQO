@@ -10,10 +10,14 @@ const ROOT = document.documentElement;
 const revealed = new Promise((r) => (window.__rev ? r(window.__rev) : addEventListener("pagereveal", r, { once: true })));
 const ready = (v, max = 4000) => (v.readyState >= 3 ? Promise.resolve() : Promise.race([new Promise((r) => v.addEventListener("canplay", r, { once: true })), wait(max)]));
 const S = document.body.classList.contains("is-studio") ? "m/studio/" : "../m/studio/";
+// Brending: šta svaka pločica zida prikazuje redom i kojim redom se okreću (isto kao hover u studiju)
+const BW_SEQ = [["b_1_kutija", "b_13_igra"], ["b_2_majica", "b_7_kacket", "b_12_torba"], ["b_3_pin", "b_10_ikona"],
+  ["b_4_poster", "b_9_skejt"], ["b_5_post", "b_11_nalepnice"], ["b_6_figura", "b_8_solja"]];
+const BW_ORDER = [0, 4, 1, 2, 5, 3, 1, 0, 4, 2, 5, 3, 1];
 
 /* ---------- studio ---------- */
 if (document.body.classList.contains("is-studio")) {
-  const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt");
+  const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt"), bw = $(".bw", scr);
   const CNT = { motion: 1, ai: 1, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije
   const T_END = 2;                                       // gde prelet ostavlja snimak na ekranu
   const small = () => matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
@@ -100,6 +104,7 @@ if (document.body.classList.contains("is-studio")) {
     if (busy) return;
     busy = true;
     arm(k); heat(null, true);
+    const pre = k === "brand" ? Promise.all($$("img[src]", bw).map((i) => { const im = new Image(); im.src = i.src; return im.decode().catch(() => {}); })) : null;   // pločice spremne pre kraja preleta
     studio.classList.add("go");                           // natpisi i dock nestanu
     await Promise.all([ready(fly), wait(200)]);
     if (CNT[k]) cnt.currentTime = T_END;
@@ -115,6 +120,11 @@ if (document.body.classList.contains("is-studio")) {
       return;
     }
     if (CNT[k]) { cnt.play().catch(() => {}); cnt.classList.add("on"); }
+    if (k === "brand") {                                  // studio oko pločica se ugasi, pločice se poravnaju u mrežu
+      await Promise.race([pre, wait(500)]);
+      bw.classList.add("on", "flat");
+      await wait(460);
+    }
     scr.style.viewTransitionName = "screen";              // ekran se pretapa u hero strane
     const save = () => sessionStorage.setItem("k_in", JSON.stringify({ k, t: CNT[k] ? cnt.currentTime : T_END }));
     save();
@@ -131,6 +141,7 @@ if (document.body.classList.contains("is-studio")) {
     const done = () => {
       scr.classList.remove("on"); scr.style.backgroundImage = "";
       delete ROOT.dataset.back;
+      bw.classList.remove("out");
       busy = false; armed = null;
       if (!reduce) loop.play().catch(() => {});
     };
@@ -138,6 +149,7 @@ if (document.body.classList.contains("is-studio")) {
       if (ev && ev.viewTransition) await ev.viewTransition.finished.catch(() => {});
       scr.style.backgroundImage = `url(${S}end-${k}.webp)`;
       scr.classList.add("on");
+      if (k === "brand") { bw.classList.add("out"); await wait(460); }   // mreža se vrati na zid, studio se upali oko nje
       await ready(fly);
       try { await fly.play(); } catch { return done(); }
       fly.addEventListener("ended", done, { once: true });
@@ -151,6 +163,7 @@ if (document.body.classList.contains("is-studio")) {
     studio.classList.remove("go");
     scr.classList.remove("on"); cnt.classList.remove("on");
     scr.style.viewTransitionName = ""; scr.style.backgroundImage = "";
+    bw.classList.remove("on", "flat", "out");
     fly.pause(); cnt.pause();
     if (!reduce) loop.play().catch(() => {});
   });
@@ -201,6 +214,33 @@ if (document.body.classList.contains("is-cat")) {
     } else start();
   }
 
+  // Brending: pločice heroja se okreću kroz primene brenda; pre povratka u studio sve se vrate na lice sa zida
+  const bw = $(".cat__hero .bw");
+  let home = () => Promise.resolve();
+  if (bw && !reduce) {
+    const T = $$(".bw__t", bw).map((t) => ({ inn: $(".bw__in", t), f: $$("img", t), n: 0, at: 0 }));
+    let o = 0, timer = 0, seen = true, done = false;
+    const flip = async (i, to) => {
+      const s = T[i];
+      if (to === s.at) return false;
+      const img = s.f[(s.n + 1) % 2];                     // lice koje je trenutno okrenuto pozadi
+      img.src = `${S}b/${BW_SEQ[i][to]}.webp`;
+      await img.decode().catch(() => {});
+      s.n++; s.at = to;
+      s.inn.style.transform = `rotateY(${s.n * 180}deg)`;
+      return true;
+    };
+    const t0 = performance.now() + 2400;                  // prvo okretanje tek kad se oko smiri na strani
+    const tick = () => { if (performance.now() < t0) return; const i = BW_ORDER[o++ % BW_ORDER.length]; flip(i, (T[i].at + 1) % BW_SEQ[i].length); };
+    const run = () => { clearInterval(timer); if (!done && seen && !document.hidden) timer = setInterval(tick, 1500); };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(bw);
+    document.addEventListener("visibilitychange", run);
+    home = async () => {
+      done = true; clearInterval(timer);
+      if ((await Promise.all(T.map((_, i) => flip(i, 0)))).some(Boolean)) await wait(950);
+    };
+  }
+
   // ← Studio: hero se vrati u ekran stanice, pa kamera izleti u studio
   for (const a of $$("[data-back]")) a.addEventListener("click", async (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce || !("onpagereveal" in window)) return;
@@ -211,6 +251,7 @@ if (document.body.classList.contains("is-cat")) {
       scrollTo({ top: 0, behavior: "smooth" });
       await wait(450);
     }
+    await home();
     sessionStorage.setItem("k_back", key);
     location.href = a.href;
   });

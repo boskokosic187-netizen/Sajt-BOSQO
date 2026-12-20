@@ -77,6 +77,19 @@ html[data-back="uiux"] #scr { background-image: url(m/studio/end-uiux.webp); }
 html[data-back="ai"] #scr { background-image: url(m/studio/end-ai.webp); }
 html[data-back="brand"] #scr { background-image: url(m/studio/end-brand.webp); }
 html[data-back="3d"] #scr { background-image: url(m/studio/end-3d.webp); }
+/* Brending: pločice zida kao čista mreža. U studiju (kraj preleta, početak povratka) stoje tačno na pločicama kadra,
+   pa se poravnaju dok se studio oko njih ugasi; na strani Brending su hero i okreću se kroz primene brenda */
+.bw { position: absolute; inset: 0; opacity: 0; transition: opacity .3s var(--out); }
+.bw::before { content: ""; position: absolute; inset: 0; background: radial-gradient(75% 80% at 50% 42%, #151517, #0a0a0b); opacity: 0; transition: opacity .4s var(--out); }
+.bw__t { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); perspective: 1600px; border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 228, 196, .42), 0 0 38px -8px rgba(255, 158, 84, .5);
+  transition: left .44s var(--cut), top .44s var(--cut), width .44s var(--cut), height .44s var(--cut); }
+.bw__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.65, 0, .35, 1); }
+.bw__in img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 3px; backface-visibility: hidden; }
+.bw__in .bw__b { transform: rotateY(180deg); }
+.bw.on, html[data-back="brand"] .bw:not(.out) { opacity: 1; }
+.bw.flat::before, html[data-back="brand"] .bw:not(.out)::before { opacity: 1; }
+.bw.flat .bw__t, html[data-back="brand"] .bw:not(.out) .bw__t { left: var(--X); top: var(--Y); width: 26.146%; height: 44.074%; }
 :root[data-in="fly"]::view-transition-group(screen) { animation-duration: .95s; animation-timing-function: cubic-bezier(.65, 0, .15, 1); }
 
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
@@ -161,6 +174,7 @@ html.ab-open .dock, html.ab-open .hit { opacity: 0; pointer-events: none; }
 .cat__first { display: grid; grid-template-columns: minmax(0, calc(68svh * 16 / 9)) minmax(240px, 1fr); gap: clamp(20px, 2.6vw, 44px); align-items: end; margin-bottom: clamp(36px, 5vw, 72px); }
 .cat__hero { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; view-transition-name: screen; box-shadow: 0 40px 90px -30px #000; }
 .cat__hero > * { width: 100%; height: 100%; object-fit: cover; }
+.cat__hero--bw { position: relative; background: #0a0a0b; }
 .cat__aside { display: grid; gap: 22px; align-content: end; }
 .cat__line { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.45; color: #d6d2cb; text-wrap: pretty; }
 .cat__line b { display: block; margin-top: 12px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
