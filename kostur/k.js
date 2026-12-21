@@ -107,6 +107,22 @@ if (document.body.classList.contains("is-studio")) {
     ab.showModal();
     await twoFrames();
     ab.classList.add("in");
+    count();
+  }
+  // brojke na levom ekranu se odbroje kad se ekran upali
+  const nums = $$("#about [data-n]");
+  const fmt = (n) => Math.round(n).toLocaleString("en-US");
+  function count() {
+    if (reduce) return;
+    const t0 = performance.now() + 1500;
+    for (const d of nums) d.textContent = "0" + d.dataset.s;
+    const tick = (t) => {
+      if (!ab.classList.contains("in")) return;
+      const k = Math.min(1, Math.max(0, (t - t0) / 1400)), e = 1 - Math.pow(1 - k, 4);
+      for (const d of nums) d.textContent = fmt(+d.dataset.n * e) + d.dataset.s;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
   function shut() {
     ab.classList.remove("in", "out");
@@ -117,7 +133,7 @@ if (document.body.classList.contains("is-studio")) {
     if (!ab.open || ab.classList.contains("out")) return;
     ab.classList.remove("in");
     ab.classList.add("out");
-    await wait(reduce ? 220 : 620);
+    await wait(reduce ? 220 : 720);
     shut();
   }
   for (const b of $$("[data-about]")) b.addEventListener("click", openAbout);
@@ -1216,7 +1232,7 @@ if (document.body.classList.contains("is-cat")) {
       e.preventDefault();
       if (performance.now() < cool) return;
       acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(acc) > 40) { go((cur + Math.sign(acc) + A.length) % A.length); acc = 0; cool = performance.now() + 1300; }
+      if (Math.abs(acc) > 40) { go((cur + Math.sign(acc) + A.length) % A.length); acc = 0; cool = performance.now() + 1500; }
     }, { passive: false });
     addEventListener("resize", () => { lay(); });
     const first = show(0);

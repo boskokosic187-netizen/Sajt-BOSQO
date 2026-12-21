@@ -325,39 +325,80 @@ def bgrid(S, flat=False, brand=False):
     return f'<div class="bw{" on flat" if flat else ""}"{ah}>{"".join(tiles)}</div>'
 
 
-# About: klik na Boška ne pomera kameru; dva ekrana uđu sa strane, studio se zatamni
-XP = [("2024–now", "Campaign &amp; Motion Designer", "ITS · ITHS · FSU"),
-      ("2024–now", "Teaching Assistant, Graphic Design", "ITS Belgrade"),
-      ("2023–2026", "Digital Artist", "Ballies · Web3 sports"),
-      ("2020–now", "Freelance Visual &amp; Motion Designer", "Brands and studios")]
-CLIENTS = ["Faculty of Contemporary Arts", "Information Technology School", "IT High School", "Ballies", "BeClutch",
-           "Wall Street Games", "LINK Group", "ArmaBeton", "Baby Boo", "micro1", "Telegraf"]
+# About: klik na Boška ne pomera kameru; dva ekrana uđu sa strane, upale se i okrenu ka njemu, studio se zatamni,
+# Boško ostaje u svetlu. Činjenice su iz CV-a (tools/cv, build_cv_ats.mjs) i sa trif.rs; zvanje je novo (decembar 2026).
+AB_ROLE = "AI Creative Director"
+AB_STATS = [(5, "+", "years in design &amp; motion"), (50, "+", "billboards across Belgrade"),
+            (80, "+", "identities in a single year"), (9999, "", "characters in one collection")]
+AB_AI = [("AI films &amp; trailers", "Story, voices and score, no film set"),
+         ("AI product films", "Products on screen with no studio days"),
+         ("AI key art &amp; characters", "A cast that stays on-model"),
+         ("AI workflows", "One master file, every format")]
+AB_CRAFT = [("Motion &amp; animation", "2D, characters and kinetic type"),
+            ("Brands &amp; campaigns", "From one post to 50+ billboards"),
+            ("3D &amp; real-time", "Products, characters, whole sets"),
+            ("UI/UX &amp; web", "Designed and shipped as live sites")]
+XP = [("Design Lead", "3F Solutions, software studio", "2025–"),
+      ("Campaign &amp; Motion Designer", "FSU · ITS · ITHS", "2024–"),
+      ("Teaching Assistant, Graphic Design", "ITS Belgrade", "2024–"),
+      ("Digital Artist", "Ballies, Web3 sports", "2023–26"),
+      ("AI Training Expert, Illustrator", "micro1 · Mercor", "2026"),
+      ("Freelance Designer", "Wall Street Games, BeClutch, Cassa Realty, Nomad.ski, go2.travel, Hajdemo u planine, Triangl Education, Baby Boo, Telegraf, LINK Group, ArmaBeton", "2020–")]
+AB_HEAD = ["Taste,", "at", "the", "speed", "of&nbsp;AI."]
+
+
+def _ab_list(rows, j0=0):
+    return "".join(f'<li style="--j:{j0 + i}"><b>{t}</b><span>{d}</span></li>' for i, (t, d) in enumerate(rows))
+
+
+# znakovi discipline koji kruže oko portreta (AI, 3D, film, crtanje, UI, pokret)
+_AB_IC = [
+    ("ai", '<path d="M12 3c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7z"/><path d="M19 2.5v3.5M17.25 4.25h3.5"/>'),
+    ("3d", '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'),
+    ("film", '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M10 9.3v5.4l4.6-2.7z"/>'),
+    ("pen", '<path d="M12 3l6 7.5-2.6 6.5H8.6L6 10.5z"/><path d="M12 3v7"/><circle cx="12" cy="11.4" r="1.4"/><path d="M8.6 17v3.5h6.8V17"/>'),
+    ("ui", '<path d="M5 3.5l13 6.3-5.7 1.7-2.6 5.6z"/><path d="M12.4 11.6l5.4 7.4"/>'),
+    ("motion", '<path d="M4 20c6.5 0 6.5-11 13-14"/><path d="M4 17.6l2.4 2.4L4 22.4 1.6 20zM17.5 3.6 19.9 6l-2.4 2.4L15.1 6z"/>'),
+]
+AB_ICONS = "".join(f'<i class="ab__ic ab__ic--{k}" style="--a:{-90 + i * 60}deg"><svg viewBox="0 0 24 24">{d}</svg></i>' for i, (k, d) in enumerate(_AB_IC))
+
 ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
   <div class="ab__set">
-    <figure class="ab__scr ab__scr--l">
-      <picture>
-        <source type="image/avif" srcset="/media/stills/portrait-480.avif 480w, /media/stills/portrait-960.avif 960w" sizes="30vw">
-        <img src="/media/stills/portrait-960.webp" srcset="/media/stills/portrait-480.webp 480w, /media/stills/portrait-960.webp 960w" sizes="30vw" alt="Boško Kosić sketching a logo on a tablet at his desk" width="960" height="1757" decoding="async">
-      </picture>
-      <figcaption class="ab__lt"><b>Boško Kosić</b><span>Belgrade, Serbia · CET</span></figcaption>
-    </figure>
+    <aside class="ab__scr ab__scr--l" aria-label="Profile">
+      <figure class="ab__me">
+        <div class="ab__orb">
+          <div class="ab__ring" aria-hidden="true">{AB_ICONS}</div>
+          <picture class="ab__ph">
+            <source type="image/avif" srcset="/media/stills/bosko-head-480.avif 480w, /media/stills/bosko-head-800.avif 800w" sizes="(max-width: 1000px) 40vw, 14vw">
+            <img src="/media/stills/bosko-head-800.webp" srcset="/media/stills/bosko-head-480.webp 480w, /media/stills/bosko-head-800.webp 800w" sizes="(max-width: 1000px) 40vw, 14vw" alt="Boško Kosić" width="800" height="1000" decoding="async">
+          </picture>
+        </div>
+        <figcaption class="ab__lt"><b>Boško Kosić</b><span>{AB_ROLE}</span><small>Belgrade · CET · remote worldwide</small></figcaption>
+      </figure>
+      <dl class="ab__n">{"".join(f'<div style="--j:{i}"><dt data-n="{n}" data-s="{s}">{n:,}{s}</dt><dd>{t}</dd></div>' for i, (n, s, t) in enumerate(AB_STATS))}</dl>
+      <div class="ab__cv"><h3 class="ab__t">Experience</h3><ol class="ab__xp">{"".join(f'<li style="--j:{i + 4}"><b>{r}</b><span>{o}</span><time>{t}</time></li>' for i, (r, o, t) in enumerate(XP))}</ol></div>
+      <i class="ab__lit" aria-hidden="true"></i>
+    </aside>
     <section class="ab__scr ab__scr--r">
-      <button type="button" class="ab__x" data-close>Close</button>
-      <p class="ab__k">Motion &amp; AI Creative Designer</p>
-      <h2 class="ab__h" id="ab-h">Designer who animates.<br>Animator who designs.</h2>
-      <p class="ab__lead">5+ years of work that has to perform: in feeds, in inboxes and on 50+ billboards across Belgrade.</p>
-      <h3 class="ab__t">Experience</h3>
-      <ol class="ab__xp">{"".join(f"<li><time>{t}</time><p><b>{r}</b> <span>{c}</span></p></li>" for t, r, c in XP)}</ol>
-      <h3 class="ab__t">Clients</h3>
-      <ul class="ab__cl">{"".join(f"<li>{c}</li>" for c in CLIENTS)}</ul>
+      <div class="ab__in">
+      <div class="ab__top"><p class="ab__k">Design · Motion · AI film · 3D · Web</p><button type="button" class="ab__x" data-close>Close</button></div>
+      <h2 class="ab__h" id="ab-h">{" ".join(f'<span class="w" style="--w:{i}"><i>{w}</i></span>' for i, w in enumerate(AB_HEAD))}</h2>
+      <p class="ab__lead">I direct AI like a film crew, from the first idea to every format. The speed is AI. Every decision is&nbsp;mine.</p>
+      <div class="ab__do">
+        <section class="ab__col ab__col--ai"><h3 class="ab__t">AI production</h3><ul>{_ab_list(AB_AI)}</ul></section>
+        <section class="ab__col"><h3 class="ab__t">Design craft</h3><ul>{_ab_list(AB_CRAFT, 1)}</ul></section>
+      </div>
       <div class="ab__ct">
-        <p><b>Got a brief? Let’s make it move.</b>Full-time, remote or freelance. CET (UTC+1), 4h overlap with US East.</p>
+        <p><b>Got a brief? Let’s make it move.</b></p>
         <div class="ab__btns">
           <a class="ab__mail" href="mailto:boskokosic187@gmail.com?subject=Project%20brief">boskokosic187@gmail.com</a>
           <a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a>
           <a href="/media/cv/Bosko-Kosic-CV.pdf" download>CV ↓</a>
+          <a class="ab__3f" href="https://trif.rs/" target="_blank" rel="noopener" aria-label="3F Solutions, my studio, at trif.rs"><img src="/media/stills/3f-logo.svg" alt="" width="22" height="22">trif.rs</a>
         </div>
       </div>
+      </div>
+      <i class="ab__lit" aria-hidden="true"></i>
     </section>
   </div>
 </dialog>"""
