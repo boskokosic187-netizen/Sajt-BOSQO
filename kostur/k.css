@@ -57,9 +57,10 @@ button { font: inherit; color: inherit; }
 .gl.on { transition-duration: .25s; }
 .ng[data-k="brand"] { --m: url(m/studio/mask-brand.png); }
 .ng[data-k="ai"] { --m: url(m/studio/mask-ai.png); }
-.ng[data-k="bosko"] { --m: url(m/studio/mask-bosko.png); }
+.ng[data-k="bosko"] { --m: url(m/studio/mask-bosko.png); }   /* poslednji u DOM-u: kamera na šinama prolazi i preko tuđih oblasti */
 .ng[data-k="uiux"] { --m: url(m/studio/mask-uiux.png); }
 .ng[data-k="motion"] { --m: url(m/studio/mask-motion.png); }
+.ng[data-k="3d"] { --m: url(m/studio/mask-3d.png); }
 .hit { position: absolute; z-index: 2; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; transition: opacity .2s; }
 .hit:focus { outline: none; }
 .hit__lab { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 6px; display: grid; justify-items: center; gap: 4px;

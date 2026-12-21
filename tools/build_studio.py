@@ -41,8 +41,6 @@ def main():
     # hover u dva sloja (UE Scripts/tools/studio_glow.py): ng = animacija bez sjaja + maska stanice, gl = samo sjaj
     for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
         ff(OUT / f"gl-{n}.mp4", "-i", F / f"fin_hero_gl_{n}.mp4", crf=26)
-        if n == "3d":
-            continue
         ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{n}.mp4", crf=24, vf=BOSKO_ROI if n == "bosko" else None)
         if not (OUT / f"mask-{n}.png").exists():
             shutil.copyfile(F / f"mask_{n}.png", OUT / f"mask-{n}.png")

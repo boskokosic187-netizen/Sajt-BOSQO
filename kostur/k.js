@@ -21,7 +21,7 @@ if (document.body.classList.contains("is-studio")) {
   const CNT = { motion: 1, ai: 1, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije
   const T_END = 2;                                       // gde prelet ostavlja snimak na ekranu
   const small = () => matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
-  // hover u dva sloja: ng = animacija bez sjaja (3D je nema), gl = sjaj i svetla
+  // hover u dva sloja: ng = animacija bez sjaja, gl = sjaj i svetla
   const ng = Object.fromEntries($$(".ng").map((v) => [v.dataset.k, v]));
   const gl = Object.fromEntries($$(".gl").map((v) => [v.dataset.k, v]));
   const ui = (k) => $$(`.hit[data-k="${k}"], .dock [data-k="${k}"]`);
@@ -37,7 +37,15 @@ if (document.body.classList.contains("is-studio")) {
   }
   // sloj se gasi pretapanjem; pauza tek kad se pretapanje završi
   const off = (v, ms) => { v.classList.remove("on"); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
-  for (const v of Object.values(ng)) v.addEventListener("ended", () => off(v, 300));
+  // Bosko hover: kamera na šinama prođe kroz oblasti drugih stanica; dok se ne vrati, druge stanice ne kreću (bila bi dupla kamera)
+  const CAM = "bosko";
+  let cam = false;
+  for (const [j, v] of Object.entries(ng)) v.addEventListener("ended", () => {
+    off(v, 300);
+    if (j !== CAM) return;
+    cam = false;
+    if (hot && hot !== CAM && !busy && !reduce && !small()) start(hot);    // stanica na kojoj je miš sada kreće iz istog kadra
+  });
   // Odlazak sa stanice (i prelazak na drugu): sjaj i svetla se gase odmah, a pokrenuta animacija uvek
   // dovrši krug (kraj snimka = isti kadar kao petlja). now: prelet i About gase sve odmah.
   function heat(k, now = false) {
@@ -46,15 +54,20 @@ if (document.body.classList.contains("is-studio")) {
     for (const [j, v] of Object.entries(gl)) if (j !== k && !v.paused) off(v, 150);
     for (const [j, v] of Object.entries(ng)) {
       if (j === k || v.paused) continue;
-      if (now) off(v, 300);
+      if (now) { off(v, 300); if (j === CAM) cam = false; }
       else v.loop = false;
     }
     hot = k;
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
     if (reduce || small()) return;
+    if (cam && k !== CAM) return;                          // kamera se još vraća: kreće na "ended"
+    start(k);
+  }
+  function start(k) {
     const a = ng[k], g = gl[k];
-    let t = loop.currentTime % 4;                          // hover snimak = prve 4 s petlje, isti kadar
+    if (k === CAM) cam = true;
+    let t = k === CAM ? 0 : loop.currentTime % 4;         // hover snimak = prve 4 s petlje, isti kadar; vožnja kamere na šinama uvek od početka
     if (a) {
       a.loop = true;
       if (a.classList.contains("on") && !a.paused) t = a.currentTime;   // vratio se dok animacija dovršava: samo nastavi
