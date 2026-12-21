@@ -23,7 +23,7 @@ HTML_ONLY = "--html" in sys.argv
 CATS = [  # slug, url, naziv, rečenica, rad za hero
     ("motion", "motion", "Motion & Video", "Films, promos and loops cut to the beat, from the first frame to the final grade.", 2),
     ("uiux", "uiux", "UI/UX", "Interfaces you can actually use: sites, shops and product screens.", 130),
-    ("aivideo", "ai-video", "AI Video", "Films directed with AI: Midjourney frames, Higgsfield shots, a real edit.", 1),
+    ("aivideo", "ai-video", "AI Video", "Films directed with AI, cut and scored like real ones.", 1),
     ("brending", "brending", "Branding", "Marks, systems and campaigns that hold together across every surface.", 52),
     ("3d", "3d", "3D & CGI", "Characters, game assets and products built and lit in 3D.", 38),
 ]
@@ -31,7 +31,7 @@ CAT = {c[0]: c for c in CATS}
 
 # Naslovi na engleskom, vrsta rada (filter) i poznati podaci. Sve ostalo dopisuje Boško u radovi.json.
 OVR = {
-    1: dict(t="DEAD AIR — trailer", kind="Short film", tools="Midjourney · Higgsfield · Premiere", also=["motion"], case="/projects/deadair/"),
+    1: dict(t="DEAD AIR — trailer", kind="Short film", also=["motion"], case="/projects/deadair/"),
     2: dict(t="BIGGER. — animated short", kind="Animated film", case="/projects/bigger/"),
     3: dict(t="ACCORD — brand film", kind="Brand film", case="/projects/accord/"),
     4: dict(t="UMBRA — brand film", kind="Brand film", case="/projects/umbra/"),
@@ -518,6 +518,74 @@ def ux_page(S, mine):
 </main>"""
 
 
+# AI Video: „Signal“. Film je na ekranu, a ključni kadrovi njegove priče vise oko ekrana u mraku, na
+# različitoj dubini. Kadar koji film upravo prikazuje se upali; klik na kadar vrti film na taj trenutak
+# kroz šum signala. Drugi rad je drugi kanal. Bez alata i recepta (samo rezultat i priča).
+AI = [
+    dict(id=1, t="DEAD AIR", kind="AI film · Self-initiated · 0:48", glow="#FF3D2E", ar=2.39, crop=(1920, 804, 0, 138),
+         line="A trailer for a film that doesn’t exist: eleven years without a signal, one operator on the last mast, and the night someone answers.",
+         beats=[3, 7, 11, 14, 17, 20.5, 25, 31, 36, 40]),
+    dict(id=8, t="Cassa Realty", kind="Reel 9:16 · Cassa Realty · 0:28", glow="#D9B06C", ar=9 / 16, crop=None,
+         line="Of all the windows in the city, one is yours. The camera travels from window to window and lands on the night skyline, where the agency signs off.",
+         beats=[0.6, 3.2, 5.6, 8.4, 11.2, 14.2, 17.4, 19.2, 22.4, 25.6]),
+]
+
+
+def ai_media():
+    """Kadrovi priče iz samog filma (isečeni bez crnih traka) i šum signala iz njegovog prvog sekunda."""
+    for a in AI:
+        src = M / f"{a['id']}.mp4"
+        for n, t in enumerate(a["beats"]):
+            dst = M / f"ai{a['id']}-{n}.webp"
+            if dst.exists():
+                continue
+            vf = (f"crop={a['crop'][0]}:{a['crop'][1]}:{a['crop'][2]}:{a['crop'][3]}," if a["crop"] else "") + \
+                 ("scale=640:-2" if a["ar"] > 1 else "scale=360:-2")
+            png = M / "_ai.png"
+            sh(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(src), "-frames:v", "1", "-vf", vf, str(png)])
+            Image.open(png).save(dst, "WEBP", quality=80, method=6)
+            png.unlink()
+    st = M / "ai-static.webp"
+    if not st.exists():
+        png = M / "_ai.png"
+        sh(["ffmpeg", "-v", "error", "-y", "-ss", "1.4", "-i", str(M / "1.mp4"), "-frames:v", "1",
+            "-vf", "crop=1920:804:0:138,scale=960:-2", str(png)])
+        Image.open(png).convert("L").save(st, "WEBP", quality=70, method=6)
+        png.unlink()
+
+
+def ai_page(S, mine):
+    ids = {x["id"]: n for n, x in enumerate(mine)}
+    ai_media()
+    data = [dict(a, w=ids[a["id"]], src=f"../m/{a['id']}.mp4", poster=f"../m/{a['id']}-poster.webp") for a in AI if a["id"] in ids]
+    a = AI[0]
+    return f"""<main class="cat cat--ai" data-cat="aivideo">
+  <h1 class="cat__h led__h rise" style="--d:1">AI Video</h1>
+  <section class="sig" aria-label="Films" style="--c:{a['glow']}">
+    <div class="sig__glow" aria-hidden="true"><canvas width="32" height="18"></canvas></div>
+    <div class="sig__air" aria-label="Moments from the film"></div>
+    <figure class="cat__hero sig__scr">
+      <video class="sig__intro" src="{S}c-ai.mp4" poster="{S}end-ai.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+      <div class="sig__film"><video class="sig__v" muted playsinline preload="none" aria-label="Now showing"></video></div>
+      <div class="sig__noise" aria-hidden="true"></div>
+    </figure>
+  </section>
+  <div class="led__info sig__info">
+    <div class="led__meta rise" style="--d:3" aria-live="polite">
+      <p class="led__k">{html.escape(a['kind'])}</p>
+      <h2 class="led__t">{html.escape(a['t'])}</h2>
+      <p class="led__line">{html.escape(a['line'])}</p>
+    </div>
+    <div class="led__acts rise" style="--d:4">
+      <button type="button" class="sig__snd" aria-pressed="false"><i aria-hidden="true"></i><span>Sound on</span></button>
+      <button type="button" class="ux__a sig__full">Full screen <span aria-hidden="true">↗</span></button>
+      <div class="led__nav"><button type="button" data-d="-1" aria-label="Previous film">←</button><button type="button" data-d="1" aria-label="Next film">→</button></div>
+    </div>
+  </div>
+  <script type="application/json" id="sig">{json.dumps(data, ensure_ascii=False)}</script>
+</main>"""
+
+
 def category(slug, items):
     _, url, name, line, hero = CAT[slug]
     k = KEY[slug]
@@ -562,7 +630,7 @@ def category(slug, items):
 </div>
 <div id="blk" aria-hidden="true"></div>
 <script src="{S}scout.js" defer></script>"""
-    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else f"""<main class="cat cat--{k}" data-cat="{slug}">
+    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else ai_page(S, mine) if k == "ai" else f"""<main class="cat cat--{k}" data-cat="{slug}">
   {head}
   <div class="cat__first">
     {hm}

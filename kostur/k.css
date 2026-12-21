@@ -368,6 +368,57 @@ body:has(.ux__scr:not(.is-prog)) .ux__info .led__meta { opacity: 0; translate: 0
   .ux__p, .ux__scr, .ux__phone { transition: none; }
 }
 
+/* ---------- AI Video: „Signal“, film na ekranu, kadrovi priče vise oko njega ---------- */
+.cat--ai { height: 100svh; min-height: 640px; padding: 0; overflow: hidden; }
+.cat--ai ~ .cat__bg, body:has(.cat--ai) .cat__bg { background: #040405; }
+html:has(.cat--ai) { overflow: hidden; }
+.sig { position: absolute; inset: 0; transition: --c 1.2s; }
+/* svetlo filma: boje sa ekrana obasjaju maglu oko njega (ledeno plavo, pa crveno) */
+.sig__glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s; }
+.sig.is-on .sig__glow { opacity: .7; }
+.sig__glow canvas { position: absolute; left: 50%; top: var(--cy); width: 120%; height: 110%; translate: -50% -50%; filter: blur(80px) saturate(1.6);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent); }
+/* kadrovi u vazduhu */
+.sig__air { position: absolute; inset: 0; }
+.sig__f { --z: 0; position: absolute; left: 0; top: 0; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: #000; cursor: pointer;
+  translate: var(--x) var(--y); scale: calc((1 - var(--z) * .3) * var(--k, 1));
+  filter: brightness(calc(.78 - var(--z) * .42)) saturate(.85) blur(calc(var(--z) * 1.6px));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -24px #000;
+  opacity: 0; transform: perspective(1100px) translateZ(-2200px) rotateY(var(--ry)) rotateZ(var(--rz, 0deg));
+  transition: transform 1.3s var(--cut) var(--dl, 0s), opacity .9s var(--dl, 0s), filter .35s, box-shadow .35s, translate 1s var(--cut), scale 1s var(--cut); }
+.sig__f > img { display: block; width: 100%; height: 100%; object-fit: cover; animation: drift 9s ease-in-out infinite alternate; animation-delay: var(--ad, 0s); }
+.sig__f.is-in { opacity: 1; transform: perspective(1100px) translateZ(0) rotateY(var(--ry)) rotateZ(var(--rz, 0deg)); }
+.sig__f.is-out { opacity: 0; transform: perspective(1100px) translateZ(-2200px) rotateY(var(--ry)) rotateZ(var(--rz, 0deg)); transition-duration: .7s, .5s, .35s, .35s, 1s, 1s; transition-delay: 0s; }
+.sig__f:hover, .sig__f:focus-visible { filter: brightness(1) saturate(1) blur(0); }
+/* kadar koji je sada na ekranu: upaljen u boji filma */
+.sig__f.is-now { --k: 1.1; z-index: 1; filter: brightness(1.08) saturate(1) blur(0); box-shadow: 0 0 0 1px var(--c), 0 0 46px -6px var(--c), 0 30px 60px -24px #000; }
+@keyframes drift { from { translate: 0 -5px; } to { translate: 0 5px; } }
+/* ekran */
+.cat__hero.sig__scr { position: absolute; z-index: 2; left: 50%; top: var(--cy); translate: -50% -50%; aspect-ratio: auto; margin: 0; overflow: hidden; border-radius: 4px; background: #000;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 60px 140px -40px #000, 0 0 140px -50px var(--c);
+  transition: width .8s var(--cut), height .8s var(--cut); -webkit-box-reflect: below 10px linear-gradient(transparent 80%, rgba(0,0,0,.12)); }
+.sig__intro, .sig__film, .sig__noise { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sig__intro { object-fit: cover; transition: opacity .5s .25s; }
+.sig__scr.is-prog .sig__intro { opacity: 0; transition-delay: 0s; }
+.sig__film { opacity: 0; transition: opacity .5s; }
+.sig__scr.is-prog .sig__film { opacity: 1; }
+/* film 16:9 sa trakama: ekran pokazuje samo sliku (2.39:1), trake ostaju van */
+.sig__v { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; translate: -50% -50%; object-fit: cover; }
+/* šum signala: pravi šum iz prvog sekunda filma, trza se dok se kanal hvata */
+.sig__noise { z-index: 2; pointer-events: none; opacity: 0; background: url(m/ai-static.webp) 0 0 / 640px auto repeat; mix-blend-mode: screen; transition: opacity .25s; }
+.sig__scr.is-tune .sig__noise { opacity: .95; animation: snow .18s steps(3) infinite; transition-duration: .06s; }
+@keyframes snow { 0% { background-position: 0 0; } 33% { background-position: -211px 97px; } 66% { background-position: 143px -61px; } 100% { background-position: -37px 183px; } }
+/* tekst i dugmad */
+body:has(.sig__scr:not(.is-prog)) .sig__info .led__meta { opacity: 0; translate: 0 10px; }
+.sig__snd { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border: 0; border-radius: 99px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; cursor: pointer; transition: scale .2s var(--out); }
+.sig__snd:hover { scale: 1.03; }
+.sig__snd i { width: 14px; height: 12px; background: currentColor; clip-path: polygon(0 30%, 35% 30%, 75% 0, 75% 100%, 35% 70%, 0 70%); }
+.sig__full { background: none; cursor: zoom-in; color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .sig__f, .sig__scr { transition: none; }
+  .sig__f > img, .sig__scr.is-tune .sig__noise { animation: none; }
+}
+
 /* bioskop u showcase-u */
 .cine { display: grid; justify-items: center; gap: 16px; }
 .cine__box { position: relative; overflow: hidden; border-radius: 4px; background: #000; cursor: pointer; }

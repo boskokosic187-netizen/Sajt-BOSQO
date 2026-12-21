@@ -862,6 +862,166 @@ if (document.body.classList.contains("is-cat")) {
     });
   }
 
+  // AI Video: „Signal“. Film na ekranu, kadrovi njegove priče vise oko ekrana u mraku. Kadar koji je sada
+  // na ekranu se upali; klik na kadar vrti film na taj trenutak kroz šum signala. Drugi film je drugi kanal.
+  const sig = $(".sig");
+  if (sig) {
+    const A = JSON.parse($("#sig").textContent);
+    const air = $(".sig__air", sig), scr = $(".sig__scr", sig), v = $(".sig__v", scr), intro = $(".sig__intro", scr);
+    const cv = $(".sig__glow canvas", sig), g2 = cv.getContext("2d");
+    const meta = $(".sig__info .led__meta"), kEl = $(".led__k", meta), tEl = $(".led__t", meta), lEl = $(".led__line", meta);
+    const snd = $(".sig__snd"), sndL = $("span", snd);
+    let cur = -1, on = false, tk = 0, F = [], now = -1, G = {};
+    v.loop = true;
+
+    // ekran stoji između naslova i teksta ispod njega; nikad veći od fajla (1920)
+    function lay() {
+      const cx = innerWidth / 2, cy = (140 + innerHeight - 250) / 2, ah = Math.max(220, innerHeight - 410);
+      const ar = cur < 0 ? 16 / 9 : A[cur].ar;
+      let w, h;
+      if (ar > 1) { w = Math.min(innerWidth * 0.56, 1920, ah * ar); h = w / ar; }
+      else { h = Math.min(ah * 0.96, 1920); w = h * ar; }
+      G = { cx, cy, w, h };
+      sig.style.setProperty("--cy", `${cy}px`);
+      scr.style.width = `${w}px`; scr.style.height = `${h}px`;
+      // film je 16:9 sa trakama: video se raširi tako da 2.39 slika popuni ekran
+      if (cur > -1 && A[cur].crop) { v.style.width = `${w}px`; v.style.height = `${(w * 9) / 16}px`; }
+      else { v.style.width = v.style.height = "100%"; }
+      place();
+    }
+    // mesta u vazduhu: pet kadrova levo, pet desno, na različitoj dubini (z 0 blizu, 1 daleko)
+    // [vodoravno od ivice ekrana (minus = zalazi iza ekrana), visina, dubina, veličina, nagib]
+    const SL = [[0.42, 0.0, 0.55, 0.85, -2], [-0.02, 0.25, 0.05, 1.15, 1.5], [0.86, 0.44, 0.9, 0.7, -1], [-0.14, 0.68, 0.35, 0.95, 2], [0.58, 0.99, 0.6, 0.8, -1.5]];
+    const SR = [[0.08, 0.0, 0.35, 1.0, 1.5], [0.9, 0.2, 0.8, 0.75, -2], [-0.12, 0.47, 0.15, 1.1, 1], [0.72, 0.72, 0.5, 0.9, -1.5], [0.22, 0.99, 0.25, 1.0, 2]];
+    function place() {
+      if (cur < 0) return;
+      const a = A[cur], { cx, w } = G;
+      const fw = a.ar > 1 ? Math.min(300, Math.max(150, innerWidth * 0.13)) : Math.min(150, Math.max(84, (innerHeight - 410) * 0.3));
+      const fh = fw / a.ar;
+      const top = 160 + fh / 2, bot = innerHeight - 260 - fh / 2;
+      const edge = w / 2 + 34 + fw / 2, outer = cx - 36 - fw / 2;
+      F.forEach((f, i) => {
+        const L = i < 5, [fx, fy, z, k, rz] = (L ? SL : SR)[i % 5];
+        const off = edge + fx * Math.max(120, outer - edge), W2 = fw * k, H2 = fh * k;
+        const x = cx + (L ? -off : off) - W2 / 2, y = top + fy * Math.max(0, bot - top) - H2 / 2;
+        f.style.width = `${W2}px`; f.style.height = `${H2}px`; f.style.setProperty("--rz", `${rz}deg`);
+        f.style.setProperty("--x", `${x.toFixed(1)}px`); f.style.setProperty("--y", `${y.toFixed(1)}px`);
+        f.style.setProperty("--z", z); f.style.setProperty("--ry", `${L ? 16 : -16}deg`);
+      });
+    }
+    function drop(list) {
+      for (const f of list) {
+        f.classList.add("is-out"); f.classList.remove("is-in", "is-now");
+        setTimeout(() => f.parentNode && f.parentNode.removeChild(f), 800);
+      }
+    }
+    function frames(n) {
+      const a = A[n];
+      drop(F);
+      F = a.beats.map((t, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "sig__f";
+        b.setAttribute("aria-label", `${a.t}: jump to ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`);
+        b.style.setProperty("--dl", `${reduce ? 0 : 120 + i * 70}ms`);
+        b.style.setProperty("--ad", `${-i * 1.3}s`);
+        b.innerHTML = `<img src="../m/ai${a.id}-${i}.webp" alt="" decoding="async">`;
+        b.addEventListener("click", () => tune(() => { v.currentTime = t; v.play().catch(() => {}); }));
+        air.append(b);
+        return b;
+      });
+      now = -1;
+      place();
+      requestAnimationFrame(() => requestAnimationFrame(() => F.forEach((f) => f.classList.add("is-in"))));
+    }
+    // šum signala: kanal se hvata, pa slika dolazi
+    let tuneT;
+    function tune(fn) {
+      clearTimeout(tuneT);
+      scr.classList.add("is-tune");
+      setTimeout(fn, reduce ? 0 : 200);
+      tuneT = setTimeout(() => scr.classList.remove("is-tune"), reduce ? 0 : 520);
+    }
+    function mark() {
+      if (cur < 0) return;
+      const b = A[cur].beats, t = v.currentTime + 0.15;
+      let k = -1;
+      for (let i = 0; i < b.length; i++) if (b[i] <= t) k = i;
+      if (k === now) return;
+      if (F[now]) F[now].classList.remove("is-now");
+      now = k;
+      if (F[k]) F[k].classList.add("is-now");
+    }
+    v.addEventListener("timeupdate", mark);
+
+    function show(n) {
+      n = (n + A.length) % A.length;
+      if (n === cur) return;
+      const t = ++tk, a = A[n], first = cur < 0;
+      cur = n;
+      sig.style.setProperty("--c", a.glow);
+      meta.classList.add("is-swap");
+      setTimeout(() => { kEl.textContent = a.kind; tEl.textContent = a.t; lEl.textContent = a.line; meta.classList.remove("is-swap"); }, reduce ? 0 : 260);
+      tune(() => {
+        if (t !== tk) return;
+        scr.classList.add("is-prog");
+        if (first) intro.pause();
+        v.src = a.src; v.poster = a.poster; v.muted = snd.getAttribute("aria-pressed") !== "true";
+        v.play().catch(() => {});
+      });
+      lay();
+      frames(n);
+    }
+    const begin = () => { if (!on) { on = true; show(0); } };
+    const go = (d) => (on ? show(cur + d) : begin());
+    $$(".sig__info .led__nav button").forEach((b) => b.addEventListener("click", () => go(+b.dataset.d)));
+    snd.addEventListener("click", () => {
+      const s = snd.getAttribute("aria-pressed") !== "true";
+      snd.setAttribute("aria-pressed", s); sndL.textContent = s ? "Sound off" : "Sound on";
+      v.muted = !s;
+      if (!on) begin();
+    });
+    $(".sig__full").addEventListener("click", () => { v.pause(); open(cur < 0 ? A[0].w : A[cur].w); });
+    dlg.addEventListener("close", () => { if (on) v.play().catch(() => {}); });
+    addEventListener("keydown", (e) => {
+      if (dlg.open || e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    });
+    let acc = 0, cool = 0;
+    sig.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (performance.now() < cool) return;
+      acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(acc) > 40) { go(Math.sign(acc)); acc = 0; cool = performance.now() + 1100; }
+    }, { passive: false });
+    // svetlo filma pada na maglu oko ekrana
+    let gt = 0;
+    const glow = (ts) => {
+      if (ts - gt > 160) {
+        gt = ts;
+        const s = cur < 0 ? intro : v;
+        try { if (s.readyState >= 2 && !s.paused) g2.drawImage(s, 0, 0, cv.width, cv.height); } catch {}
+      }
+      requestAnimationFrame(glow);
+    };
+    if (!reduce) requestAnimationFrame(glow);
+    addEventListener("resize", lay);
+    lay();
+    const boot = () => sig.classList.add("is-on");
+    if (ROOT.dataset.in === "fly") revealed.then(() => { setTimeout(boot, 250); setTimeout(begin, 1900); });
+    else { boot(); setTimeout(begin, 700); }
+    homes.push(async () => {
+      tk++;
+      v.pause();
+      drop(F); F = [];
+      sig.classList.remove("is-on");
+      scr.classList.remove("is-prog", "is-tune");
+      cur = -1; lay();
+      intro.play().catch(() => {});
+      await wait(450);
+    });
+  }
+
   // direktan link na rad: /motion/#2
   const h = +location.hash.slice(1);
   const at = W.findIndex((w) => w.id === h);
