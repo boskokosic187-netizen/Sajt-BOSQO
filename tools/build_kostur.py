@@ -6,7 +6,7 @@ kostur/m/ i piše kostur/index.html + kostur/<kategorija>/index.html.
   python tools/build_kostur.py          # sve
   python tools/build_kostur.py --html   # samo strane, bez medija
 
-Video pregledi idu preko NVENC-a (grafička); slike preko Pillow-a (procesor).
+Video ide na x264 (procesor, konačni web fajlovi), slike preko Pillow-a (procesor). Ništa se ne kodira veće od originala.
 Ručni podaci o radovima (uloga, ideja, alati, linkovi) su u kostur/radovi.json:
 skripta ih ne briše, samo dopisuje nove radove.
 """
@@ -36,7 +36,7 @@ OVR = {
     3: dict(t="ACCORD — brand film", kind="Brand film", case="/projects/accord/"),
     4: dict(t="UMBRA — brand film", kind="Brand film", case="/projects/umbra/"),
     7: dict(t="ITS promo — AEBOT", kind="Social 9:16", client="ITS"),
-    8: dict(t="Cassa Realty — Reel “Who we are”", kind="Social 9:16"),
+    8: dict(t="Cassa Realty — Reel “Who we are”", kind="Social 9:16", cat="aivideo"),
     19: dict(t="FSU — pre-enrolment loop", kind="Loop"),
     132: dict(t="WSG — MP", kind="Promo"), 133: dict(t="WSG — final", kind="Promo"),
     134: dict(t="WSG — update promo", kind="Promo"), 135: dict(t="WSG — video 2", kind="Promo"),
@@ -69,6 +69,13 @@ OVR = {
     126: dict(t="Day of Persons with Disabilities", kind="FSU"), 127: dict(t="Volunteer Day 2026", kind="FSU"),
     128: dict(t="NURDOR New Year stand", kind="FSU"),
 }
+DROP = {19}   # FSU bilbord loop: premala animacija za Motion stranu
+# radovi koji nisu u _sortiranje/kandidati.json
+EXTRA = {
+    200: dict(cat="motion", title="Scout — animated loop", src="BOSQO", video=True,
+              path="D:/UE/BOSQO_Hero/Import/ekrani/gotovo/motion_loop_10s.mp4"),
+}
+OVR[200] = dict(t="Scout — animated loop", kind="Character animation", client="BOSQO")
 BRANDS = ["Nomad.ski", "Cassa Realty", "Ballies", "ITS", "FSU", "ITHS"]
 ROLE = {"motion": "Direction · edit · motion", "uiux": "UI/UX design", "aivideo": "Direction · AI generation · edit",
         "brending": "Identity & campaign design", "3d": "3D modelling · lighting · render"}
@@ -89,9 +96,11 @@ def probe(p):
 
 
 def webp(src, dst, maxw, maxh=None):
-    if dst.exists():
-        return Image.open(dst).size
     im = Image.open(src)
+    if dst.exists():
+        w0, h0 = Image.open(dst).size
+        if w0 >= min(im.width, maxw) - 1 or h0 >= min(im.height, maxh or 10**9) - 1:
+            return w0, h0
     im = im.convert("RGB")
     w, h = im.size
     s = min(1, maxw / w, (maxh or 10**9) / h)
@@ -105,25 +114,36 @@ NV = ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-b:v", "0", "-pix_fm
       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"]
 
 
+# konačni web fajlovi idu na x264 (manji od NVENC-a za isti kvalitet; pravilo iz CLAUDE.md)
+X264 = ["-c:v", "libx264", "-preset", "slow", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+        "-color_trc", "bt709", "-movflags", "+faststart"]
+
+
 def video(i, src, scrub=False):
     w, h, d = probe(src)
     full, loop, poster = M / f"{i}.mp4", M / f"{i}-loop.mp4", M / f"{i}-poster.webp"
-    sc = "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'"
+    sc = "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
+    small = lambda f, lim: f.exists() and probe(str(f))[0] < min(w, lim) - 2   # stari, manji fajl (pre pravila „bez uvećanja“)
+    for f, lim in ((full, 1920 if w >= h else round(1920 * w / h)), (loop, 1000), (poster, 1000)):
+        if f.suffix == ".mp4" and small(f, lim):
+            f.rename(f.with_name(f.stem + ".stari" + f.suffix))
+        elif f.suffix == ".webp" and f.exists() and Image.open(f).width < min(w, lim) - 2:
+            f.rename(f.with_name(f.stem + ".stari" + f.suffix))
     if not full.exists():
         if scrub:  # svaki frejm ključni, da prevlačenje bude glatko (6 s, x264 na procesoru je dovoljno brz)
             sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, "-c:v", "libx264", "-crf", "26", "-g", "1",
                 "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(full)])
         else:
-            sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, *NV, "-cq", "27",
+            sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, *X264, "-crf", "23", "-maxrate", "7M", "-bufsize", "14M",   # zrnast film ne sme u 13 Mb/s
                 "-c:a", "aac", "-b:a", "128k", str(full)])
     if not loop.exists():
         ss = 0 if d < 6 else d * 0.2
-        ls = "scale='if(gt(iw,ih),480,-2)':'if(gt(iw,ih),-2,480)'"
+        ls = "scale='min(1000,iw)':-2"
         sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss:.2f}", "-i", src, "-t", "4", "-vf", ls, "-an",
-            *NV, "-cq", "30", str(loop)])
+            *X264, "-crf", "26", str(loop)])
     if not poster.exists():
         sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{min(d * 0.2, d - 0.1):.2f}", "-i", src, "-frames:v", "1",
-            "-vf", "scale='if(gt(iw,ih),960,-2)':'if(gt(iw,ih),-2,960)'", "-c:v", "libwebp", "-q:v", "80", str(poster)])
+            "-vf", "scale='min(1000,iw)':-2", "-c:v", "libwebp", "-q:v", "80", str(poster)])
     return w, h
 
 
@@ -142,7 +162,7 @@ PROGRAM = [2, 3, 4]   # hero Motion strane: filmovi idu jedan za drugim, bez zvu
 
 def motion_media():
     for i, (h, v) in MV.items():
-        for src, tag, sc, crf in ((h, "h", "scale=1920:-2", 22), (v, "v", "scale=1080:-2", 23)):
+        for src, tag, sc, crf in ((h, "h", "scale='min(1920,iw)':-2", 22), (v, "v", "scale='min(1080,iw)':-2", 23)):
             if not src:
                 continue
             out = M / f"mv-{i}-{tag}.mp4"
@@ -151,8 +171,10 @@ def motion_media():
                     "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                     "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
             pos = M / f"mv-{i}-{tag}.webp"
+            if pos.exists() and Image.open(pos).width < probe(str(out))[0]:
+                pos.rename(pos.with_name(pos.stem + ".stari.webp"))
             if not pos.exists():
-                sh(["ffmpeg", "-y", "-v", "error", "-i", str(out), "-frames:v", "1", "-vf", "scale=" + ("1600:-2" if tag == "h" else "720:-2"),
+                sh(["ffmpeg", "-y", "-v", "error", "-i", str(out), "-frames:v", "1", "-vf", "scale=" + ("'min(1920,iw)':-2" if tag == "h" else "'min(1080,iw)':-2"),
                     "-c:v", "libwebp", "-q:v", "82", str(pos)])
             print(f"  mv-{i}-{tag}: {out.stat().st_size / 1e6:.1f} MB")
 
@@ -163,13 +185,14 @@ def build_items():
     rf = OUT / "radovi.json"
     manual = json.loads(rf.read_text(encoding="utf-8")) if rf.exists() else {}
     items = []
-    for sid, d in seed.items():
-        if not isinstance(d, dict) or d.get("v") != "y":
+    rows = list(seed.items()) + [(str(i), {"v": "y", "cat": e["cat"]}) for i, e in EXTRA.items()]
+    for sid, d in rows:
+        if not isinstance(d, dict) or d.get("v") != "y" or int(sid) in DROP:
             continue
         i = int(sid)
-        it = k[i]
+        it = EXTRA.get(i) or k[i]
         o = OVR.get(i, {})
-        cat = d["cat"]
+        cat = o.get("cat", d["cat"])
         p = it["path"].replace("\\", "/")
         rec = dict(id=i, cat=cat, title=o.get("t", it["title"]), client=o.get("client", it["src"]),
                    kind=o.get("kind", ""), year=2026, role=ROLE[cat], idea="", tools=o.get("tools", ""),
@@ -184,7 +207,7 @@ def build_items():
             yt = p.split("v=")[-1]
             rec.update(type="yt", yt=yt, w=1920, h=1080)
             if not HTML_ONLY:
-                webp(SORT / it["thumb"], M / f"{i}-card.webp", 720)
+                webp(SORT / it["thumb"], M / f"{i}-card.webp", 1000)
             rec["card"] = f"{i}-card.webp"
         elif it.get("video"):
             rec["type"] = "video"
@@ -202,7 +225,7 @@ def build_items():
                         im.crop((0, 0, im.width, round(im.width * 9 / 16))).save(M / f"{i}-hero.webp", quality=82, method=6)
                 else:
                     rec["w"], rec["h"] = webp(p, M / f"{i}-full.webp", 2000, 2000)
-                webp(p, M / f"{i}-card.webp", 720, 1200)
+                webp(p, M / f"{i}-card.webp", 1000, 1800)
             else:
                 rec["w"], rec["h"] = Image.open(M / f"{i}-full.webp").size
             if rec["scroll"]:  # duga strana u delovima od 2000 px: jedna slika od 11000 px se ne iscrta
@@ -433,9 +456,9 @@ def category(slug, items):
     nav = "".join(f'<a href="../{c[1]}/"{cur if c[0] == slug else ""}>{c[2]}</a>' for c in CATS)
     cards = []
     for n, x in enumerate(mine):
-        ar = f'{x["w"]}/{x["h"]}'
-        cards.append(f"""<button type="button" class="card rise" data-n="{n}" data-k="{html.escape(x['kind'])}" style="--ar:{ar};--d:{4 + min(n, 6)}">
-  <span class="card__m"><img src="../m/{x['card']}" alt="" loading="lazy" decoding="async"></span>
+        ar = "16/9" if x.get("scroll") else f'{x["w"]}/{x["h"]}'   # duga strana sajta: kartica je vrh strane, ne cela strana
+        cards.append(f"""<button type="button" class="card rise" data-n="{n}" data-k="{html.escape(x['kind'])}" style="--ar:{ar};--cw:{x['w']}px;--d:{4 + min(n, 6)}">
+  <span class="card__m"><img src="../m/{f"{x['id']}-hero.webp" if x.get('scroll') else x['card']}" alt="" loading="lazy" decoding="async"></span>
   <span class="card__cap"><b>{html.escape(x['title'])}</b><small>{html.escape(x['client'])}{' · <em>16:9 + 9:16</em>' if len(x.get('mv', {})) == 2 else ''}</small></span>{'<i class="card__play" aria-hidden="true"></i>' if x['type'] != 'img' else ''}
 </button>""")
     data = json.dumps([{kk: v for kk, v in x.items() if kk != "cat"} | {"cat": x["cat"]} for x in mine], ensure_ascii=False)

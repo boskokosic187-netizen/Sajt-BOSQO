@@ -182,7 +182,7 @@ html.ab-open .dock, html.ab-open .hit { opacity: 0; pointer-events: none; }
   background: radial-gradient(120% 90% at 50% 30%, transparent 30%, rgba(10,10,11,.75) 100%), linear-gradient(transparent 55%, rgba(10,10,11,.9)), #0a0a0b url(m/studio/bg.webp) center / cover; }
 .cat { position: relative; z-index: 2; padding: 100px var(--pad) 120px; }
 .cat__h { margin: 0 0 clamp(18px, 2.4vw, 32px); font: 800 clamp(44px, 6vw, 112px)/.9 var(--f-disp); letter-spacing: -.03em; text-wrap: balance; }
-.cat__first { display: grid; grid-template-columns: minmax(0, calc(68svh * 16 / 9)) minmax(240px, 1fr); gap: clamp(20px, 2.6vw, 44px); align-items: end; margin-bottom: clamp(36px, 5vw, 72px); }
+.cat__first { display: grid; grid-template-columns: minmax(0, min(calc(68svh * 16 / 9), 1920px)) minmax(240px, 1fr); gap: clamp(20px, 2.6vw, 44px); align-items: end; margin-bottom: clamp(36px, 5vw, 72px); }
 .cat__hero { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; view-transition-name: screen; box-shadow: 0 40px 90px -30px #000; }
 .cat__hero > * { width: 100%; height: 100%; object-fit: cover; }
 .cat__hero--bw { position: relative; background: #0a0a0b; }
@@ -201,7 +201,7 @@ html.ab-open .dock, html.ab-open .hit { opacity: 0; pointer-events: none; }
 .wall { columns: 3 320px; column-gap: var(--gap); }
 .card { position: relative; display: block; width: 100%; margin: 0 0 calc(var(--gap) * 2); padding: 0; border: 0; background: none; text-align: left; cursor: zoom-in; break-inside: avoid; }
 .card[hidden] { display: none; }
-.card__m { position: relative; display: block; aspect-ratio: var(--ar); overflow: hidden; border-radius: 4px; background: var(--bg-2); }
+.card__m { position: relative; display: block; max-width: var(--cw, none); aspect-ratio: var(--ar); overflow: hidden; border-radius: 4px; background: var(--bg-2); }
 .card__m > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--out), opacity .3s; }
 .card:hover .card__m > *, .card:focus-visible .card__m > * { scale: 1.025; }
 .card__v { opacity: 0; }

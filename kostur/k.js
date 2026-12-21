@@ -357,6 +357,7 @@ if (document.body.classList.contains("is-cat")) {
       m = cine(w);
     } else if (w.type === "video") {
       m = Object.assign(document.createElement("video"), { src: `../m/${w.id}.mp4`, poster: `../m/${w.card}`, playsInline: true });
+      m.style.maxWidth = `${w.w}px`;   // bez uvećanja preko originala
       if (w.scrub) { m.muted = true; m.preload = "auto"; scrub(m, st); }
       else { m.controls = true; m.autoplay = true; }
     } else if (w.scroll) {
@@ -466,7 +467,8 @@ if (document.body.classList.contains("is-cat")) {
       const cs = getComputedStyle(st);
       const aw = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const ah = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - ctl.offsetHeight - 16;
-      const ar = f === "h" ? 16 / 9 : 9 / 16, wd = Math.max(120, Math.min(aw, ah * ar));
+      const ar = f === "h" ? 16 / 9 : 9 / 16, nat = (f === "h" ? vh : vv)?.videoWidth || (f === "h" ? 1920 : 1080);
+      const wd = Math.max(120, Math.min(aw, ah * ar, nat));   // bez uvećanja preko originala
       box.style.width = `${wd}px`; box.style.height = `${wd / ar}px`;
     };
     const rf = reframe(box, vh, vv, fit);
