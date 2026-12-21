@@ -1022,6 +1022,185 @@ if (document.body.classList.contains("is-cat")) {
     });
   }
 
+  // 3D & CGI: model na postolju se vrti prevlačenjem (sa zamahom), sam se polako okreće kad ga niko ne dira.
+  // Ostali radovi čekaju u mraku iza; klik spusti trenutni kroz pod i podigne izabrani.
+  const tt = $(".tt");
+  if (tt) {
+    const A = JSON.parse($("#tt").textContent);
+    const stage = $(".tt__stage", tt), lift = $(".tt__lift", tt), cv = $(".tt__cv", tt), g = cv.getContext("2d");
+    const still = $(".tt__still", tt), back = $(".tt__back", tt);
+    const meta = $(".tt__info .led__meta"), mk = $(".led__k", meta), mt = $(".led__t", meta), ml = $(".led__line", meta);
+    const AUTO = 1 / 233;                                  // jedan krug za ~14 s (60 uglova)
+    let cur = 0, pos = 0, vel = AUTO, dir = 1, drag = null, last = -1, busy = false, on = false, sw = 0;
+    const B = [];                                          // ugao → ImageBitmap, samo za model na postolju
+    let tok = 0;
+    const lay = () => {
+      const p = A[cur], w = innerWidth, h = innerHeight;
+      const bot = !ROOT.classList.contains("no-bot");
+      const cx = w * (bot ? 0.45 : 0.5), fy = h - 250, ah = fy - 130, aw = w * (bot ? 0.5 : 0.62);
+      const s = Math.min(1, ah / p.fh, aw / p.fw);
+      sw = p.fw * s;
+      const sh = p.fh * s;
+      tt.style.cssText += `;--cx:${cx}px;--fy:${fy}px;--sw:${sw}px;--shh:${sh}px;--py:${fy - sh * 0.075}px`;
+      const r = Math.min(devicePixelRatio || 1, p.fw / sw);
+      const cw = Math.round(sw * r), ch = Math.round(sh * r);
+      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; last = -1; }
+      // red iza: dalje od postolja = više i manje, kao da stoje dublje u studiju
+      // kad Scout domaćin stoji desno, ceo red ide levo da ga on ne zakloni
+      const SL = bot ? [[-0.37, 0.28, 0.34], [-0.25, 0.48, 0.26], [-0.14, 0.3, 0.3]]
+                     : [[-0.34, 0.3, 0.36], [-0.17, 0.42, 0.3], [0.2, 0.4, 0.3]];
+      $$(".tt__b", back).forEach((b, k) => {
+        const q = A[+b.dataset.i], [fx, fz, fk] = SL[k];
+        const qs = Math.min(1, ah / q.fh, aw / q.fw) * fk, bw = q.fw * qs, bh = q.fh * qs;
+        b.style.cssText = `--w:${bw}px;--h:${bh}px;--x:${cx + fx * w - bw / 2}px;--y:${fy - ah * fz - bh}px;--dl:${0.3 + k * 0.15}s`;
+      });
+    };
+    const fill = (b, i) => {
+      const q = A[i];
+      b.dataset.i = i;
+      b.classList.toggle("is-flat", !q.n);
+      b.setAttribute("aria-label", `Show ${q.t}`);
+      $("img", b).src = q.thumb;
+      $("span", b).textContent = q.t;
+    };
+    A.forEach((q) => { new Image().src = q.thumb; });
+    A.forEach((q, i) => {
+      if (!i) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tt__b";
+      b.innerHTML = '<img alt="" decoding="async"><span></span>';
+      fill(b, i);
+      b.addEventListener("click", () => go(+b.dataset.i, b));
+      back.append(b);
+    });
+    // uglovi: prvo svaki 15., pa svaki 5., pa svi; dekodiraju se u veličini u kojoj se crtaju
+    let ac = null;
+    const load = (p) => {
+      const t = ++tok;
+      if (ac) ac.abort();                                  // uglovi prethodnog modela ne zauzimaju vezu
+      ac = new AbortController();
+      const sig = ac.signal;
+      B.forEach((b) => b && b.close && b.close());
+      B.length = 0;
+      if (!p.n) return Promise.resolve();
+      const seen = new Set(), order = [];
+      for (const st of [15, 5, 1]) for (let i = 0; i < p.n; i += st) if (!seen.has(i)) { seen.add(i); order.push(i); }
+      const one = async (i) => {
+        const r = await fetch(`${p.base}${String(i).padStart(2, "0")}.webp`, { signal: sig });
+        const bm = await createImageBitmap(await r.blob(), { resizeWidth: cv.width, resizeHeight: cv.height, resizeQuality: "high" });
+        if (t !== tok) return bm.close();
+        B[i] = bm;
+        last = -1;
+      };
+      let k = 0;
+      const run = async () => { while (k < order.length && t === tok) await one(order[k++]).catch(() => {}); };
+      const first = one(order[k++]).catch(() => {});
+      first.then(() => { for (let w = 0; w < 4; w++) run(); });
+      return first;
+    };
+    const draw = () => {
+      const p = A[cur];
+      if (!p.n) return;
+      const n = p.n, i = ((Math.round(pos) % n) + n) % n;
+      if (i === last) return;
+      let bm = B[i];
+      for (let d = 1; !bm && d < n / 2; d++) bm = B[(i + d) % n] || B[(i - d + n) % n];
+      if (!bm) return;
+      g.clearRect(0, 0, cv.width, cv.height);
+      g.drawImage(bm, 0, 0, cv.width, cv.height);
+      last = B[i] ? i : -1;
+    };
+    let lt = 0;
+    const tick = (ts) => {
+      const dt = Math.min(50, ts - (lt || ts));
+      lt = ts;
+      if (!drag && on) {
+        if (!reduce) vel += (AUTO * dir - vel) * (1 - Math.exp(-dt / 900));
+        else vel = 0;
+        pos += vel * dt;
+      }
+      draw();
+      requestAnimationFrame(tick);
+    };
+    stage.addEventListener("pointerdown", (e) => {
+      if (!A[cur].n || e.button) return;
+      drag = { x: e.clientX, p: pos, t: performance.now(), q: pos, v: 0 };
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add("is-drag");
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const now = performance.now();
+      pos = drag.p + (e.clientX - drag.x) * A[cur].n / (sw * 1.6);
+      const dt = now - drag.t;
+      if (dt > 8) { drag.v = (pos - drag.q) / dt; drag.q = pos; drag.t = now; }
+    });
+    const up = () => {
+      if (!drag) return;
+      const v = performance.now() - drag.t > 120 ? 0 : drag.v;
+      vel = Math.max(-0.08, Math.min(0.08, v));
+      if (Math.abs(v) > AUTO / 2) dir = Math.sign(v);
+      drag = null;
+      stage.classList.remove("is-drag");
+    };
+    stage.addEventListener("pointerup", up);
+    stage.addEventListener("pointercancel", up);
+    const show = (i) => {
+      const p = A[i];
+      cur = i; pos = 0; vel = AUTO * dir; last = -1;
+      tt.style.setProperty("--c", p.glow);
+      tt.classList.toggle("is-still", !p.n);
+      stage.setAttribute("aria-label", p.n ? `${p.t}. Drag to turn.` : p.t);
+      if (!p.n) { still.src = p.still; still.width = p.fw; still.height = p.fh; }
+      mk.textContent = p.kind; mt.textContent = p.t; ml.textContent = p.line;
+      lay();
+      return Promise.race([load(p), p.n ? wait(1500) : still.decode().catch(() => {})]);
+    };
+    const go = async (i, b) => {
+      if (busy || i === cur || !on) return;
+      busy = true;
+      b = b || $(`.tt__b[data-i="${i}"]`, back);
+      const old = cur;
+      b && b.classList.add("is-pick");
+      meta.classList.add("is-swap");
+      lift.classList.add("is-down");
+      await wait(reduce ? 0 : 520);
+      await show(i);
+      if (b) { fill(b, old); b.classList.remove("is-pick"); lay(); }
+      draw();
+      lift.classList.remove("is-down");
+      meta.classList.remove("is-swap");
+      await wait(reduce ? 0 : 700);
+      busy = false;
+    };
+    for (const b of $$(".tt__info .led__nav button")) b.addEventListener("click", () => go((cur + +b.dataset.d + A.length) % A.length));
+    $(".tt__full").addEventListener("click", () => open(A[cur].w));
+    addEventListener("keydown", (e) => {
+      if (dlg.open || e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") go((cur + 1) % A.length);
+      if (e.key === "ArrowLeft") go((cur - 1 + A.length) % A.length);
+    });
+    let acc = 0, cool = 0;
+    tt.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (performance.now() < cool) return;
+      acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(acc) > 40) { go((cur + Math.sign(acc) + A.length) % A.length); acc = 0; cool = performance.now() + 1300; }
+    }, { passive: false });
+    addEventListener("resize", () => { lay(); });
+    const first = show(0);
+    requestAnimationFrame(tick);
+    // dolazak: posle udarca se model podigne kroz pod, kad Scout skoči
+    const boot = async () => { await Promise.race([first, wait(1200)]); draw(); tt.classList.add("is-on"); on = true; };
+    if (ROOT.dataset.in === "punch") revealed.then(() => setTimeout(boot, 380));
+    else boot();
+    homes.push(async () => {
+      on = false;
+      tt.classList.remove("is-on");
+      await wait(reduce ? 0 : 520);
+    });
+  }
+
   // direktan link na rad: /motion/#2
   const h = +location.hash.slice(1);
   const at = W.findIndex((w) => w.id === h);

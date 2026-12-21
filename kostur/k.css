@@ -189,9 +189,6 @@ html.ab-open .dock, html.ab-open .hit { opacity: 0; pointer-events: none; }
 .cat__aside { display: grid; gap: 22px; align-content: end; }
 .cat__line { margin: 0; max-width: 34ch; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.45; color: #d6d2cb; text-wrap: pretty; }
 .cat__line b { display: block; margin-top: 12px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
-.cat--3d { width: min(64vw, 100%); }
-.cat--3d .cat__first { grid-template-columns: 1fr; }
-.cat--3d .wall { columns: 2 280px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 8px 15px; border: 1px solid var(--line-2); border-radius: 99px; background: rgba(10,10,11,.4); font-size: 14px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
@@ -417,6 +414,58 @@ body:has(.sig__scr:not(.is-prog)) .sig__info .led__meta { opacity: 0; translate:
 @media (prefers-reduced-motion: reduce) {
   .sig__f, .sig__scr { transition: none; }
   .sig__f > img, .sig__scr.is-tune .sig__noise { animation: none; }
+}
+
+/* ---------- 3D & CGI: „Postolje“, model se vrti prevlačenjem, ostali čekaju u mraku iza ---------- */
+@property --c { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+.cat--3d { height: 100svh; min-height: 640px; padding: 0; overflow: hidden; }
+body:has(.cat--3d) .cat__bg { background: #050506; }
+html:has(.cat--3d) { overflow: hidden; }
+.tt { position: absolute; inset: 0; transition: --c .9s; }
+/* reflektor odozgo i svetlo oko postolja, u boji modela */
+.tt__beam { position: absolute; left: var(--cx); top: 0; width: calc(var(--sw) * 1.6); height: var(--fy); translate: -50% 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 5%, color-mix(in oklab, var(--c) 9%, transparent) 55%, color-mix(in oklab, var(--c) 20%, transparent));
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(34px);
+  -webkit-mask: linear-gradient(to bottom, #000 72%, transparent); mask: linear-gradient(to bottom, #000 72%, transparent); opacity: 0; transition: opacity 1.4s .2s; }
+.tt.is-on .tt__beam { opacity: 1; }
+.tt__pool { position: absolute; z-index: 1; left: var(--cx); top: var(--py); width: calc(var(--sw) * 1.5); height: calc(var(--sw) * .3); translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 26%, transparent), transparent); opacity: 0; transition: opacity 1s .3s; }
+.tt.is-on .tt__pool { opacity: 1; }
+/* glavno postolje: pod je donja ivica, model se spušta i diže kroz njega */
+.tt__stage { position: absolute; z-index: 2; left: var(--cx); top: var(--fy); width: var(--sw); height: var(--shh); translate: -50% -100%; margin: 0;
+  clip-path: inset(-60% -60% 0 -60%); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tt__stage.is-drag { cursor: grabbing; }
+.tt__lift { position: absolute; inset: 0; translate: 0 104%; transition: translate .5s cubic-bezier(.6, 0, .9, .4); }
+.tt.is-on .tt__lift { translate: 0 0; transition: translate 1s var(--out); }
+.tt.is-on .tt__lift.is-down { translate: 0 104%; transition: translate .5s cubic-bezier(.6, 0, .9, .4); }
+.tt__cv, .tt__still { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tt__still { object-fit: contain; opacity: 0;
+  -webkit-mask: radial-gradient(64% 70% at 50% 52%, #000 62%, transparent); mask: radial-gradient(64% 70% at 50% 52%, #000 62%, transparent); }
+.tt.is-still .tt__still { opacity: 1; }
+.tt.is-still .tt__cv { opacity: 0; }
+.tt.is-still .tt__stage { cursor: default; }
+/* red iza: ostali radovi u mraku, upale se pod mišem */
+.tt__b { position: absolute; z-index: 1; left: 0; top: 0; width: var(--w); height: var(--h); padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  translate: var(--x) var(--y); filter: brightness(.3) saturate(.55) blur(1.4px); opacity: 0;
+  transition: filter .35s, opacity .9s var(--dl, 0s), translate .9s var(--cut); }
+.tt.is-on .tt__b { opacity: 1; }
+.tt__b img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tt__b.is-flat img { -webkit-mask: radial-gradient(46% 52% at 50% 56%, #000 30%, transparent); mask: radial-gradient(46% 52% at 50% 56%, #000 30%, transparent); }
+.tt__b span { position: absolute; left: 50%; top: 100%; translate: -50% 4px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; opacity: 0; transition: opacity .25s; }
+.tt__b:hover, .tt__b:focus-visible, .tt__b.is-pick { filter: brightness(.95) saturate(1) blur(0); }
+.tt__b:hover span, .tt__b:focus-visible span { opacity: 1; }
+.tt__b:focus-visible { outline: none; }
+/* tekst i dugmad */
+.tt__hint { display: inline-flex; align-items: center; gap: 10px; padding: 12px 8px 12px 4px; font-size: 15px; color: var(--muted); transition: opacity .3s; }
+.tt__hint i { position: relative; width: 28px; height: 12px; border: 1.5px solid currentColor; border-radius: 99px; }
+.tt__hint i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: slide 1.8s var(--cut) infinite alternate; }
+@keyframes slide { to { translate: 14px 0; } }
+.tt.is-still ~ .tt__info .tt__hint { opacity: 0; }
+.tt__full { background: var(--text); color: var(--bg); border-color: var(--text); cursor: zoom-in; }
+.tt__full:hover { background: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .tt__lift, .tt.is-on .tt__lift, .tt__b { transition: none; }
+  .tt__hint i::after { animation: none; }
 }
 
 /* bioskop u showcase-u */

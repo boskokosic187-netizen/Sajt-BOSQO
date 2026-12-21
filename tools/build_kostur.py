@@ -45,10 +45,10 @@ OVR = {
     30: dict(t="APSIS — laptop", kind="Product UI", case="/work/apsis/"),
     31: dict(t="APSIS — desk", kind="Product UI", case="/work/apsis/"),
     32: dict(t="ACCORD — web shop", kind="E-commerce", case="/projects/accord/"),
-    35: dict(t="AEBOT — ITS mascot", kind="Character", tools="Blender"),
-    36: dict(t="AEBOT — turnaround", kind="Character", tools="Blender", scrub=True),
-    37: dict(t="AEBOT — wave", kind="Character", tools="Blender"),
-    38: dict(t="Crystal Dragon — game asset", kind="Game asset", tools="Hunyuan3D · Midjourney · Blender"),
+    35: dict(t="AEBOT — ITS mascot", kind="Character"),
+    36: dict(t="AEBOT — turnaround", kind="Character", scrub=True),
+    37: dict(t="AEBOT — wave", kind="Character"),
+    38: dict(t="Crystal Dragon — game asset", kind="Game asset"),
     40: dict(t="Scout Robot — game render", kind="Game asset"),
     41: dict(t="ACCORD — packaging", kind="Product", case="/projects/accord/"),
     52: dict(t="Nomad.ski — logo system", kind="Nomad.ski"),
@@ -586,6 +586,83 @@ def ai_page(S, mine):
 </main>"""
 
 
+
+# 3D & CGI: „Postolje“. Model stoji na postolju pod reflektorom i posetilac ga vrti prevlačenjem
+# (60 uglova, render iz originalnog modela). Ostali radovi čekaju u mraku iza; klik spusti trenutni
+# kroz pod i podigne izabrani. ACCORD pakovanje je fotografija proizvoda, pa se ne vrti.
+TT_SRC = Path("D:/Desktop/Production Visuals/Privatno/Turntable_sajt")
+TT = [
+    dict(k="aebot", id=35, t="AEBOT", kind="Character · ITS · 2026", glow="#58C8FF", n=60,
+         line="A friendly humanoid mascot for ITS, built to live on posters, screens and in motion. Glossy shell, yellow boots, a face that is all screen."),
+    dict(k="zmaj", id=38, t="Crystal Dragon", kind="Game asset · Self-initiated · 2026", glow="#A66BFF", n=60,
+         line="A stubborn little dragon with a back full of amethyst, rigged to idle, walk and attack in a game of my own."),
+    dict(k="scout", id=40, t="Scout", kind="Game character · Self-initiated · 2026", glow="#FF7A2E", n=60,
+         line="A battered scout robot from the same game: chipped orange paint and a backpack of spare parts. He also runs this studio."),
+    dict(k="accord", id=41, t="ACCORD", kind="Product · Packaging · 2026", glow="#D9B06C", n=0,
+         line="Packaging for ACCORD, an eau de parfum with a cap like a record: the bottle, the box and the bag, lit as one set."),
+]
+
+
+def tt_media():
+    """Uglovi okretanja (webp) i mala slika za red iza; izvor su PNG renderi u TT_SRC/<k>/."""
+    for p in TT:
+        if not p["n"]:
+            continue
+        src = TT_SRC / p["k"]
+        for i in range(p["n"]):
+            dst = M / f"tt-{p['k']}-{i:02d}.webp"
+            if not dst.exists():
+                Image.open(src / f"f_{i:03d}.png").save(dst, "WEBP", quality=84, method=6)
+        th = M / f"tt-{p['k']}-s.webp"
+        if not th.exists():
+            im = Image.open(src / "f_000.png")
+            im.thumbnail((10000, 340), Image.LANCZOS)
+            im.save(th, "WEBP", quality=82, method=6)
+
+
+def tt_page(S, mine, slug):
+    ids = {x["id"]: n for n, x in enumerate(mine)}
+    if not HTML_ONLY:
+        tt_media()
+    data = []
+    for p in TT:
+        if p["id"] not in ids:
+            continue
+        d = dict(p, w=ids[p["id"]])
+        if p["n"]:
+            im = Image.open(M / f"tt-{p['k']}-00.webp")
+            d |= dict(fw=im.width, fh=im.height, thumb=f"../m/tt-{p['k']}-s.webp", base=f"../m/tt-{p['k']}-")
+        else:
+            x = mine[ids[p["id"]]]
+            d |= dict(still=f"../m/{p['id']}-full.webp", fw=x["w"], fh=x["h"], thumb=f"../m/{x['card']}")
+        data.append(d)
+    a = data[0]
+    return f"""<main class="cat cat--3d" data-cat="{slug}">
+  <h1 class="cat__h led__h rise" style="--d:1">3D &amp;&nbsp;CGI</h1>
+  <section class="tt" aria-label="Models" style="--c:{a['glow']}">
+    <div class="tt__beam" aria-hidden="true"></div>
+    <div class="tt__back"></div>
+    <figure class="tt__stage" aria-label="{html.escape(a['t'])}. Drag to turn.">
+      <div class="tt__lift"><canvas class="tt__cv"></canvas><img class="tt__still" alt="" decoding="async"></div>
+    </figure>
+    <div class="tt__pool" aria-hidden="true"></div>
+  </section>
+  <div class="led__info tt__info">
+    <div class="led__meta rise" style="--d:3" aria-live="polite">
+      <p class="led__k">{html.escape(a['kind'])}</p>
+      <h2 class="led__t">{html.escape(a['t'])}</h2>
+      <p class="led__line">{html.escape(a['line'])}</p>
+    </div>
+    <div class="led__acts rise" style="--d:4">
+      <span class="tt__hint"><i aria-hidden="true"></i>Drag to turn</span>
+      <button type="button" class="ux__a tt__full">See the renders <span aria-hidden="true">↗</span></button>
+      <div class="led__nav"><button type="button" data-d="-1" aria-label="Previous model">←</button><button type="button" data-d="1" aria-label="Next model">→</button></div>
+    </div>
+  </div>
+  <script type="application/json" id="tt">{json.dumps(data, ensure_ascii=False)}</script>
+</main>"""
+
+
 def category(slug, items):
     _, url, name, line, hero = CAT[slug]
     k = KEY[slug]
@@ -630,7 +707,7 @@ def category(slug, items):
 </div>
 <div id="blk" aria-hidden="true"></div>
 <script src="{S}scout.js" defer></script>"""
-    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else ai_page(S, mine) if k == "ai" else f"""<main class="cat cat--{k}" data-cat="{slug}">
+    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else ai_page(S, mine) if k == "ai" else tt_page(S, mine, slug) if k == "3d" else f"""<main class="cat cat--{k}" data-cat="{slug}">
   {head}
   <div class="cat__first">
     {hm}
