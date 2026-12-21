@@ -267,7 +267,7 @@ EARLY = ("(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.rea
          "addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();")
 
 
-def page(title, desc, body, depth, cls, key):
+def page(title, desc, body, depth, cls, key, extra=""):
     up = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="en" data-page="{key}">
@@ -282,7 +282,7 @@ def page(title, desc, body, depth, cls, key):
 <style>@view-transition{{navigation:auto}}</style>
 <script>{EARLY}</script>
 <link rel="stylesheet" href="{up}k.css">
-<script src="{up}k.js" defer></script>
+<script src="{up}k.js" defer></script>{extra}
 </head>
 <body class="{cls}">
 {body}
@@ -312,15 +312,17 @@ BW_AT = [(150, 22, 518, 494), (725, 46, 470, 470), (1252, 10, 518, 506),
 BW_FACE = ["b_1_kutija", "b_2_majica", "b_3_pin", "b_4_poster", "b_5_post", "b_6_figura"]
 
 
-def bgrid(S, flat=False):
+def bgrid(S, flat=False, brand=False):
     pc = lambda v, d: f"{v / d * 100:.3f}%"
     tiles = []
     for i, ((x, y, w, h), f) in enumerate(zip(BW_AT, BW_FACE)):
         X, Y = 150 + (i % 3) * 559, 40 + (i // 3) * 523          # mreža: 502×476, razmak 57 / 47
         tiles.append(f'<span class="bw__t" style="--x:{pc(x, 1920)};--y:{pc(y, 1080)};--w:{pc(w, 1920)};--h:{pc(h, 1080)};'
                      f'--X:{pc(X, 1920)};--Y:{pc(Y, 1080)}"><span class="bw__in">'
-                     f'<img src="{S}b/{f}.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span>')
-    return f'<div class="bw{" on flat" if flat else ""}" aria-hidden="true">{"".join(tiles)}</div>'
+                     f'<img src="{S}b/{f}.webp" alt="" decoding="async">'
+                     + (BR_MARK[i] if brand else '<img class="bw__b" alt="" decoding="async">') + '</span></span>')
+    ah = "" if brand else ' aria-hidden="true"'   # na Brendingu su naličja linkovi
+    return f'<div class="bw{" on flat" if flat else ""}"{ah}>{"".join(tiles)}</div>'
 
 
 # About: klik na Boška ne pomera kameru; dva ekrana uđu sa strane, studio se zatamni
@@ -663,6 +665,44 @@ def tt_page(S, mine, slug):
 </main>"""
 
 
+# naličja pločica na strani Brending: originalni znakovi (bajt-identični, iz brending_media), boja iz brend knjige
+def _mk(href, g, inner, name, kind, tab=""):
+    t = f' data-tab="{tab}"' if tab else ""
+    cls = "mk bw__k mk--ballie" if "data-ballie" in inner else "mk bw__k"
+    return (f'<a class="{cls}" href="{href}"{t} style="--g:{g}" tabindex="-1">{inner}'
+            f'<span class="mk__n">{name}<small>{kind}</small></span></a>')
+
+
+BR_MARK = [
+    _mk("#nomad", "#005B87", '<img src="../m/b-logo-ns.svg" alt="Nomad.ski" width="567" height="727">', "Nomad.ski", "Identity"),
+    _mk("#cassa", "#0C1627", '<img src="../m/b-logo-cr.svg" alt="Cassa Realty" width="512" height="616">', "Cassa Realty", "Identity"),
+    _mk("#ballies", "#aaf7e3", '<span class="mk__ballie" data-ballie aria-hidden="true"></span>', "Ballies", "Characters"),
+    _mk("#schools", "#E21E30", '<img src="../m/b-logo-its.png" alt="ITS" width="4035" height="1322">', "ITS", "Campaigns", "its"),
+    _mk("#schools", "#2a2826", '<img src="../m/b-logo-fsu.svg" alt="FSU" width="979" height="365">', "FSU", "Campaigns", "fsu"),
+    _mk("#schools", "#262B4D", '<img src="../m/b-logo-iths.png" alt="ITHS" width="900" height="374">', "ITHS", "Campaigns", "iths"),
+]
+
+
+def br_page(S, mine):
+    """Brending: let iz studija se spusti na mrežu pločica, pločice se okrenu u šest znakova, ispod su svetovi."""
+    svet = (Path(__file__).parent / "kostur_brending.html").read_text(encoding="utf-8")
+    svet, dock = svet.split("<!-- /svetovi -->")
+    return f"""<main class="br" id="main" data-cat="brending">
+<div class="cat cat--brand">
+  <h1 class="cat__h rise" style="--d:1">Branding</h1>
+  <div class="cat__first">
+    <figure class="cat__hero cat__hero--bw">{bgrid(S, flat=True, brand=True)}</figure>
+    <div class="cat__aside">
+      <p class="cat__line rise" style="--d:2">Marks, systems and campaigns that hold together across every surface.<b>Six brands, each in its own world</b></p>
+      <p class="br-go rise" style="--d:3">Pick a brand, or scroll through all six.</p>
+    </div>
+  </div>
+</div>
+{svet.strip()}
+</main>
+{dock.strip()}"""
+
+
 def category(slug, items):
     _, url, name, line, hero = CAT[slug]
     k = KEY[slug]
@@ -707,7 +747,7 @@ def category(slug, items):
 </div>
 <div id="blk" aria-hidden="true"></div>
 <script src="{S}scout.js" defer></script>"""
-    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else ai_page(S, mine) if k == "ai" else tt_page(S, mine, slug) if k == "3d" else f"""<main class="cat cat--{k}" data-cat="{slug}">
+    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else ai_page(S, mine) if k == "ai" else tt_page(S, mine, slug) if k == "3d" else br_page(S, mine) if k == "brand" else f"""<main class="cat cat--{k}" data-cat="{slug}">
   {head}
   <div class="cat__first">
     {hm}
@@ -743,7 +783,68 @@ def category(slug, items):
 <script type="application/json" id="cats">{cats}</script>"""
     d = OUT / url
     d.mkdir(parents=True, exist_ok=True)
-    (d / "index.html").write_text(page(f"{name} — Boško Kosić", line, body, 1, "is-cat", k), encoding="utf-8")
+    ex = '\n<link rel="stylesheet" href="b.css">\n<script src="b.js" defer></script>' if k == "brand" else ""
+    (d / "index.html").write_text(page(f"{name} — Boško Kosić", line, body, 1, "is-cat is-brand" if k == "brand" else "is-cat", k, ex), encoding="utf-8")
+
+
+PV = Path("D:/Desktop/Production Visuals")
+NS, CR = PV / "Nomad.ski", PV / "Cassa Realty"
+DAYS = ["ITS ITHS FSU Dan ljudske solidarnosti 2026", "ITS ITHS FSU Dan ljudskih prava 2026",
+        "ITS ITHS FSU Dan osoba sa invaliditetom 2026", "ITS ITHS FSU Dan volontera 2026",
+        "ITS ITHS FSU NURDOR novogodisnji stand"]
+
+
+def brending_media():
+    """Brending ima ručno pisanu stranu (kostur/brending/): ovde samo mediji iz pravih radova, prefiks b-.
+    Logotipi se kopiraju bajt-identični; slike se samo smanjuju; web video je x264."""
+    import shutil
+    logos = {  # originalni fajlovi, bez prerade
+        "b-logo-ns.svg": NS / "01_Logo/NS_logo_paket/01_Logo_vertikalni/SVG/NS_logo_negativ.svg",
+        "b-logo-cr.svg": CR / "03_Logo_paket/Cassa_Realty_logo/01_SVG_vektor_web/Cassa_Realty_vertikalni_negativ.svg",
+        "b-logo-cr-h.svg": CR / "03_Logo_paket/Cassa_Realty_logo/01_SVG_vektor_web/Cassa_Realty_horizontalni_negativ.svg",
+        "b-logo-its.png": PV / "ITS/ITS Imagine Cup 2027/_radni fajlovi/its_logo_neg.png",
+        "b-logo-fsu.svg": PV / "FSU/FSU Balkan Edu Expo 2026/_radni fajlovi/logo/FSU-negativ.svg",
+    }
+    for d, s in logos.items():
+        if not (M / d).exists():
+            shutil.copyfile(s, M / d)
+    if not (M / "b-logo-iths.png").exists():  # zvanični beli PNG je 9547 px: samo umanjen, alfa ostaje
+        im = Image.open(PV / "ITHS/ITHS PixelFrost 2026 serija/_radni fajlovi/ITHS_novi_logo_beli.png")
+        im.thumbnail((900, 900), Image.LANCZOS)
+        im.save(M / "b-logo-iths.png", optimize=True)
+    imgs = {
+        "b-ns-kapa": (NS / "05_Mockupi/v2_sistem/NS_mokap_kapa_v2.png", 1400),
+        "b-ns-pas": (NS / "05_Mockupi/v2_sistem/NS_mokap_pas_v2.png", 1400),
+        "b-ns-putokaz": (NS / "05_Mockupi/v2_sistem/NS_mokap_putokaz_v2.png", 1400),
+        **{f"b-ns-pf-{k}": (NS / f"01_Logo/NS_logo_paket/06_Web_i_mreze/NS_profilna_{k}_1080.png", 1080) for k in ("sneg", "petrolej", "noc")},
+        **{f"b-ns-ig{n}": (p, 1080) for n, p in enumerate(sorted((NS / "08_Instagram/Mozaik_3").glob("Post_*/DM.png")), 1)},
+        **{f"b-cr-{k}": (CR / f"_radni fajlovi/mockupi/{k}_R2.jpg", 1800) for k in ("bilbord", "citylight", "ulica", "telefon", "casopis", "ram", "stanica")},
+        "b-cr-dan": (CR / "_radni fajlovi/mockupi/dizajn/plakat_dan_R2.png", 1600),
+        "b-cr-noc": (CR / "_radni fajlovi/mockupi/dizajn/plakat_noc_R2.png", 1600),
+        **{f"b-iths-pf{n}": (p, 1080) for n, p in enumerate(sorted((PV / "ITHS/ITHS PixelFrost 2026 serija").glob("Post 0*/DM.jpg")), 1)},
+        "b-iths-sapa": (PV / "ITHS/ITHS Sapa/ITHS_Sapa_1080x1080.png", 1080),
+        **{f"b-day{n}-{s.lower()}": (PV / d / s / "DM.png", 1080) for n, d in enumerate(DAYS, 1) for s in ("ITS", "ITHS", "FSU")},
+    }
+    sizes = {}
+    for d, (s, mx) in imgs.items():
+        sizes[d] = webp(s, M / f"{d}.webp", mx, mx)
+    vids = {  # ime: izvor, širina, scrub (svaki frejm ključni da skrol ide glatko)
+        "b-ns-intro": (NS / "01_Logo/Koncepti runda 13/V3e_Obod/NS13_V3e_intro_v2_16x9.mp4", 1280, True),
+        "b-ns-znak": (NS / "07_Kampanja/Unreal_putokaz/NomadSki_9x16_v3.mp4", 720, False),
+    }
+    for d, (s, w, scrub) in vids.items():
+        out = M / f"{d}.mp4"
+        if not out.exists():
+            g = ["-g", "1", "-crf", "27"] if scrub else ["-crf", "25", "-preset", "slow"]
+            sh(["ffmpeg", "-y", "-v", "error", "-i", str(s), "-vf", f"scale={w}:-2", "-c:v", "libx264", *g,
+                "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(out)])
+        po = M / f"{d}.webp"
+        if not po.exists():
+            _, _, dur = probe(str(s))
+            sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{dur * (0.88 if scrub else 0.6):.2f}", "-i", str(s), "-frames:v", "1",
+                "-vf", f"scale={w}:-2", "-c:v", "libwebp", "-q:v", "82", str(po)])
+    print(f"  brending: {len(imgs)} slika, {len(vids)} videa, {len(logos) + 1} logotipa")
+    return sizes
 
 
 def main():
@@ -751,6 +852,7 @@ def main():
     items = build_items()
     if not HTML_ONLY:
         motion_media()
+        brending_media()
     studio(items)
     for c in CATS:
         category(c[0], items)

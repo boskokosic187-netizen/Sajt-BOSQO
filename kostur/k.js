@@ -250,7 +250,38 @@ if (document.body.classList.contains("is-cat")) {
   const bw = $(".cat__hero .bw");
   let home = () => Promise.resolve();
   const homes = (window.kHomes = []);
-  if (bw && !reduce) {
+  const bk = bw ? $$(".bw__k", bw) : [];
+  if (bk.length) {
+    // strana Brending: pločice sa zida se okrenu u šest znakova brendova; naličje je link na svet
+    const T = $$(".bw__in", bw);
+    let state = 0;                                         // 0 lice, 1 okreće se, 2 naličje stoji ravno, 3 odlazak u studio
+    const spin = (on) => Promise.all(T.map((t, i) => {
+      t.style.transform = on ? "rotateY(180deg)" : "";
+      bk[i].tabIndex = on ? 0 : -1;
+      return t.animate([{ transform: `rotateY(${on ? 0 : 180}deg)` }, { transform: `rotateY(${on ? 180 : 0}deg)` }],
+        { duration: 900, delay: on ? i * 120 : (T.length - 1 - i) * 50, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "backwards" })
+        .finished.catch(() => {});
+    }));
+    // posle okreta pločice stoje ravno (bez 3D sloja): Chrome inače seče sliku na naličju i crta je mutnije
+    const front = async () => {
+      if (state) return;
+      state = 1; bw.classList.add("is-k");
+      await spin(true);
+      if (state === 1) { state = 2; bw.classList.add("is-flat2"); }
+    };
+    if (reduce) {
+      T.forEach((t, i) => { t.style.transform = "rotateY(180deg)"; bk[i].tabIndex = 0; });
+      state = 2; bw.classList.add("is-k", "is-flat2");
+    } else (ROOT.dataset.in === "fly" ? revealed.then(() => wait(1000)) : ROOT.dataset.in === "punch" ? wait(1400) : wait(650)).then(front);
+    home = async () => {                                   // pre leta nazad: znakovi se okrenu u lica sa zida
+      const was = state;
+      state = 3;
+      if (!was) return;
+      T.forEach((t) => t.getAnimations().forEach((x) => x.cancel()));
+      bw.classList.remove("is-flat2", "is-k");
+      await spin(false);
+    };
+  } else if (bw && !reduce) {
     const T = $$(".bw__t", bw).map((t) => ({ inn: $(".bw__in", t), f: $$("img", t), n: 0, at: 0 }));
     let o = 0, timer = 0, seen = true, done = false;
     const flip = async (i, to) => {

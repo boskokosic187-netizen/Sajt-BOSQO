@@ -12,138 +12,257 @@
 <script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
 <link rel="stylesheet" href="../k.css">
 <script src="../k.js" defer></script>
+<link rel="stylesheet" href="b.css">
+<script src="b.js" defer></script>
 </head>
-<body class="is-cat">
+<body class="is-cat is-brand">
 <header class="bar">
   <a class="bar__mark bar__back" href="../" data-back>← Studio</a>
   <nav class="bar__nav" aria-label="Categories"><a href="../motion/">Motion & Video</a><a href="../uiux/">UI/UX</a><a href="../ai-video/">AI Video</a><a href="../brending/" aria-current="page">Branding</a><a href="../3d/">3D & CGI</a></nav>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
 <div class="cat__bg" aria-hidden="true"></div>
-<main class="cat cat--brand" data-cat="brending">
+<main class="br" id="main" data-cat="brending">
+<div class="cat cat--brand">
   <h1 class="cat__h rise" style="--d:1">Branding</h1>
   <div class="cat__first">
-    <figure class="cat__hero cat__hero--bw"><div class="bw on flat" aria-hidden="true"><span class="bw__t" style="--x:7.812%;--y:2.037%;--w:26.979%;--h:45.741%;--X:7.812%;--Y:3.704%"><span class="bw__in"><img src="../m/studio/b/b_1_kutija.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span><span class="bw__t" style="--x:37.760%;--y:4.259%;--w:24.479%;--h:43.519%;--X:36.927%;--Y:3.704%"><span class="bw__in"><img src="../m/studio/b/b_2_majica.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span><span class="bw__t" style="--x:65.208%;--y:0.926%;--w:26.979%;--h:46.852%;--X:66.042%;--Y:3.704%"><span class="bw__in"><img src="../m/studio/b/b_3_pin.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span><span class="bw__t" style="--x:7.812%;--y:52.315%;--w:26.979%;--h:46.019%;--X:7.812%;--Y:52.130%"><span class="bw__in"><img src="../m/studio/b/b_4_poster.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span><span class="bw__t" style="--x:37.760%;--y:52.130%;--w:24.479%;--h:44.444%;--X:36.927%;--Y:52.130%"><span class="bw__in"><img src="../m/studio/b/b_5_post.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span><span class="bw__t" style="--x:65.208%;--y:52.315%;--w:26.979%;--h:46.019%;--X:66.042%;--Y:52.130%"><span class="bw__in"><img src="../m/studio/b/b_6_figura.webp" alt="" decoding="async"><img class="bw__b" alt="" decoding="async"></span></span></div></figure>
+    <figure class="cat__hero cat__hero--bw"><div class="bw on flat"><span class="bw__t" style="--x:7.812%;--y:2.037%;--w:26.979%;--h:45.741%;--X:7.812%;--Y:3.704%"><span class="bw__in"><img src="../m/studio/b/b_1_kutija.webp" alt="" decoding="async"><a class="mk bw__k" href="#nomad" style="--g:#005B87" tabindex="-1"><img src="../m/b-logo-ns.svg" alt="Nomad.ski" width="567" height="727"><span class="mk__n">Nomad.ski<small>Identity</small></span></a></span></span><span class="bw__t" style="--x:37.760%;--y:4.259%;--w:24.479%;--h:43.519%;--X:36.927%;--Y:3.704%"><span class="bw__in"><img src="../m/studio/b/b_2_majica.webp" alt="" decoding="async"><a class="mk bw__k" href="#cassa" style="--g:#0C1627" tabindex="-1"><img src="../m/b-logo-cr.svg" alt="Cassa Realty" width="512" height="616"><span class="mk__n">Cassa Realty<small>Identity</small></span></a></span></span><span class="bw__t" style="--x:65.208%;--y:0.926%;--w:26.979%;--h:46.852%;--X:66.042%;--Y:3.704%"><span class="bw__in"><img src="../m/studio/b/b_3_pin.webp" alt="" decoding="async"><a class="mk bw__k mk--ballie" href="#ballies" style="--g:#aaf7e3" tabindex="-1"><span class="mk__ballie" data-ballie aria-hidden="true"></span><span class="mk__n">Ballies<small>Characters</small></span></a></span></span><span class="bw__t" style="--x:7.812%;--y:52.315%;--w:26.979%;--h:46.019%;--X:7.812%;--Y:52.130%"><span class="bw__in"><img src="../m/studio/b/b_4_poster.webp" alt="" decoding="async"><a class="mk bw__k" href="#schools" data-tab="its" style="--g:#E21E30" tabindex="-1"><img src="../m/b-logo-its.png" alt="ITS" width="4035" height="1322"><span class="mk__n">ITS<small>Campaigns</small></span></a></span></span><span class="bw__t" style="--x:37.760%;--y:52.130%;--w:24.479%;--h:44.444%;--X:36.927%;--Y:52.130%"><span class="bw__in"><img src="../m/studio/b/b_5_post.webp" alt="" decoding="async"><a class="mk bw__k" href="#schools" data-tab="fsu" style="--g:#2a2826" tabindex="-1"><img src="../m/b-logo-fsu.svg" alt="FSU" width="979" height="365"><span class="mk__n">FSU<small>Campaigns</small></span></a></span></span><span class="bw__t" style="--x:65.208%;--y:52.315%;--w:26.979%;--h:46.019%;--X:66.042%;--Y:52.130%"><span class="bw__in"><img src="../m/studio/b/b_6_figura.webp" alt="" decoding="async"><a class="mk bw__k" href="#schools" data-tab="iths" style="--g:#262B4D" tabindex="-1"><img src="../m/b-logo-iths.png" alt="ITHS" width="900" height="374"><span class="mk__n">ITHS<small>Campaigns</small></span></a></span></span></div></figure>
     <div class="cat__aside">
-      <p class="cat__line rise" style="--d:2">Marks, systems and campaigns that hold together across every surface.<b>28 works</b></p>
-      <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button><button type="button" class="chip" aria-pressed="false" data-k="Nomad.ski">Nomad.ski</button><button type="button" class="chip" aria-pressed="false" data-k="Cassa Realty">Cassa Realty</button><button type="button" class="chip" aria-pressed="false" data-k="Ballies">Ballies</button><button type="button" class="chip" aria-pressed="false" data-k="ITS">ITS</button><button type="button" class="chip" aria-pressed="false" data-k="FSU">FSU</button><button type="button" class="chip" aria-pressed="false" data-k="ITHS">ITHS</button><button type="button" class="chip" aria-pressed="false" data-k="ITS · ITHS · FSU">ITS · ITHS · FSU</button></div>
+      <p class="cat__line rise" style="--d:2">Marks, systems and campaigns that hold together across every surface.<b>Six brands, each in its own world</b></p>
+      <p class="br-go rise" style="--d:3">Pick a brand, or scroll through all six.</p>
     </div>
   </div>
-  <section class="wall" aria-label="Works">
-<button type="button" class="card rise" data-n="0" data-k="Nomad.ski" style="--ar:1984/1910;--cw:1984px;--d:4">
-  <span class="card__m"><img src="../m/52-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Nomad.ski — logo system</b><small>Nomad.ski</small></span>
-</button>
-<button type="button" class="card rise" data-n="1" data-k="Cassa Realty" style="--ar:2000/878;--cw:2000px;--d:5">
-  <span class="card__m"><img src="../m/53-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Cassa Realty — logo</b><small>Cassa Realty</small></span>
-</button>
-<button type="button" class="card rise" data-n="2" data-k="Ballies" style="--ar:2000/1920;--cw:2000px;--d:6">
-  <span class="card__m"><img src="../m/131-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Ballies — NFT collection</b><small>Ballies</small></span>
-</button>
-<button type="button" class="card rise" data-n="3" data-k="ITS" style="--ar:570/390;--cw:570px;--d:7">
-  <span class="card__m"><img src="../m/88-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>20 years — jubilee packages</b><small>ITS</small></span>
-</button>
-<button type="button" class="card rise" data-n="4" data-k="ITS" style="--ar:1080/1080;--cw:1080px;--d:8">
-  <span class="card__m"><img src="../m/90-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Blog — Game theory</b><small>ITS</small></span>
-</button>
-<button type="button" class="card rise" data-n="5" data-k="ITS" style="--ar:1080/1080;--cw:1080px;--d:9">
-  <span class="card__m"><img src="../m/92-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Tolerance Day 2026</b><small>ITS</small></span>
-</button>
-<button type="button" class="card rise" data-n="6" data-k="ITS" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/96-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Annual pass-rate analysis</b><small>ITS</small></span>
-</button>
-<button type="button" class="card rise" data-n="7" data-k="ITS" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/101-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Schneider Electric Video Contest</b><small>ITS</small></span>
-</button>
-<button type="button" class="card rise" data-n="8" data-k="ITS" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/102-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Sony World Photography Student 2027</b><small>ITS</small></span>
-</button>
-<button type="button" class="card rise" data-n="9" data-k="ITS" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/129-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Milevina nedelja 2026</b><small>ITS · ITHS</small></span>
-</button>
-<button type="button" class="card rise" data-n="10" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/67-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>AI can’t build a strategy</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="11" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/72-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Tolerance Day 2026</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="12" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/80-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Eight agreements with architecture studios</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="13" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/81-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Pogled iz blizine</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="14" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/82-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Propter Omnia</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="15" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/83-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Schneider Electric Video Contest</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="16" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/84-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Sony World Photography Student 2027</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="17" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/86-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>WOLF congress 2026</b><small>FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="18" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/124-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Human Solidarity Day 2026</b><small>ITS/ITHS/FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="19" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/125-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Human Rights Day 2026</b><small>ITS/ITHS/FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="20" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/126-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Day of Persons with Disabilities</b><small>ITS/ITHS/FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="21" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/127-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Volunteer Day 2026</b><small>ITS/ITHS/FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="22" data-k="FSU" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/128-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>NURDOR New Year stand</b><small>ITS/ITHS/FSU</small></span>
-</button>
-<button type="button" class="card rise" data-n="23" data-k="ITHS" style="--ar:570/390;--cw:570px;--d:10">
-  <span class="card__m"><img src="../m/105-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Adobe workshop — Kreativnost pre svega</b><small>ITHS</small></span>
-</button>
-<button type="button" class="card rise" data-n="24" data-k="ITHS" style="--ar:570/390;--cw:570px;--d:10">
-  <span class="card__m"><img src="../m/113-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>AI Priprema — mail</b><small>ITHS</small></span>
-</button>
-<button type="button" class="card rise" data-n="25" data-k="ITHS" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/114-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>PixelFrost 2026</b><small>ITHS</small></span>
-</button>
-<button type="button" class="card rise" data-n="26" data-k="ITHS" style="--ar:1080/1080;--cw:1080px;--d:10">
-  <span class="card__m"><img src="../m/115-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>PixelFrost 2026 — series</b><small>ITHS</small></span>
-</button>
-<button type="button" class="card rise" data-n="27" data-k="ITS · ITHS · FSU" style="--ar:1980/937;--cw:1980px;--d:10">
-  <span class="card__m"><img src="../m/66-card.webp" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>Promo posters A3</b><small>ITS/ITHS/FSU</small></span>
-</button>
-  </section>
+</div>
+<!-- Brending: šest svetova. Ručno pisan deo; build_kostur.py ga ubacuje posle heroja (pločice → znakovi). -->
+<!-- ================= Nomad.ski ================= -->
+<section id="nomad" class="w w--ns" aria-labelledby="ns-h">
+  <div class="scn ns-fire" data-scene="ns">
+    <div class="scn__pin">
+      <video class="ns-fire__v" src="../m/b-ns-intro.mp4" poster="../m/b-ns-intro.webp" muted playsinline preload="auto" width="1280" height="720" aria-label="The Nomad.ski mark: a campfire on crossed skis"></video>
+      <div class="ns-fire__top">
+        <p class="kick">Nomad.ski · Identity</p>
+        <h2 id="ns-h" class="w__h">Every year, a different mountain.</h2>
+      </div>
+      <p class="ns-fire__body">A ski crew that never goes back to the same resort. The mark is a campfire on crossed skis: wherever the group lands, the fire gets lit.</p>
+      <p class="hint" aria-hidden="true">Scroll to light the fire</p>
+    </div>
+  </div>
+
+  <div class="trk" data-track data-from="#F3F5F7" data-to="#005B87">
+    <div class="trk__pin">
+      <i class="trk__g" aria-hidden="true"></i>
+      <div class="trk__rail">
+        <div class="pan pan--txt">
+          <h3 class="pan__h">One fire, every surface.</h3>
+          <p>Profile, ski pass, beanie, signpost, feed. The mark stays put; only the mountain changes.</p>
+        </div>
+        <figure class="pan pan--pf">
+          <div class="pf" data-pf>
+            <img class="is-on" src="../m/b-ns-pf-petrolej.webp" alt="Nomad.ski profile picture on petrol" width="1080" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-pf-sneg.webp" alt="Nomad.ski profile picture on snow" width="1080" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-pf-noc.webp" alt="Nomad.ski profile picture on night" width="1080" height="1080" loading="lazy" decoding="async">
+          </div>
+          <div class="sw" role="group" aria-label="Profile ground">
+            <button type="button" aria-pressed="true" data-i="0" style="--c:#005B87">Petrol</button>
+            <button type="button" aria-pressed="false" data-i="1" style="--c:#F2F5F7">Snow</button>
+            <button type="button" aria-pressed="false" data-i="2" style="--c:#0B2B40">Night</button>
+          </div>
+          <figcaption>Profile</figcaption>
+        </figure>
+        <figure class="pan"><img src="../m/b-ns-pas.webp" alt="Nomad.ski ski pass on a lanyard" width="1120" height="1400" loading="lazy" decoding="async"><figcaption>Ski pass</figcaption></figure>
+        <figure class="pan"><img src="../m/b-ns-kapa.webp" alt="Knitted Nomad.ski beanie" width="1120" height="1400" loading="lazy" decoding="async"><figcaption>Beanie</figcaption></figure>
+        <figure class="pan"><img src="../m/b-ns-putokaz.webp" alt="Wooden signpost with the Nomad.ski mark" width="1120" height="1400" loading="lazy" decoding="async"><figcaption>Signpost</figcaption></figure>
+        <figure class="pan pan--film"><video src="../m/b-ns-znak.mp4" poster="../m/b-ns-znak.webp" muted loop playsinline preload="none" width="720" height="1280" data-auto aria-label="Film: snow blows off a signpost in the Alps, the Nomad.ski line appears on a petrol sky"></video><figcaption>Campaign film</figcaption></figure>
+        <figure class="pan pan--ig">
+          <div class="ig">
+            <img src="../m/b-ns-ig1.webp" alt="Post: wherever we land" width="810" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-ig2.webp" alt="Post: the mark on a peak" width="810" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-ig3.webp" alt="Post: the fire gets lit" width="810" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-ig4.webp" alt="Post: trip dates" width="810" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-ig5.webp" alt="Post: a cabin with a fire" width="810" height="1080" loading="lazy" decoding="async">
+            <img src="../m/b-ns-ig6.webp" alt="Post: next year, the next mountain" width="810" height="1080" loading="lazy" decoding="async">
+          </div>
+          <figcaption>Feed, six posts that read as one</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Cassa Realty ================= -->
+<section id="cassa" class="w w--cr" aria-labelledby="cr-h">
+  <div class="scn cr-build" data-scene="cr">
+    <div class="scn__pin">
+      <div class="cr-mark" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="300" height="600" viewBox="0.00 0.00 300.00 600.00"><path fill="#EFE9DF" d="M0 96 300 0V320.87H44V375.13H300V600H0ZM274 140H44V194.26H274ZM274 230.43H44V284.7H274ZM274 411.3H44V465.57H274ZM274 501.74H44V556H274Z"/><path class="cr-win" fill="#B08D57" d="M184.8 320.87H300V375.13H184.8Z"/></svg>
+        <i class="cr-cover"></i>
+      </div>
+      <div class="cr-copy">
+        <p class="kick">Cassa Realty · Identity</p>
+        <h2 id="cr-h" class="w__h"><span>Of all the windows</span> <span>in the city,</span> <span>one is yours.</span></h2>
+        <p class="cr-copy__p">A real-estate brand drawn as a building of lit floors. One window is brass: the client's own. It carries the whole system, from billboard to magazine.</p>
+        <img class="cr-lock" src="../m/b-logo-cr-h.svg" alt="Cassa Realty logo" width="741" height="274">
+      </div>
+    </div>
+  </div>
+
+  <div class="cr-dn" data-dn="day">
+    <div class="cr-dn__in">
+      <div class="cr-dn__txt">
+        <h3 class="pan__h">Same window, day and night.</h3>
+        <p>Limestone by day, midnight by night. The brass window is the one thing that never changes.</p>
+        <div class="sw sw--big" role="group" aria-label="Time of day">
+          <button type="button" aria-pressed="true" data-dn="day">Day</button>
+          <button type="button" aria-pressed="false" data-dn="night">Night</button>
+        </div>
+      </div>
+      <div class="cr-dn__pic">
+        <img class="is-on" src="../m/b-cr-dan.webp" alt="Day poster: of all the windows in the city, one is yours" width="1082" height="1600" loading="lazy" decoding="async">
+        <img src="../m/b-cr-noc.webp" alt="Night poster: a building on navy with one brass window" width="1084" height="1600" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+
+  <div class="trk" data-track data-from="#EFE9DF" data-to="#0C1627">
+    <div class="trk__pin">
+      <i class="trk__g" aria-hidden="true"></i>
+      <div class="trk__rail">
+        <div class="pan pan--txt">
+          <h3 class="pan__h">A walk through the city.</h3>
+          <p>From a morning billboard to a bus stop at night, the same window follows you home.</p>
+        </div>
+        <figure class="pan"><img src="../m/b-cr-bilbord.webp" alt="Cassa Realty billboard above a street by day" width="1800" height="1400" loading="lazy" decoding="async"><figcaption>Billboard</figcaption></figure>
+        <figure class="pan"><img src="../m/b-cr-citylight.webp" alt="City-light poster at a bus shelter" width="1200" height="1800" loading="lazy" decoding="async"><figcaption>City light</figcaption></figure>
+        <figure class="pan"><img src="../m/b-cr-ulica.webp" alt="Row of street posters on a wall" width="1800" height="1350" loading="lazy" decoding="async"><figcaption>Street posters</figcaption></figure>
+        <figure class="pan"><img src="../m/b-cr-telefon.webp" alt="Cassa Realty post on a phone" width="1440" height="1800" loading="lazy" decoding="async"><figcaption>Social</figcaption></figure>
+        <figure class="pan"><img src="../m/b-cr-casopis.webp" alt="Magazine spread with a Cassa Realty ad" width="1800" height="1200" loading="lazy" decoding="async"><figcaption>Magazine</figcaption></figure>
+        <figure class="pan"><img src="../m/b-cr-ram.webp" alt="Framed Cassa Realty poster in a dark interior" width="1344" height="1800" loading="lazy" decoding="async"><figcaption>Interior</figcaption></figure>
+        <figure class="pan"><img src="../m/b-cr-stanica.webp" alt="Bus stop poster at night" width="1800" height="1260" loading="lazy" decoding="async"><figcaption>Bus stop, night</figcaption></figure>
+        <figure class="pan pan--film"><video src="../m/8.mp4" poster="../m/8-poster.webp" muted loop playsinline preload="none" width="720" height="1280" data-auto aria-label="Cassa Realty reel"></video><button type="button" class="snd" aria-pressed="false">Sound on</button><figcaption>Reel</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Ballies ================= -->
+<section id="ballies" class="w w--bl" aria-labelledby="bl-h" style="--bl:#aaf7e3">
+  <div class="bl">
+    <div class="bl__stage" data-mixer data-base="/media/labs/ballies/" data-start="13">
+      <div class="bl__fig" role="img" aria-label="A Ballie character"></div>
+    </div>
+    <div class="bl__ui">
+      <p class="kick">Ballies · Character collection</p>
+      <h2 id="bl-h" class="w__h">Mix a Ballie.</h2>
+      <p>A basketball character collection built from ten interchangeable layers: college jerseys, numbers, skins, eyes, hair, extras, a ball and an arm. Any trait fits with any other.</p>
+      <p class="bl__id" aria-live="polite"><b>Original</b> <span>#13</span></p>
+      <div class="bl__traits" role="group" aria-label="Traits"></div>
+      <div class="bl__act">
+        <button type="button" class="btn btn--fill" data-shuffle>Shuffle</button>
+        <button type="button" class="btn" data-original>Show an original</button>
+      </div>
+    </div>
+  </div>
+  <figure class="bl__coll">
+    <img src="../m/131-full.webp" alt="The Ballies collection: a grid of characters in different jerseys" width="2000" height="1920" loading="lazy" decoding="async">
+    <figcaption><a href="/work/ballies/">The full Ballies story →</a></figcaption>
+  </figure>
+</section>
+
+<!-- ================= Škole ================= -->
+<section id="schools" class="w w--sc" aria-labelledby="sc-h" data-school="its">
+  <div class="sc__head">
+    <p class="kick">ITS · FSU · ITHS · Campaigns</p>
+    <h2 id="sc-h" class="w__h">Three schools, one feed.</h2>
+    <p>Weekly posts, contests, events and campaigns for three schools. Each one keeps its own voice, and the feed never stops.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="School">
+    <button type="button" role="tab" id="t-its" aria-controls="p-its" aria-selected="true">ITS</button>
+    <button type="button" role="tab" id="t-fsu" aria-controls="p-fsu" aria-selected="false" tabindex="-1">FSU</button>
+    <button type="button" role="tab" id="t-iths" aria-controls="p-iths" aria-selected="false" tabindex="-1">ITHS</button>
+  </div>
+
+  <div class="sc__panels">
+    <div class="sc__p" role="tabpanel" id="p-its" aria-labelledby="t-its" data-k="its">
+      <div class="sc__info">
+        <img class="sc__logo" src="../m/b-logo-its.png" alt="ITS logo" width="4035" height="1322">
+        <p><b>Information Technology School.</b> Heavy capitals, one red key word, and dark high-tech scenes for the big campaigns.</p>
+        <p class="sc__n">8 pieces · scroll the feed</p>
+      </div>
+      <div class="phone"><div class="feed" tabindex="0" aria-label="ITS feed">
+        <figure class="post post--v"><video src="../m/7.mp4" poster="../m/7-poster.webp" muted loop playsinline preload="none" width="720" height="1280" data-auto aria-label="AEBOT promo reel"></video><button type="button" class="snd" aria-pressed="false">Sound on</button><figcaption>AEBOT, the school robot · promo</figcaption></figure>
+        <figure class="post"><img src="../m/102-full.webp" alt="Sony World Photography Student 2027 post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Sony World Photography Student 2027</figcaption></figure>
+        <figure class="post"><img src="../m/101-full.webp" alt="Schneider Electric Video Contest post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Schneider Electric Video Contest</figcaption></figure>
+        <figure class="post post--turn"><video src="../m/36.mp4" poster="../m/36-poster.webp" muted playsinline preload="none" width="1024" height="1280" data-turn aria-label="AEBOT robot turnaround, drag to turn"></video><figcaption>AEBOT · drag to turn</figcaption></figure>
+        <figure class="post"><img src="../m/92-full.webp" alt="International Day for Tolerance post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Tolerance Day 2026</figcaption></figure>
+        <figure class="post"><img src="../m/90-full.webp" alt="Blog post cover about game theory" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Blog · Game theory</figcaption></figure>
+        <figure class="post"><img src="../m/96-full.webp" alt="Annual pass-rate analysis post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Annual pass-rate analysis</figcaption></figure>
+        <figure class="post"><img src="../m/129-full.webp" alt="Mileva's week post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Mileva's Week 2026</figcaption></figure>
+      </div></div>
+    </div>
+
+    <div class="sc__p" role="tabpanel" id="p-fsu" aria-labelledby="t-fsu" data-k="fsu" hidden>
+      <div class="sc__info">
+        <img class="sc__logo" src="../m/b-logo-fsu.svg" alt="FSU logo" width="979" height="365">
+        <p><b>Faculty of Contemporary Arts.</b> Photography first, feathered into charcoal, with a worn yellow lead on top.</p>
+        <p class="sc__n">9 pieces · scroll the feed</p>
+      </div>
+      <div class="phone"><div class="feed" tabindex="0" aria-label="FSU feed">
+        <figure class="post post--w"><video src="../m/19.mp4" poster="../m/19-poster.webp" muted loop playsinline preload="none" width="1152" height="640" data-auto aria-label="FSU motion loop"></video><figcaption>Motion loop</figcaption></figure>
+        <figure class="post"><img src="../m/67-full.webp" alt="Post: AI can't build a strategy" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>AI can't build a strategy</figcaption></figure>
+        <figure class="post"><img src="../m/80-full.webp" alt="Post about eight agreements with architecture studios" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Eight agreements with architecture studios</figcaption></figure>
+        <figure class="post"><img src="../m/86-full.webp" alt="WOLF congress 2026 post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>WOLF congress 2026</figcaption></figure>
+        <figure class="post"><img src="../m/82-full.webp" alt="Propter Omnia post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Propter Omnia</figcaption></figure>
+        <figure class="post"><img src="../m/81-full.webp" alt="Close-up exhibition post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>A view from up close</figcaption></figure>
+        <figure class="post"><img src="../m/72-full.webp" alt="International Day for Tolerance post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Tolerance Day 2026</figcaption></figure>
+        <figure class="post"><img src="../m/83-full.webp" alt="Schneider Electric Video Contest post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Schneider Electric Video Contest</figcaption></figure>
+        <figure class="post"><img src="../m/84-full.webp" alt="Sony World Photography Student 2027 post" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Sony World Photography Student 2027</figcaption></figure>
+      </div></div>
+    </div>
+
+    <div class="sc__p" role="tabpanel" id="p-iths" aria-labelledby="t-iths" data-k="iths" hidden>
+      <div class="sc__info">
+        <img class="sc__logo" src="../m/b-logo-iths.png" alt="ITHS logo" width="900" height="374">
+        <p><b>IT High School.</b> Bright, playful series for teenagers who build games and apps, and posts that put their projects first.</p>
+        <p class="sc__n">6 pieces · scroll the feed</p>
+      </div>
+      <div class="phone"><div class="feed" tabindex="0" aria-label="ITHS feed">
+        <figure class="post"><img src="../m/b-iths-pf1.webp" alt="PixelFrost 2026 game jam, post one" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>PixelFrost 2026 · 1</figcaption></figure>
+        <figure class="post"><img src="../m/b-iths-pf2.webp" alt="PixelFrost 2026 game jam, post two" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>PixelFrost 2026 · 2</figcaption></figure>
+        <figure class="post"><img src="../m/b-iths-pf3.webp" alt="PixelFrost 2026 game jam, post three" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>PixelFrost 2026 · 3</figcaption></figure>
+        <figure class="post"><img src="../m/b-iths-pf4.webp" alt="PixelFrost 2026 game jam, post four" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>PixelFrost 2026 · 4</figcaption></figure>
+        <figure class="post"><img src="../m/b-iths-pf5.webp" alt="PixelFrost 2026 game jam, post five" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>PixelFrost 2026 · 5</figcaption></figure>
+        <figure class="post"><img src="../m/b-iths-sapa.webp" alt="Student project Šapa, a dog-walking app" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>Student project: Šapa</figcaption></figure>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="day">
+    <h3 class="pan__h">One day, three voices.</h3>
+    <p>The same date, the same message, three schools. Each speaks in its own colour and type, and together they still read as one campaign.</p>
+    <div class="day__pick" role="group" aria-label="Day">
+      <button type="button" aria-pressed="true" data-d="1">Human Solidarity Day</button>
+      <button type="button" aria-pressed="false" data-d="2">Human Rights Day</button>
+      <button type="button" aria-pressed="false" data-d="3">Day of Persons with Disabilities</button>
+      <button type="button" aria-pressed="false" data-d="4">Volunteer Day</button>
+      <button type="button" aria-pressed="false" data-d="5">NURDOR New Year stand</button>
+    </div>
+    <div class="day__row">
+      <figure><img data-s="its" src="../m/b-day1-its.webp" alt="ITS post for Human Solidarity Day" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>ITS</figcaption></figure>
+      <figure><img data-s="iths" src="../m/b-day1-iths.webp" alt="ITHS post for Human Solidarity Day" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>ITHS</figcaption></figure>
+      <figure><img data-s="fsu" src="../m/b-day1-fsu.webp" alt="FSU post for Human Solidarity Day" width="1080" height="1080" loading="lazy" decoding="async"><figcaption>FSU</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<footer class="br-foot">
+  <a class="br-foot__next" href="../3d/"><small>Next</small>3D & CGI →</a>
+  <a class="br-foot__back" href="../">← Back to the studio</a>
+</footer>
 </main>
+<nav class="dock is-off" aria-label="Brands on this page" inert>
+  <a href="#nomad">Nomad.ski</a><a href="#cassa">Cassa Realty</a><a href="#ballies">Ballies</a><a href="#schools">Schools</a>
+</nav>
 <link rel="prefetch" href="../m/studio/back-brand.mp4">
 <dialog class="sc" aria-label="Work">
   <div class="sc__stage"></div>
