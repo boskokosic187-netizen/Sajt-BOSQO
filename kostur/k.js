@@ -710,6 +710,158 @@ if (document.body.classList.contains("is-cat")) {
     });
   }
 
+  // UI/UX: stakleni ekrani. Proizvod na prednjem ekranu je živ prototip (pravi interfejs, ne slika),
+  // ostali lebde iza njega; klik na stakleni ekran ga dovede napred. APSIS ima i telefon pored ekrana.
+  const ux = $(".ux");
+  if (ux) {
+    const U = JSON.parse($("#ux").textContent);
+    const room = $(".ux__room", ux), scr = $(".ux__scr", ux), live = $(".ux__live", scr), poster = $(".ux__poster", scr), intro = $(".ux__intro", scr);
+    const phone = $(".ux__phone", ux), pscr = $(".ux__pscr", phone), P = $$(".ux__p", ux);
+    const meta = $(".ux__info .led__meta"), kEl = $(".led__k", meta), tEl = $(".led__t", meta), lEl = $(".led__line", meta), yEl = $(".ux__try span", meta), links = $(".ux__links");
+    const DW = 1440, DH = 900, PW = 390, PH = 844;
+    let cur = -1, on = false, G = {}, tk = 0;
+    const esc2 = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    // geometrija: ekran 16:10 do 1440 px; prototip se crta u svojoj veličini i samo umanjuje (nikad uveća)
+    function lay() {
+      // ekran stoji između naslova i teksta ispod njega: na niskom prozoru se smanji, ne podvlači se pod tekst
+      const cx = innerWidth / 2, cy = (140 + innerHeight - 250) / 2;
+      const w = Math.min(Math.min(innerHeight - 410, innerHeight * 0.6, DH) * 1.6, innerWidth * 0.6, DW), h = w / 1.6;
+      // APSIS prima svoju veličinu kroz ?w=&h= (ispod 72 % crta manji ekran umesto sitnijih slova); ACCORD sam umanjuje 1440×900
+      const q = cur > -1 && U[cur].q, s = q ? Math.min(1, Math.max(w / DW, 0.72)) : Math.min(1, w / DW);
+      const ph = Math.min(h * 0.9, PH * 0.9), ps = ph / PH, pw = PW * ps;   // telefon je malo bliže kameri: ni tada ne sme preko svoje veličine
+      const sh = cur > -1 && U[cur].phone ? pw * 0.42 : 0;
+      G = { cx, cy, w, h, s, ph, pw, ps, sh };
+      const pv = Math.max(1000, innerWidth * 0.9);
+      ux.style.perspective = `${pv}px`;
+      ux.style.setProperty("--cy", `${cy}px`);
+      scr.style.width = `${w}px`;
+      scr.style.height = `${cur < 0 ? (w * 9) / 16 : h}px`;
+      scr.style.setProperty("--x", `${-sh}px`);
+      live.style.setProperty("--s", s);
+      live.style.setProperty("--lw", `${w / s}px`);
+      live.style.setProperty("--lh", `${h / s}px`);
+      phone.style.width = `${pw}px`; phone.style.height = `${ph}px`;
+      phone.style.left = `${cx - sh + w / 2 - pw * 0.3}px`;
+      phone.style.top = `${cy + h / 2 - ph * 0.94}px`;
+      pscr.style.setProperty("--s", ps);
+      place();
+    }
+    // stakleni ekrani: aktivni je na mestu glavnog ekrana (i nestane kad se ekran upali), ostali lebde levo i desno u dubini
+    function place() {
+      const { w, h, sh } = G, n = U.length;
+      P.forEach((p, i) => {
+        p.style.width = `${w}px`; p.style.height = `${h}px`;
+        const d = ((i - Math.max(cur, 0) + n + 1) % n) - 1;   // -1 levo, 0 napred, 1 desno
+        p.dataset.d = d;
+        p.style.transform = d === 0
+          ? `translate(-50%, -50%) translateX(${-sh}px)`
+          : `translate(-50%, -50%) translateX(${d * w * 0.98}px) translateZ(${-w * 0.85}px) rotateY(${-d * 30}deg)`;
+        p.tabIndex = d === 0 ? -1 : 0;
+      });
+    }
+
+    function frame(u, box, wdt, hgt, title) {
+      const f = document.createElement("iframe");
+      f.src = u.q ? `${u.live}?w=${Math.round(wdt)}&h=${Math.round(hgt)}` : u.live; f.title = title; f.loading = "eager";
+      f.width = wdt; f.height = hgt;
+      box.append(f);
+      return f;
+    }
+    async function show(n) {
+      n = (n + U.length) % U.length;
+      if (n === cur) return;
+      const t = ++tk, u = U[n], first = cur < 0;
+      cur = n;
+      ux.style.setProperty("--c", u.glow);
+      ux.classList.toggle("is-phone", !!u.phone);
+      scr.classList.add("is-prog");
+      live.classList.remove("is-live");
+      phone.classList.remove("is-live");
+      meta.classList.add("is-swap");
+      setTimeout(() => {
+        kEl.textContent = u.kind; tEl.textContent = u.t; lEl.textContent = u.line; yEl.textContent = u.tryit;
+        meta.classList.remove("is-swap");
+      }, reduce ? 0 : 260);
+      links.innerHTML = u.links.map(([l, href, out]) => `<a class="ux__a" href="${href}"${out ? ' target="_blank" rel="noopener"' : ""}>${esc2(l)} <span aria-hidden="true">${out ? "↗" : "→"}</span></a>`).join("")
+        + (u.shots.length ? `<span class="ux__shots">${u.shots.map((k) => `<button type="button" data-w="${k}" aria-label="${esc2(W[k].title)}"><img src="../m/${W[k].card}" alt="" decoding="async"></button>`).join("")}</span>` : "");
+      for (const b of $$(".ux__shots button", links)) b.addEventListener("click", () => open(+b.dataset.w));
+      lay();
+      if (first) intro.pause();
+      // staklo dolazi napred, pa se ekran upali: prvo snimak ekrana, pa pravi interfejs kad se učita
+      poster.src = u.poster;
+      for (const f of $$("iframe, .ux__scroll", scr)) f.remove();
+      for (const f of $$("iframe", pscr)) f.remove();
+      await wait(reduce ? 0 : 650);
+      if (t !== tk) return;
+      if (u.scroll) {
+        const d = document.createElement("div");
+        d.className = "ux__scroll"; d.tabIndex = 0; d.setAttribute("aria-label", `${u.t}: scroll the page`);
+        d.innerHTML = Array.from({ length: u.parts }, (_, k) => `<img src="../m/${u.scroll}-s${k}.webp" alt=""${k > 1 ? ' loading="lazy"' : ""}>`).join("");
+        live.append(d);
+        live.classList.add("is-live");
+      } else {
+        const f = frame(u, live, G.w / G.s, G.h / G.s, `${u.t}: live prototype`);
+        f.addEventListener("load", () => t === tk && setTimeout(() => live.classList.add("is-live"), 150), { once: true });
+      }
+      if (u.phone) {
+        await wait(reduce ? 0 : 350);
+        if (t !== tk) return;
+        const f = frame(u, pscr, PW, PH, `${u.t} on a phone: live prototype`);
+        f.addEventListener("load", () => t === tk && setTimeout(() => phone.classList.add("is-live"), 200), { once: true });
+      }
+    }
+    const begin = () => { if (!on) { on = true; show(0); } };
+    const go = (d) => (on ? show(cur + d) : begin());
+    P.forEach((p, i) => p.addEventListener("click", () => { on = true; show(i); }));
+    $$(".ux__info .led__nav button").forEach((b) => b.addEventListener("click", () => go(+b.dataset.d)));
+    addEventListener("keydown", (e) => {
+      if (dlg.open || e.target.closest("input, textarea, .ux__scroll")) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    });
+    // točkić van ekrana menja proizvod; na ekranu skroluje sam interfejs
+    let acc = 0, cool = 0;
+    ux.addEventListener("wheel", (e) => {
+      if (e.target.closest(".ux__scroll")) return;
+      e.preventDefault();
+      if (performance.now() < cool) return;
+      acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(acc) > 40) { go(Math.sign(acc)); acc = 0; cool = performance.now() + 900; }
+    }, { passive: false });
+    // staklo lebdi za mišem; kad je miš na ekranu koji se koristi, sve stoji mirno
+    if (!reduce) {
+      let tx = 0, ty = 0, rx = 0, ry = 0;
+      ux.addEventListener("pointermove", (e) => {
+        const still = e.target.closest(".ux__scr, .ux__phone");
+        tx = still ? 0 : (e.clientX / innerWidth - 0.5) * 5;
+        ty = still ? 0 : (e.clientY / innerHeight - 0.5) * -3;
+      });
+      ux.addEventListener("pointerleave", () => (tx = ty = 0));
+      const tilt = () => {
+        rx += (ty - rx) * 0.06; ry += (tx - ry) * 0.06;
+        room.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+        requestAnimationFrame(tilt);
+      };
+      requestAnimationFrame(tilt);
+    }
+    addEventListener("resize", lay);
+    lay();
+    const boot = () => ux.classList.add("is-on");
+    if (ROOT.dataset.in === "fly") revealed.then(() => { setTimeout(boot, 250); setTimeout(begin, 1900); });
+    else { boot(); setTimeout(begin, 700); }
+    homes.push(async () => {
+      tk++;
+      for (const f of $$("iframe, .ux__scroll", ux)) f.remove();
+      ux.classList.remove("is-on", "is-phone");
+      scr.classList.remove("is-prog");
+      live.classList.remove("is-live");
+      cur = -1; lay();
+      intro.play().catch(() => {});
+      await wait(450);
+    });
+  }
+
   // direktan link na rad: /motion/#2
   const h = +location.hash.slice(1);
   const at = W.findIndex((w) => w.id === h);

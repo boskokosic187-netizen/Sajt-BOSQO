@@ -300,6 +300,74 @@ html:has(.cat--motion) { overflow: hidden; }
   .led.is-on .led__p > img { animation: none; }
 }
 
+/* ---------- UI/UX: stakleni ekrani sa živim interfejsima ---------- */
+@property --c { syntax: "<color>"; inherits: true; initial-value: #FF5CB8; }
+.cat--uiux { height: 100svh; min-height: 640px; padding: 0; overflow: hidden; }
+.cat--uiux ~ .cat__bg, body:has(.cat--uiux) .cat__bg { background: #050506; }
+html:has(.cat--uiux) { overflow: hidden; }
+.ux { position: absolute; inset: 0; perspective-origin: 50% var(--cy); transition: --c 1.2s; }
+/* svetlo proizvoda u studiju i na podu */
+.ux__glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s;
+  background: radial-gradient(42% 46% at 50% var(--cy), color-mix(in oklab, var(--c) 34%, transparent), transparent 72%),
+              radial-gradient(60% 22% at 50% calc(var(--cy) + 36%), color-mix(in oklab, var(--c) 16%, transparent), transparent 70%); }
+.ux.is-on .ux__glow { opacity: 1; }
+.ux__room { position: absolute; inset: 0; transform-style: preserve-3d; }
+.ux__deck { position: absolute; inset: 0; transform-style: preserve-3d; }
+/* stakleni ekran: snimak interfejsa iza stakla, tanka svetla ivica */
+.ux__p { position: absolute; left: 50%; top: var(--cy); padding: 0; border: 0; border-radius: 10px; background: #0b0b0d; cursor: pointer; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 40px 120px -30px color-mix(in oklab, var(--c) 45%, transparent);
+  opacity: 0; filter: brightness(.55) saturate(.9);
+  transition: transform 1s var(--cut), opacity .5s, filter .4s; -webkit-box-reflect: below 8px linear-gradient(transparent 74%, rgba(0,0,0,.14)); }
+.ux__p > img { width: 100%; height: 100%; object-fit: cover; display: block; animation: bob 7s ease-in-out infinite alternate; }
+.ux__p:nth-child(2) > img { animation-delay: -2.4s; } .ux__p:nth-child(3) > img { animation-delay: -4.6s; }
+.ux__p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.16), rgba(255,255,255,0) 32%, rgba(255,255,255,0) 70%, rgba(255,255,255,.06)); }
+.ux.is-on .ux__p:not([data-d="0"]) { opacity: 1; }
+.ux__p:not([data-d="0"]):hover { filter: brightness(.85); }
+.ux__p[data-d="0"] { pointer-events: none; }
+@keyframes bob { from { translate: 0 -6px; } to { translate: 0 6px; } }
+/* glavni ekran: dolazi kao snimak iz studija (16:9), pa postane staklo sa pravim interfejsom (16:10) */
+.cat__hero.ux__scr { position: absolute; z-index: 2; left: 50%; top: var(--cy); translate: calc(-50% + var(--x, 0px)) -50%; aspect-ratio: auto; margin: 0;
+  overflow: hidden; border-radius: 10px; background: #000;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 0 1px rgba(255,255,255,.06), 0 60px 140px -40px #000, 0 0 120px -40px color-mix(in oklab, var(--c) 60%, transparent);
+  transition: width .75s var(--cut), height .75s var(--cut), translate .9s var(--cut); -webkit-box-reflect: below 10px linear-gradient(transparent 78%, rgba(0,0,0,.12)); }
+.ux__intro, .ux__live { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ux__intro { object-fit: cover; transition: opacity .5s .25s; }
+.ux__scr.is-prog .ux__intro { opacity: 0; transition-delay: 0s; }
+.ux__live { opacity: 0; transition: opacity .5s; }
+.ux__scr.is-prog .ux__live { opacity: 1; }
+.ux__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s .2s; }
+.ux__live.is-live .ux__poster { opacity: 0; }
+/* prototip se crta u pravoj veličini i samo umanjuje */
+.ux__live iframe { position: absolute; left: 0; top: 0; width: var(--lw); height: var(--lh); border: 0; transform: scale(var(--s)); transform-origin: 0 0; opacity: 0; transition: opacity .5s; background: #000; }
+.ux__live.is-live iframe { opacity: 1; }
+.ux__scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.ux__scroll img { display: block; width: 100%; height: auto; }
+/* telefon: isti proizvod u ruci, lebdi ispred desne ivice ekrana */
+.ux__phone { position: absolute; z-index: 4; margin: 0; padding: 0; border-radius: 34px; background: #000; overflow: hidden;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.18), 0 0 0 7px #0d0d10, 0 0 0 8px rgba(255,255,255,.14), 0 50px 100px -20px #000;
+  opacity: 0; transform: translateZ(140px) rotateY(9deg) translate(40px, 30px); transition: opacity .6s, transform .9s var(--cut), left .9s var(--cut), top .6s var(--cut); pointer-events: none; }
+.ux.is-phone .ux__phone.is-live { opacity: 1; transform: translateZ(140px) rotateY(9deg); pointer-events: auto; }
+.ux__pscr { position: absolute; inset: 0; }
+.ux__pscr iframe { position: absolute; left: 0; top: 0; width: 390px; height: 844px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; opacity: 0; transition: opacity .5s; }
+.ux__phone.is-live iframe { opacity: 1; }
+/* tekst */
+body:has(.ux__scr:not(.is-prog)) .ux__info .led__meta { opacity: 0; translate: 0 10px; }
+.ux__try { margin: 2px 0 0; font-size: 15px; color: #d6d2cb; }
+.ux__try b { margin-right: 6px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
+.ux__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ux__a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 99px; border: 1px solid var(--line-2); font-weight: 600; font-size: 15px; transition: background .2s, border-color .2s, color .2s; }
+.ux__a:first-child { background: var(--text); color: var(--bg); border-color: var(--text); }
+.ux__a:hover { border-color: var(--text); }
+.ux__shots { display: inline-flex; gap: 6px; margin-left: 6px; }
+.ux__shots button { width: 64px; height: 44px; padding: 0; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; background: #000; cursor: zoom-in; transition: border-color .2s, translate .2s var(--out); }
+.ux__shots button:hover { border-color: var(--text); translate: 0 -2px; }
+.ux__shots img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .ux__p > img { animation: none; }
+  .ux__p, .ux__scr, .ux__phone { transition: none; }
+}
+
 /* bioskop u showcase-u */
 .cine { display: grid; justify-items: center; gap: 16px; }
 .cine__box { position: relative; overflow: hidden; border-radius: 4px; background: #000; cursor: pointer; }

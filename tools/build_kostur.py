@@ -242,6 +242,8 @@ def build_items():
                     for j in range(n):
                         if not (M / f"{i}-s{j}.webp").exists():
                             im.crop((0, j * 2000, im.width, min(im.height, (j + 1) * 2000))).save(M / f"{i}-s{j}.webp", quality=82, method=5)
+                    if i == 130 and not (M / "130-ux.webp").exists():  # UI/UX ekran: vrh strane u 16:10
+                        im.crop((0, 0, im.width, round(im.width * 10 / 16))).save(M / "130-ux.webp", quality=82, method=6)
                 rec["scroll"] = n
             rec["card"] = f"{i}-card.webp"
         items.append(rec)
@@ -454,6 +456,68 @@ def led_page(S, mine):
 </main>"""
 
 
+# UI/UX: interfejsi koji rade. Svaki proizvod je živ prototip na staklenom ekranu (iframe u svojoj
+# pravoj veličini, samo umanjen), ostali proizvodi lebde iza njega. APSIS dobija i telefon pored ekrana.
+UX = [
+    dict(key="apsis", t="APSIS", kind="Sportsbook · Web + mobile", glow="#FF5CB8",
+         line="A live-betting app where the odds never move under your thumb, the risk is as loud as the win and the limits sit beside the money.",
+         tryit="Tap two odds, set a stake, open Limits from the balance.",
+         live="../../ui/apsis/", poster="../../media/ui/apsis/poster.webp", phone=True, q=True, shots=[29, 30, 31],
+         links=[("Read the case", "../../work/apsis/", False), ("Open full screen", "../../ui/apsis/", True)]),
+    dict(key="accord", t="ACCORD", kind="Web shop · Desktop", glow="#7E6CF0",
+         line="A fragrance sold like a chord. Pick a note and the page retunes its light, its line and its colour.",
+         tryit="Pick a note, turn the bottle, add to bag.",
+         live="../../ui/accord/", poster="../../media/ui/accord/poster.webp", phone=False, shots=[],
+         links=[("Open full screen", "../../ui/accord/", True)]),
+    dict(key="3f", t="3F Solutions", kind="Website · Live", glow="#2FC7B5",
+         line="The company site for 3F Solutions: every area has one person who runs it, so a client gets one contact and one deadline.",
+         tryit="Scroll the page.",
+         live="", poster="../m/130-ux.webp", phone=False, shots=[], scroll=130,
+         links=[("Visit the site", "https://trif.rs", True)]),
+]
+
+
+def ux_page(S, mine):
+    ids = {x["id"]: n for n, x in enumerate(mine)}
+    data = []
+    for u in UX:
+        d = {k: v for k, v in u.items() if k != "shots"}
+        d["shots"] = [ids[i] for i in u["shots"] if i in ids]
+        if u.get("scroll"):
+            d["parts"] = next(x["scroll"] for x in mine if x["id"] == u["scroll"])
+        data.append(d)
+    panes = "".join(f'<button type="button" class="ux__p" data-n="{n}" style="--c:{u["glow"]}" aria-label="{html.escape(u["t"])}">'
+                    f'<img src="{u["poster"]}" alt="" width="1440" height="900" decoding="async"></button>' for n, u in enumerate(UX))
+    u = UX[0]
+    return f"""<main class="cat cat--uiux" data-cat="uiux">
+  <h1 class="cat__h led__h rise" style="--d:1">UI/UX</h1>
+  <section class="ux" aria-label="Interfaces" style="--c:{u['glow']}">
+    <div class="ux__glow" aria-hidden="true"></div>
+    <div class="ux__room">
+      <div class="ux__deck">{panes}</div>
+      <figure class="cat__hero ux__scr">
+        <video class="ux__intro" src="{S}c-uiux.mp4" poster="{S}end-uiux.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+        <div class="ux__live"><img class="ux__poster" alt="" decoding="async"></div>
+      </figure>
+      <figure class="ux__phone" aria-hidden="true"><div class="ux__pscr"></div></figure>
+    </div>
+  </section>
+  <div class="led__info ux__info">
+    <div class="led__meta rise" style="--d:3" aria-live="polite">
+      <p class="led__k">{html.escape(u['kind'])}</p>
+      <h2 class="led__t">{html.escape(u['t'])}</h2>
+      <p class="led__line">{html.escape(u['line'])}</p>
+      <p class="ux__try"><b>Try</b> <span>{html.escape(u['tryit'])}</span></p>
+    </div>
+    <div class="led__acts rise" style="--d:4">
+      <div class="ux__links"></div>
+      <div class="led__nav"><button type="button" data-d="-1" aria-label="Previous interface">←</button><button type="button" data-d="1" aria-label="Next interface">→</button></div>
+    </div>
+  </div>
+  <script type="application/json" id="ux">{json.dumps(data, ensure_ascii=False)}</script>
+</main>"""
+
+
 def category(slug, items):
     _, url, name, line, hero = CAT[slug]
     k = KEY[slug]
@@ -498,7 +562,7 @@ def category(slug, items):
 </div>
 <div id="blk" aria-hidden="true"></div>
 <script src="{S}scout.js" defer></script>"""
-    main = led_page(S, mine) if k == "motion" else f"""<main class="cat cat--{k}" data-cat="{slug}">
+    main = led_page(S, mine) if k == "motion" else ux_page(S, mine) if k == "uiux" else f"""<main class="cat cat--{k}" data-cat="{slug}">
   {head}
   <div class="cat__first">
     {hm}
