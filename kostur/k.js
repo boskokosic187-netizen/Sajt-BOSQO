@@ -15,6 +15,24 @@ const BW_SEQ = [["b_1_kutija", "b_13_igra"], ["b_2_majica", "b_7_kacket", "b_12_
   ["b_4_poster", "b_9_skejt"], ["b_5_post", "b_11_nalepnice"], ["b_6_figura", "b_8_solja"]];
 const BW_ORDER = [0, 4, 1, 2, 5, 3, 1, 0, 4, 2, 5, 3, 1];
 
+/* ---------- kontakt panel (sve strane): kopiranje mejla ---------- */
+// panel se otvara uz dugme koje ga je pozvalo: iznad docka u studiju, ispod trake na stranama kategorija
+let ctBy = null;
+for (const b of $$('[popovertarget="contact"]')) b.addEventListener("click", () => (ctBy = b));
+$("#contact")?.addEventListener("beforetoggle", (e) => {
+  if (e.newState !== "open" || !ctBy) return;
+  const r = ctBy.getBoundingClientRect(), ct = e.target.style, m = 16;
+  const w = Math.min(410, innerWidth - 2 * m);
+  ct.left = `${Math.max(m, Math.min(innerWidth - m - w, r.right - w))}px`; ct.right = "auto";
+  if (r.top > innerHeight / 2) { ct.top = "auto"; ct.bottom = `${innerHeight - r.top + 12}px`; }
+  else { ct.bottom = "auto"; ct.top = `${r.bottom + 10}px`; }
+});
+for (const b of $$(".ct__copy")) b.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
+  catch { b.textContent = "Select ↑"; }
+  setTimeout(() => (b.textContent = "Copy"), 1800);
+});
+
 /* ---------- studio ---------- */
 if (document.body.classList.contains("is-studio")) {
   const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt"), bw = $(".bw", scr);
@@ -27,6 +45,27 @@ if (document.body.classList.contains("is-studio")) {
   const ui = (k) => $$(`.hit[data-k="${k}"], .dock [data-k="${k}"]`);
   let busy = false, hot = null, armed = null;
   if (reduce) loop.pause();
+  // svetlo docka klizi do stanice koja je u kadru
+  const tally = $(".dock__t");
+  function tallyTo(k) {
+    const d = k && $(`.dock [data-k="${k}"]`);
+    if (!d) return tally.classList.remove("on");
+    tally.style.setProperty("--x", `${d.offsetLeft}px`);
+    tally.style.setProperty("--w", `${d.offsetWidth}px`);
+    tally.classList.add("on");
+  }
+  // natpisi stanica ostaju ceo unutar ekrana (kadar je cover, pa su ivične stanice delom van ekrana na užim prozorima)
+  function fitLabels() {
+    const m = 20, W = innerWidth;
+    for (const l of $$(".hit__lab")) {
+      l.style.setProperty("--dx", "0px");
+      const r = l.getBoundingClientRect();
+      l.style.setProperty("--dx", `${Math.round(Math.max(0, m - r.left) + Math.min(0, W - m - r.right))}px`);
+    }
+  }
+  addEventListener("resize", fitLabels);
+  addEventListener("load", fitLabels);
+  fitLabels();
 
   // snimci za klik se učitavaju već na hover, da prelet krene bez čekanja
   function arm(k) {
@@ -72,6 +111,8 @@ if (document.body.classList.contains("is-studio")) {
       else v.loop = false;
     }
     hot = k;
+    tallyTo(busy ? null : k);
+    if (k) fitLabels();                                  // font je do sad sigurno stigao
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
     if (reduce || small()) return;

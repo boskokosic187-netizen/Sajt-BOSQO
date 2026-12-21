@@ -389,7 +389,7 @@ ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
         <section class="ab__col"><h3 class="ab__t">Design craft</h3><ul>{_ab_list(AB_CRAFT, 1)}</ul></section>
       </div>
       <div class="ab__ct">
-        <p><b>Got a brief? Let’s make it move.</b></p>
+        <p><b>Start a project</b></p>
         <div class="ab__btns">
           <a class="ab__mail" href="mailto:boskokosic187@gmail.com?subject=Project%20brief">boskokosic187@gmail.com</a>
           <a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -404,29 +404,50 @@ ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
 </dialog>"""
 
 
+# Kontakt: dugme u gornjoj traci otvara mali panel (popover) sa mejlom, kopiranjem, LinkedIn-om i CV-om
+_MAIL = "boskokosic187@gmail.com"
+_SVG = lambda d: f'<svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
+_IC_MAIL = '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.6 6.6 12 13l8.4-6.4"/>'
+CTA = f'<button type="button" class="bar__cta" popovertarget="contact">{_SVG(_IC_MAIL)}Contact</button>'
+CONTACT = f"""<div class="ct" id="contact" popover aria-label="Contact">
+  <p class="ct__h">Start a project</p>
+  <div class="ct__mail"><a href="mailto:{_MAIL}?subject=Project%20brief">{_SVG(_IC_MAIL)}<span>{_MAIL}</span></a><button type="button" class="ct__copy" data-copy="{_MAIL}">Copy</button></div>
+  <div class="ct__row">
+    <a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="/media/cv/Bosko-Kosic-CV.pdf" download>CV ↓</a>
+    <a href="https://trif.rs/" target="_blank" rel="noopener" aria-label="3F Solutions, my studio, at trif.rs"><img src="/media/stills/3f-logo.svg" alt="" width="18" height="18">trif.rs</a>
+  </div>
+  <p class="ct__note">Belgrade · CET · remote worldwide</p>
+</div>"""
+_DOCK_IC = dict(_AB_IC)
+DOCK_IC = {"motion": _DOCK_IC["motion"], "uiux": _DOCK_IC["ui"], "aivideo": _DOCK_IC["ai"], "brending": _DOCK_IC["pen"], "3d": _DOCK_IC["3d"],
+           "about": '<circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.5c.8-4 3.6-6.1 7.2-6.1s6.4 2.1 7.2 6.1"/>'}
+
+
+def _chars(t):
+    from html import escape
+    return "".join(f'<i style="--i:{i}">{escape(c) if c != " " else "&nbsp;"}</i>' for i, c in enumerate(t))
+
+
 def studio(items):
     S = "m/studio/"
     hv, hits = [], []
     for k, slug, (x, y, w, h) in STATIONS:
         _, url, name, _, _ = CAT[slug]
-        n = sum(1 for i in items if i["cat"] == slug)
-        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
-                    f'<span class="hit__lab"><b>{name}</b><small>{n} works</small></span></a>')
+        lab = (f'<span class="hit__lab hit__lab--l"><b>{_chars("AI")}</b></span><span class="hit__lab hit__lab--r"><b>{_chars("Video")}</b></span>' if k == "ai"
+               else f'<span class="hit__lab"><b>{_chars(name)}</b></span>')     # TV je pri vrhu: reči stoje levo i desno od njega
+        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">{lab}</a>')
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
-                   f'<span class="hit__lab"><b>Boško Kosić</b><small>About</small></span></button>')
+                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span></button>')
     # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
     for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
         hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     for k in ("brand", "3d", "ai", "bosko", "uiux", "motion"):
         hv.append(f'<video class="gl" data-k="{k}" src="{S}gl-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     order = ["motion", "uiux", "aivideo", "brending", "3d"]
-    dock = "".join(f'<a href="{CAT[c][1]}/" data-k="{KEY[c]}">{CAT[c][2]}</a>' for c in order)
-    body = f"""<header class="bar">
-  <a class="bar__mark" href="/">Boško Kosić</a>
-  <span class="bar__onair"><i></i>On air</span>
-  <a class="bar__cta" href="/#contact">Contact</a>
-</header>
+    dock = "".join(f'<a href="{CAT[c][1]}/" data-k="{KEY[c]}">{_SVG(DOCK_IC[c])}<span>{CAT[c][2]}</span></a>' for c in order)
+    body = f"""{CONTACT}
 <main class="studio" id="studio">
   <h1 class="vh">Boško Kosić — motion, UI/UX, AI video, branding and 3D</h1>
   <div class="stage">
@@ -435,7 +456,7 @@ def studio(items):
     {chr(10).join("    " + v for v in hits).strip()}
     <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
   </div>
-  <nav class="dock" aria-label="Stations">{dock}<button type="button" data-k="bosko" data-about>About</button></nav>
+  <nav class="dock" aria-label="Stations"><i class="dock__t" aria-hidden="true"></i>{dock}<button type="button" data-k="bosko" data-about>{_SVG(DOCK_IC["about"])}<span>About</span></button><button type="button" class="dock__ct" popovertarget="contact">{_SVG(_IC_MAIL)}<span>Contact</span></button></nav>
 </main>
 {ABOUT}"""
     (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio", "studio"), encoding="utf-8")
@@ -801,8 +822,9 @@ def category(slug, items):
     body = f"""<header class="bar">
   <a class="bar__mark bar__back" href="../" data-back>← Studio</a>
   <nav class="bar__nav" aria-label="Categories">{nav}</nav>
-  <a class="bar__cta" href="/#contact">Contact</a>
+  {CTA}
 </header>
+{CONTACT}
 <div class="cat__bg" aria-hidden="true"></div>
 {main}{bot}
 <link rel="prefetch" href="{S}back-{k}.mp4">
