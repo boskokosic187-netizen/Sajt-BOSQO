@@ -30,12 +30,22 @@ def ff(dst, *args, crf=23, g=24, vf=None):
     print(f"  {dst.name:22} {dst.stat().st_size / 1e6:5.2f} MB")
 
 
+# Boškov lik (stolica u sredini kadra): x264 mu daje više bitova nego ostatku kadra, da lice ostane oštro
+BOSKO_ROI = "addroi=x=816:y=288:w=304:h=464:qoffset=-0.18"
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     # petlja 20 s; ključni frejm svake sekunde, jer se posle hovera skače na 4,0 s
-    ff(OUT / "loop.mp4", "-i", F / "fin_hero_loop.mp4", crf=24)
+    ff(OUT / "loop.mp4", "-i", F / "fin_hero_loop.mp4", crf=24, vf=BOSKO_ROI)
+    # hover u dva sloja (UE Scripts/tools/studio_glow.py): ng = animacija bez sjaja + maska stanice, gl = samo sjaj
     for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
-        ff(OUT / f"hv-{n}.mp4", "-i", F / f"fin_hero_hv_{n}.mp4", crf=24)
+        ff(OUT / f"gl-{n}.mp4", "-i", F / f"fin_hero_gl_{n}.mp4", crf=26)
+        if n == "3d":
+            continue
+        ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{n}.mp4", crf=24, vf=BOSKO_ROI if n == "bosko" else None)
+        if not (OUT / f"mask-{n}.png").exists():
+            shutil.copyfile(F / f"mask_{n}.png", OUT / f"mask-{n}.png")
     # preleti: tamo i nazad; 3D ide sa udarcem (3dp), a nazad običnim preletom unazad
     for n in ("motion", "ai", "uiux", "brand"):
         ff(OUT / f"fly-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=22, g=12)

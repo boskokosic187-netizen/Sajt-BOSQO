@@ -21,7 +21,9 @@ if (document.body.classList.contains("is-studio")) {
   const CNT = { motion: 1, ai: 1, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije
   const T_END = 2;                                       // gde prelet ostavlja snimak na ekranu
   const small = () => matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
-  const hv = Object.fromEntries($$(".hv").map((v) => [v.dataset.k, v]));
+  // hover u dva sloja: ng = animacija bez sjaja (3D je nema), gl = sjaj i svetla
+  const ng = Object.fromEntries($$(".ng").map((v) => [v.dataset.k, v]));
+  const gl = Object.fromEntries($$(".gl").map((v) => [v.dataset.k, v]));
   const ui = (k) => $$(`.hit[data-k="${k}"], .dock [data-k="${k}"]`);
   let busy = false, hot = null, armed = null;
   if (reduce) loop.pause();
@@ -33,28 +35,36 @@ if (document.body.classList.contains("is-studio")) {
     fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
     if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4`; } else cnt.removeAttribute("src");
   }
-  // hover snimak se gasi pretapanjem; pauza tek kad se pretapanje završi
-  const stop = (v) => { v.classList.remove("on"); v.loop = true; setTimeout(() => v.classList.contains("on") || v.pause(), 300); };
-  for (const v of Object.values(hv)) v.addEventListener("ended", () => stop(v));
-  // now: prelet i About gase hover odmah; inače odlazak pusti snimak da odigra krug do kraja
+  // sloj se gasi pretapanjem; pauza tek kad se pretapanje završi
+  const off = (v, ms) => { v.classList.remove("on"); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
+  for (const v of Object.values(ng)) v.addEventListener("ended", () => off(v, 300));
+  // Odlazak sa stanice (i prelazak na drugu): sjaj i svetla se gase odmah, a pokrenuta animacija uvek
+  // dovrši krug (kraj snimka = isti kadar kao petlja). now: prelet i About gase sve odmah.
   function heat(k, now = false) {
     if (hot === k && !now) return;
     if (hot) ui(hot).forEach((e) => e.classList.remove("is-hot"));
-    for (const [j, v] of Object.entries(hv)) {
+    for (const [j, v] of Object.entries(gl)) if (j !== k && !v.paused) off(v, 150);
+    for (const [j, v] of Object.entries(ng)) {
       if (j === k || v.paused) continue;
-      if (!now && !k && v.classList.contains("on")) v.loop = false;   // kraj snimka = isti kadar kao petlja
-      else stop(v);
+      if (now) off(v, 300);
+      else v.loop = false;
     }
     hot = k;
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
     if (reduce || small()) return;
-    const v = hv[k];
-    v.loop = true;
-    if (v.classList.contains("on") && !v.paused) return;  // vratio se dok se krug završava: snimak samo nastavi
-    v.preload = "auto";
-    v.currentTime = loop.currentTime % 4;                // hover snimak = prve 4 s petlje, isti kadar
-    v.play().then(() => hot === k && v.classList.add("on")).catch(() => {});
+    const a = ng[k], g = gl[k];
+    let t = loop.currentTime % 4;                          // hover snimak = prve 4 s petlje, isti kadar
+    if (a) {
+      a.loop = true;
+      if (a.classList.contains("on") && !a.paused) t = a.currentTime;   // vratio se dok animacija dovršava: samo nastavi
+      else {
+        a.preload = "auto"; a.currentTime = t;
+        a.play().then(() => (busy ? a.pause() : a.classList.add("on"))).catch(() => {});
+      }
+    }
+    g.loop = true; g.preload = "auto"; g.currentTime = t;
+    g.play().then(() => (hot === k && !busy ? g.classList.add("on") : g.pause())).catch(() => {});
   }
   for (const el of $$(".hit, .dock [data-k]")) {
     const k = el.dataset.k;
@@ -96,7 +106,7 @@ if (document.body.classList.contains("is-studio")) {
   if (location.hash === "#about") openAbout();
 
   // kad je studio miran, hover snimci se učitaju unapred
-  loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => Object.values(hv).forEach((v) => (v.preload = "auto")), { timeout: 3000 }), { once: true });
+  loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => [...Object.values(ng), ...Object.values(gl)].forEach((v) => (v.preload = "auto")), { timeout: 3000 }), { once: true });
 
   async function go(e, k, url) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce || small() || !("onpagereveal" in window)) return;
