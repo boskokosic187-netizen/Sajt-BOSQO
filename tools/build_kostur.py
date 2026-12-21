@@ -127,6 +127,36 @@ def video(i, src, scrub=False):
     return w, h
 
 
+# Motion & Video: filmovi u punom kvalitetu za program i bioskop (x264, zvuk), i uspravna verzija istog filma.
+# h = 16:9 1920 (bez uvećanja na ekranu 2560), v = 9:16 1080x1920. Gde postoji samo jedan format, samo taj.
+PV = "D:/Desktop/Production Visuals/"
+MV = {
+    2: (PV + "BOSQO/BIGGER/01_Film/BIGGER_film_16x9.mp4", PV + "BOSQO/BIGGER/01_Film/BIGGER_film_9x16.mp4"),
+    3: (PV + "BOSQO/ACCORD/01_Film/ACCORD_film_16x9.mp4", PV + "BOSQO/ACCORD/01_Film/ACCORD_film_9x16.mp4"),
+    4: (PV + "BOSQO/UMBRA/01_Film/UMBRA_film_16x9.mp4", PV + "BOSQO/UMBRA/01_Film/UMBRA_film_9x16.mp4"),
+    7: (None, PV + "ITS/ITS Promo video Maskota/ITS_promo_AEBOT_emblem_9x16.mp4"),
+    8: (None, PV + "Cassa Realty/04_Marketing/Reel_01_Ko smo mi/Reel_01_Ko_smo_mi_v4.mp4"),
+}
+PROGRAM = [2, 3, 4]   # hero Motion strane: filmovi idu jedan za drugim, bez zvuka
+
+
+def motion_media():
+    for i, (h, v) in MV.items():
+        for src, tag, sc, crf in ((h, "h", "scale=1920:-2", 22), (v, "v", "scale=1080:-2", 23)):
+            if not src:
+                continue
+            out = M / f"mv-{i}-{tag}.mp4"
+            if not out.exists():
+                sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+                    "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                    "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
+            pos = M / f"mv-{i}-{tag}.webp"
+            if not pos.exists():
+                sh(["ffmpeg", "-y", "-v", "error", "-i", str(out), "-frames:v", "1", "-vf", "scale=" + ("1600:-2" if tag == "h" else "720:-2"),
+                    "-c:v", "libwebp", "-q:v", "82", str(pos)])
+            print(f"  mv-{i}-{tag}: {out.stat().st_size / 1e6:.1f} MB")
+
+
 def build_items():
     k = json.loads((SORT / "kandidati.json").read_text(encoding="utf-8"))
     seed = json.loads((SORT / "_skripte" / "seed.json").read_text(encoding="utf-8"))
@@ -185,6 +215,9 @@ def build_items():
             rec["card"] = f"{i}-card.webp"
         items.append(rec)
         print(f"  {cat:9} {i:4} {rec['type']:5} {rec['title']}")
+    for r in items:  # Motion: film u punom kvalitetu (h = 16:9, v = 9:16) za program i bioskop
+        if r["id"] in MV:
+            r["mv"] = {tag: f"mv-{r['id']}-{tag}.mp4" for tag, src in zip("hv", MV[r["id"]]) if src}
     for r in items:  # isti klijent u drugim kategorijama -> tagovi "Also in"
         r["also"] = sorted({x["cat"] for x in items if x["client"] == r["client"] and x["cat"] != r["cat"]} | set(r["also"]))
     rf.write_text(json.dumps(manual, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -306,8 +339,11 @@ def studio(items):
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
                    f'<span class="hit__lab"><b>Boško Kosić</b><small>About</small></span></button>')
+    # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
+    for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
+        hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     for k in ("brand", "3d", "ai", "bosko", "uiux", "motion"):
-        hv.append(f'<video class="hv" data-k="{k}" src="{S}hv-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
+        hv.append(f'<video class="gl" data-k="{k}" src="{S}gl-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     order = ["motion", "uiux", "aivideo", "brending", "3d"]
     dock = "".join(f'<a href="{CAT[c][1]}/" data-k="{KEY[c]}">{CAT[c][2]}</a>' for c in order)
     body = f"""<header class="bar">
@@ -329,6 +365,50 @@ def studio(items):
     (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio", "studio"), encoding="utf-8")
 
 
+MVLINE = {
+    2: "Every designer has met this client. Few have watched him eat the logo.",
+    3: "An eau de parfum built like a chord: the light on the glass tunes three notes as the bottle turns.",
+    4: "An identity that exists for one minute: 139 pillars whose shadows spell the name once a year.",
+}
+
+
+def mmss(d):
+    d = int(d)   # isto kao u k.js (Math.floor), da vodič i bioskop pokazuju isto trajanje
+    return f"{d // 60}:{d % 60:02d}"
+
+
+def motion_hero(S, mine):
+    # ekran iz studija (Scout) nastavlja posle preleta, pa se prebaci na program; ekran menja format 16:9 <-> 9:16
+    return f"""<figure class="cat__hero mv" data-f="h">
+      <video class="mv__scout" src="{S}c-motion.mp4" poster="{S}end-motion.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+      <div class="mv__scr"><video class="mv__h" muted playsinline preload="none" aria-label="Now showing, without sound"></video><video class="mv__v" muted playsinline preload="none" aria-hidden="true"></video></div>
+    </figure>"""
+
+
+def motion_guide(mine, line):
+    by = {x["id"]: (n, x) for n, x in enumerate(mine)}
+    rows = []
+    for j, i in enumerate(PROGRAM):
+        n, x = by[i]
+        d = probe(str(M / x["mv"]["h"]))[2]
+        rows.append(f'<li><button type="button" class="mv__it" data-n="{n}" data-line="{html.escape(MVLINE[i])}" aria-pressed="{str(j == 0).lower()}">'
+                    f'<span class="mv__no">{j + 1:02d}</span><b>{html.escape(x["title"].split(" — ")[0])}</b>'
+                    f'<small>{html.escape(x["kind"])} · {mmss(d)}</small><i class="mv__bar"><i></i></i></button></li>')
+    # opis kategorije na vrhu kolone (u visini vrha ekrana), vodič kroz program na dnu
+    return f"""<div class="cat__aside mv__guide">
+      <p class="cat__line rise" style="--d:2">{line}</p>
+      <div class="mv__dn">
+      <p class="mv__now rise" style="--d:2">Now showing</p>
+      <ol class="mv__prog rise" style="--d:3">{"".join(rows)}</ol>
+      <p class="mv__line rise" style="--d:3" aria-live="polite">{html.escape(MVLINE[PROGRAM[0]])}</p>
+      <div class="mv__acts rise" style="--d:4">
+        <button type="button" class="mv__watch"><i aria-hidden="true"></i>Watch with sound</button>
+        <div class="fmt" role="group" aria-label="Format"><button type="button" data-f="h" aria-pressed="true">16:9</button><button type="button" data-f="v" aria-pressed="false">9:16</button></div>
+      </div>
+      </div>
+    </div>"""
+
+
 def category(slug, items):
     _, url, name, line, hero = CAT[slug]
     k = KEY[slug]
@@ -341,6 +421,9 @@ def category(slug, items):
         hm = f'<figure class="cat__hero cat__hero--bw">{bgrid(S, flat=True)}</figure>'
     else:
         hm = ""
+    head = f'<h1 class="cat__h rise" style="--d:1">{name.replace(" & ", " &amp;&nbsp;")}</h1>'
+    if k == "motion":
+        hm = motion_hero(S, mine)
     kinds = []
     for x in mine:
         if x["kind"] and x["kind"] not in kinds:
@@ -353,7 +436,7 @@ def category(slug, items):
         ar = f'{x["w"]}/{x["h"]}'
         cards.append(f"""<button type="button" class="card rise" data-n="{n}" data-k="{html.escape(x['kind'])}" style="--ar:{ar};--d:{4 + min(n, 6)}">
   <span class="card__m"><img src="../m/{x['card']}" alt="" loading="lazy" decoding="async"></span>
-  <span class="card__cap"><b>{html.escape(x['title'])}</b><small>{html.escape(x['client'])}</small></span>{'<i class="card__play" aria-hidden="true"></i>' if x['type'] != 'img' else ''}
+  <span class="card__cap"><b>{html.escape(x['title'])}</b><small>{html.escape(x['client'])}{' · <em>16:9 + 9:16</em>' if len(x.get('mv', {})) == 2 else ''}</small></span>{'<i class="card__play" aria-hidden="true"></i>' if x['type'] != 'img' else ''}
 </button>""")
     data = json.dumps([{kk: v for kk, v in x.items() if kk != "cat"} | {"cat": x["cat"]} for x in mine], ensure_ascii=False)
     cats = json.dumps({c[0]: [c[1], c[2]] for c in CATS}, ensure_ascii=False)
@@ -361,6 +444,13 @@ def category(slug, items):
       <p class="cat__line rise" style="--d:2">{line}<b>{len(mine)} works</b></p>
       <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div>
     </div>"""
+    if k == "motion":
+        aside = motion_guide(mine, line)
+    wall_head = ""
+    if k == "motion":
+        wall_head = f"""<div class="wall__head rise" style="--d:4"><h2>All works <b>{len(mine)}</b></h2>
+    <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div></div>
+  """
     bot = ""
     if k == "3d":  # Scout uleti posle udarca i ostane u desnoj koloni (providan snimak, senka prati stopala)
         bot = f"""
@@ -377,12 +467,12 @@ def category(slug, items):
 </header>
 <div class="cat__bg" aria-hidden="true"></div>
 <main class="cat cat--{k}" data-cat="{slug}">
-  <h1 class="cat__h rise" style="--d:1">{name.replace(" & ", " &amp;&nbsp;")}</h1>
+  {head}
   <div class="cat__first">
     {hm}
     {aside}
   </div>
-  <section class="wall" aria-label="Works">
+  {wall_head}<section class="wall" aria-label="Works">
 {chr(10).join(cards)}
   </section>
 </main>{bot}
@@ -411,6 +501,8 @@ def category(slug, items):
 def main():
     M.mkdir(parents=True, exist_ok=True)
     items = build_items()
+    if not HTML_ONLY:
+        motion_media()
     studio(items)
     for c in CATS:
         category(c[0], items)

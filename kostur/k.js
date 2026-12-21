@@ -249,6 +249,7 @@ if (document.body.classList.contains("is-cat")) {
   // Brending: pločice heroja se okreću kroz primene brenda; pre povratka u studio sve se vrate na lice sa zida
   const bw = $(".cat__hero .bw");
   let home = () => Promise.resolve();
+  const homes = (window.kHomes = []);
   if (bw && !reduce) {
     const T = $$(".bw__t", bw).map((t) => ({ inn: $(".bw__in", t), f: $$("img", t), n: 0, at: 0 }));
     let o = 0, timer = 0, seen = true, done = false;
@@ -284,6 +285,7 @@ if (document.body.classList.contains("is-cat")) {
       await wait(450);
     }
     await home();
+    await Promise.all(homes.map((f) => f()));
     sessionStorage.setItem("k_back", key);
     location.href = a.href;
   });
@@ -292,6 +294,7 @@ if (document.body.classList.contains("is-cat")) {
 /* ---------- kategorija ---------- */
 if (document.body.classList.contains("is-cat")) {
   const W = JSON.parse($("#works").textContent);
+  const homes = window.kHomes || [];
   const C = JSON.parse($("#cats").textContent);
   const dlg = $(".sc");
   const cards = $$(".card");
@@ -350,6 +353,8 @@ if (document.body.classList.contains("is-cat")) {
     let m;
     if (w.type === "yt") {
       m = Object.assign(document.createElement("iframe"), { src: `https://www.youtube-nocookie.com/embed/${w.yt}?autoplay=1&rel=0`, title: w.title, allow: "autoplay; fullscreen; picture-in-picture", allowFullscreen: true });
+    } else if (w.mv) {
+      m = cine(w);
     } else if (w.type === "video") {
       m = Object.assign(document.createElement("video"), { src: `../m/${w.id}.mp4`, poster: `../m/${w.card}`, playsInline: true });
       if (w.scrub) { m.muted = true; m.preload = "auto"; scrub(m, st); }
@@ -363,12 +368,16 @@ if (document.body.classList.contains("is-cat")) {
     }
     m.classList.add("sc__m");
     m.style.setProperty("--ar", `${w.w}/${w.h}`);
-    if (w.scroll) m.classList.remove("sc__m");
+    if (w.scroll || w.mv) m.classList.remove("sc__m");
+    dlg.classList.toggle("is-cine", !!w.mv);
+    cineFit = null;
     st.prepend(m);
+    if (m._init) m._init();
+    dlg._key = m._key || null;
 
     $(".sc__kick", dlg).textContent = `${w.client} · ${w.year}`;
     $(".sc__t", dlg).textContent = w.title;
-    const meta = [["Role", w.role], ["Type", w.kind], ["Tools", w.tools], ["Format", w.type === "yt" ? "16:9" : ratio(w.w, w.h)]];
+    const meta = [["Role", w.role], ["Type", w.kind], ["Tools", w.tools], ["Format", w.mv && w.mv.h && w.mv.v ? "16:9 + 9:16" : w.type === "yt" ? "16:9" : ratio(w.w, w.h)]];
     $(".sc__meta", dlg).innerHTML = meta.filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
     $(".sc__idea", dlg).textContent = w.idea || "";
     $(".sc__tags", dlg).innerHTML = w.also.length ? "Also in " + w.also.map((c) => `<a href="../${C[c][0]}/">${esc(C[c][1])}</a>`).join("") : "";
@@ -383,7 +392,7 @@ if (document.body.classList.contains("is-cat")) {
     cur = n;
     if (!list.includes(n)) { list = W.map((_, i) => i); $$(".chip")[0].click(); }
     render();
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) { dlg.showModal(); dlg.dispatchEvent(new Event("sc-open")); }
     history.replaceState(null, "", "#" + W[n].id);
   }
   function step(d) {
@@ -396,6 +405,8 @@ if (document.body.classList.contains("is-cat")) {
   $("[data-x]", dlg).addEventListener("click", () => dlg.close());
   dlg.addEventListener("keydown", (e) => {
     if (e.target.closest(".sc__scroll")) return;
+    if (dlg._key) dlg._key(e);
+    if (e.target.closest("input")) return;
     if (e.key === "ArrowRight") step(1);
     if (e.key === "ArrowLeft") step(-1);
   });
@@ -403,6 +414,152 @@ if (document.body.classList.contains("is-cat")) {
     $(".sc__stage", dlg).replaceChildren();
     history.replaceState(null, "", location.pathname);
   });
+
+  /* ---------- Motion: isti film u dva formata; ekran menja format dok film ide (16:9 <-> 9:16) ---------- */
+  // aktivan snimak se vidi; drugi se pre promene premota na isto mesto, pa ekran promeni oblik i snimci se pretope
+  function reframe(box, vh, vv, fit, host) {
+    const V = { h: vh, v: vv };
+    let f = box.dataset.f || (host && host.dataset.f) || "h", lock = false;
+    return {
+      get f() { return f; },
+      get v() { return V[f]; },
+      async set(to) {
+        if (to === f || lock || !V[to] || !V[to].getAttribute("src")) return f;
+        lock = true;
+        const a = V[f], b = V[to], run = !a.paused;
+        b.preload = "auto";
+        if (b.readyState < 1) await Promise.race([new Promise((r) => b.addEventListener("loadedmetadata", r, { once: true })), wait(3000)]);
+        await new Promise((r) => { b.addEventListener("seeked", r, { once: true }); b.currentTime = b.duration ? a.currentTime % b.duration : 0; setTimeout(r, 900); });
+        const loud = !a.muted;
+        b.muted = true;
+        if (run) await b.play().catch(() => {});
+        if (loud) { a.muted = true; b.muted = false; }
+        f = to; box.dataset.f = to; if (host) host.dataset.f = to;
+        if (fit) fit(to);
+        setTimeout(() => { if (V[f] !== a) a.pause(); lock = false; }, 700);
+        return to;
+      },
+    };
+  }
+  const fmtSync = (g, f) => g && $$("button", g).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+  const FMT = '<div class="fmt" role="group" aria-label="Format"><button type="button" data-f="h" aria-pressed="true">16:9</button><button type="button" data-f="v" aria-pressed="false">9:16</button></div>';
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+  // bioskop: film u punom kvalitetu, sa zvukom, sopstvene kontrole i promena formata
+  let cineAt = null, cineFit = null;
+  addEventListener("resize", () => cineFit && cineFit());
+  function cine(w) {
+    const at = cineAt; cineAt = null;
+    const two = !!(w.mv.h && w.mv.v), f0 = at && w.mv[at.f] ? at.f : (w.mv.h ? "h" : "v");
+    const vid = (t) => (w.mv[t] ? `<video class="rf__${t}" src="../m/${w.mv[t]}" poster="../m/${w.mv[t].replace(".mp4", ".webp")}" playsinline preload="${t === f0 ? "auto" : "metadata"}"></video>` : "");
+    const el = document.createElement("div");
+    el.className = "cine";
+    el.innerHTML = `<div class="cine__box rf" data-f="${f0}">${vid("h")}${vid("v")}</div>
+      <div class="cine__ctl"><button type="button" class="cine__pp" aria-label="Pause"></button><span class="cine__t">0:00</span>
+      <input class="cine__seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
+      <button type="button" class="cine__snd" aria-pressed="true">Sound on</button>${two ? FMT : ""}</div>`;
+    const box = $(".cine__box", el), ctl = $(".cine__ctl", el), pp = $(".cine__pp", el), tm = $(".cine__t", el), sk = $(".cine__seek", el), snd = $(".cine__snd", el);
+    const vh = $(".rf__h", el), vv = $(".rf__v", el);
+    const fit = (f) => {
+      const st = el.parentElement;
+      if (!st) return;
+      const cs = getComputedStyle(st);
+      const aw = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const ah = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - ctl.offsetHeight - 16;
+      const ar = f === "h" ? 16 / 9 : 9 / 16, wd = Math.max(120, Math.min(aw, ah * ar));
+      box.style.width = `${wd}px`; box.style.height = `${wd / ar}px`;
+    };
+    const rf = reframe(box, vh, vv, fit);
+    cineFit = () => fit(rf.f);
+    for (const v of [vh, vv]) if (v) v.muted = true;
+    const say = () => { const m = rf.v.muted; snd.setAttribute("aria-pressed", String(!m)); snd.textContent = m ? "Sound off" : "Sound on"; };
+    el._init = () => {
+      fit(f0);
+      // prozor se otvara posle ovoga: veličina se računa ponovo kad je pozornica stvarno na ekranu, pa tek onda sme da se animira
+      requestAnimationFrame(() => { fit(rf.f); requestAnimationFrame(() => box.classList.add("is-ready")); });
+      const v = rf.v;
+      v.muted = false;
+      if (at && at.t) { const go = () => (v.currentTime = v.duration ? at.t % v.duration : at.t); v.readyState ? go() : v.addEventListener("loadedmetadata", go, { once: true }); }
+      v.play().catch(() => { v.muted = true; say(); v.play().catch(() => {}); });
+    };
+    let drag = false;
+    const tick = () => {
+      if (!el.isConnected) return;
+      const v = rf.v;
+      if (v.duration) { tm.textContent = `${mmss(v.currentTime)} / ${mmss(v.duration)}`; if (!drag) sk.value = Math.round((v.currentTime / v.duration) * 1000); }
+      pp.classList.toggle("is-on", !v.paused);
+      pp.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    pp.addEventListener("click", () => { const v = rf.v; v.paused ? v.play().catch(() => {}) : v.pause(); });
+    box.addEventListener("click", () => pp.click());
+    sk.addEventListener("input", () => { drag = true; const v = rf.v; if (v.duration) v.currentTime = (sk.value / 1000) * v.duration; });
+    sk.addEventListener("change", () => (drag = false));
+    snd.addEventListener("click", () => { rf.v.muted = !rf.v.muted; say(); });
+    for (const b of $$(".fmt button", el)) b.addEventListener("click", async () => fmtSync($(".fmt", el), await rf.set(b.dataset.f)));
+    fmtSync($(".fmt", el), f0);
+    el._key = (e) => {
+      if (e.key === " " && !e.target.closest("button, input")) { e.preventDefault(); pp.click(); }
+      if (e.key === "m" || e.key === "M") snd.click();
+    };
+    return el;
+  }
+
+  // program na vrhu Motion strane: ekran iz studija nastavi, pa se prebaci na filmove koji idu jedan za drugim
+  const mv = $(".mv");
+  if (mv) {
+    const scr = $(".mv__scr", mv), scout = $(".mv__scout", mv);
+    const hv = { h: $(".mv__h", mv), v: $(".mv__v", mv) };
+    const its = $$(".mv__it"), bars = its.map((b) => $(".mv__bar i", b)), line = $(".mv__line");
+    const PROG = its.map((b) => +b.dataset.n), fmt = $(".mv__acts .fmt");
+    const rf = reframe(scr, hv.h, hv.v, null, mv);
+    let p = 0, seen = true, held = false, on = false;
+    const load = (j) => {
+      p = (j + PROG.length) % PROG.length;
+      const w = W[PROG[p]];
+      for (const t of ["h", "v"]) {
+        const v = hv[t];
+        v.src = `../m/${w.mv[t]}`; v.poster = `../m/${w.mv[t].replace(".mp4", ".webp")}`;
+        v.preload = t === rf.f ? "auto" : "metadata";
+      }
+      its.forEach((b, k) => b.setAttribute("aria-pressed", String(k === p)));
+      bars.forEach((b) => (b.style.transform = "scaleX(0)"));
+      line.textContent = its[p].dataset.line;
+      if (on) play();
+    };
+    const play = () => (seen && !held && !reduce && !document.hidden ? rf.v.play().catch(() => {}) : rf.v.pause());
+    const begin = () => {
+      if (on) return;
+      on = true;
+      load(p);
+      const cut = () => { mv.classList.add("is-prog"); scout.pause(); };
+      if (reduce) cut(); else rf.v.addEventListener("playing", cut, { once: true });
+    };
+    for (const v of Object.values(hv)) v.addEventListener("ended", () => v === rf.v && load(p + 1));
+    its.forEach((b, k) => b.addEventListener("click", () => { if (!on) { p = k; begin(); } else load(k); }));
+    const tick = () => {
+      const v = rf.v;
+      if (on && v.duration) bars[p].style.transform = `scaleX(${v.currentTime / v.duration})`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (on) play(); }, { threshold: 0.25 }).observe(mv);
+    document.addEventListener("visibilitychange", () => on && play());
+    for (const b of $$("button", fmt)) b.addEventListener("click", async () => { begin(); fmtSync(fmt, await rf.set(b.dataset.f)); });
+    $(".mv__watch").addEventListener("click", () => { begin(); cineAt = { t: rf.v.currentTime, f: rf.f }; open(PROG[p]); });
+    dlg.addEventListener("sc-open", () => { held = true; if (on) play(); });
+    dlg.addEventListener("close", () => { held = false; if (on) play(); });
+    if (ROOT.dataset.in === "fly") revealed.then(() => setTimeout(begin, 2600)); else begin();
+    // ← Studio: ekran se vrati u 16:9 i na snimak iz studija, pa hero ode nazad u ekran stanice
+    homes.push(async () => {
+      held = true; rf.v.pause();
+      if (rf.f !== "h") { fmtSync(fmt, await rf.set("h")); await wait(760); }
+      scout.play().catch(() => {});
+      mv.classList.remove("is-prog");
+      await wait(120);
+    });
+  }
 
   // direktan link na rad: /motion/#2
   const h = +location.hash.slice(1);
