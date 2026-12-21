@@ -226,33 +226,68 @@ html[data-in="punch"] #blk { opacity: 1; }
 #bi { opacity: 0; }
 .no-bot #bot { display: none; }
 
-/* ---------- Motion: program na ekranu, isti film u 16:9 i 9:16 ---------- */
-.mv { position: relative; background: transparent; box-shadow: none; overflow: visible; }
-.cat__hero.mv > * { width: auto; height: auto; }
-.cat__hero.mv > .mv__scout { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; box-shadow: 0 40px 90px -30px #000; transition: opacity .5s .25s; }
-.mv.is-prog .mv__scout { opacity: 0; transition-delay: 0s; }
-.mv__scr { position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; background: #000; box-shadow: 0 40px 90px -30px #000; opacity: 0; transition: opacity .5s, width .75s var(--cut); }
-.mv.is-prog .mv__scr { opacity: 1; }
-.mv[data-f="v"] .mv__scr { width: 31.640625%; }
-.mv__scr video, .cine__box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* pretapanje: novi format se pojavi pošto ekran krene da menja oblik, stari nestane tek kad je novi tu */
-.rf video, .mv__scr video { opacity: 0; z-index: 0; transition: opacity 0s .62s; }
-.mv[data-f="h"] .mv__h, .mv[data-f="v"] .mv__v, .rf[data-f="h"] .rf__h, .rf[data-f="v"] .rf__v { opacity: 1; z-index: 1; transition: opacity .32s .26s; }
+/* ---------- Motion: zakrivljen LED zid iz studija, izabrani rad na glavnom ekranu ---------- */
+.rf video, .led__scr video { opacity: 0; z-index: 0; transition: opacity 0s .62s; }
+.rf[data-f="h"] .rf__h, .rf[data-f="v"] .rf__v, .led__scr[data-f="h"] .mv__h, .led__scr[data-f="v"] .mv__v { opacity: 1; z-index: 1; transition: opacity .32s .26s; }
+.cine__box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.mv__guide { align-self: stretch; align-content: space-between; gap: 32px; }
-.mv__dn { display: grid; gap: 18px; }
-.mv__now { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
-.mv__prog { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.mv__it { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; gap: 2px 0; width: 100%; padding: 14px 0 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted); text-align: left; cursor: pointer; transition: color .25s; }
-.mv__it:hover, .mv__it[aria-pressed="true"] { color: var(--text); }
-.mv__no { font-size: 13px; font-variant-numeric: tabular-nums; }
-.mv__it b { font: 800 clamp(22px, 1.8vw, 30px)/1 var(--f-disp); letter-spacing: -.02em; }
-.mv__it small { grid-column: 2; font-size: 13px; color: var(--muted); }
-.mv__bar { grid-column: 1 / -1; height: 2px; margin-top: 10px; background: var(--line); overflow: hidden; visibility: hidden; }
-.mv__it[aria-pressed="true"] .mv__bar { visibility: visible; }
-.mv__bar i { display: block; height: 100%; background: var(--text); transform-origin: 0 50%; transform: scaleX(0); }
-.mv__line { margin: 0; min-height: 3em; max-width: 36ch; font-size: 15px; line-height: 1.5; color: #d6d2cb; text-wrap: pretty; }
-.mv__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cat--motion { height: 100svh; min-height: 640px; padding: 0; overflow: hidden; }
+.led__h { position: absolute; z-index: 3; top: 84px; left: var(--pad); margin: 0; font-size: clamp(32px, 3.2vw, 64px); }
+.led { --cy: 48%; --mh: min(54svh, 1080px); position: absolute; inset: 0; }
+/* svetlo sa ekrana pada na studio iza zida i na pod */
+.led__glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.led.is-on .led__glow { opacity: .62; }
+.led__glow canvas { position: absolute; left: 50%; top: var(--cy); width: 130%; height: 120%; translate: -50% -50%; filter: blur(70px) saturate(1.5);
+  -webkit-mask: radial-gradient(closest-side, #000 35%, transparent); mask: radial-gradient(closest-side, #000 35%, transparent); }
+.led__room { position: absolute; inset: 0; perspective-origin: 50% var(--cy); overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.led__ring { position: absolute; left: 50%; top: var(--cy); transform-style: preserve-3d; }
+/* modul zida: kratak loop u pravoj veličini; što je dalje od sredine, to je tamniji */
+.led__p { position: absolute; left: 0; top: 0; height: calc(var(--mh) * .64); aspect-ratio: var(--ar); padding: 0; border: 0; background: #050506; cursor: pointer;
+  backface-visibility: hidden; filter: brightness(calc(1 - var(--d, 0) * .55)); transition: filter .3s;
+  -webkit-box-reflect: below 6px linear-gradient(transparent 70%, rgba(0,0,0,.14)); }
+.led__p > img, .led__p > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.led__p > video { opacity: 1; }
+.led__p:hover { filter: brightness(1.12); }
+.led__p.is-far { visibility: hidden; }
+.led__p.is-out { visibility: hidden; }
+/* paljenje zida: moduli se upale od sredine ka ivicama, kao LED paneli */
+.led.is-on .led__p > img { opacity: 1; animation: ledon .7s calc(var(--i, 0) * 90ms) both; }
+.led:not(.is-on) .led__p > video { opacity: 0; }
+@keyframes ledon { 0% { opacity: 0; filter: brightness(3); } 18% { opacity: 1; } 30% { opacity: .2; } 46% { opacity: 1; filter: brightness(1.8); } 100% { opacity: 1; filter: none; } }
+
+/* glavni ekran */
+.cat__hero.led__mon { position: absolute; z-index: 2; left: 50%; top: var(--cy); width: calc(var(--mh) * 16 / 9); height: var(--mh); translate: -50% -50%; aspect-ratio: auto;
+  overflow: visible; border-radius: 4px; background: #000; box-shadow: 0 0 0 1px rgba(242,239,234,.08), 0 50px 120px -40px #000;
+  transition: width .75s var(--cut), height .75s var(--cut); -webkit-box-reflect: below 10px linear-gradient(transparent 76%, rgba(0,0,0,.12)); }
+.cat__hero.led__mon > * { width: 100%; height: 100%; }
+.led__scout, .led__scr, .led__still { position: absolute; inset: 0; border-radius: inherit; object-fit: cover; }
+.led__scout { transition: opacity .5s .25s; }
+.led__mon.is-prog .led__scout { opacity: 0; transition-delay: 0s; }
+.led__scr { overflow: hidden; opacity: 0; transition: opacity .5s; }
+.led__mon.is-prog .led__scr { opacity: 1; }
+.led__scr video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.led__still { z-index: 2; width: 100%; height: 100%; opacity: 0; transition: opacity .4s; }
+.led__mon.is-still .led__still { opacity: 1; }
+.led__open { position: absolute; inset: 0; z-index: 3; padding: 0; border: 0; background: none; cursor: zoom-in; }
+
+/* tekst i komande ispod ekrana */
+.led__info { position: absolute; z-index: 3; left: var(--pad); right: var(--pad); bottom: clamp(22px, 3.4svh, 48px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; pointer-events: none; }
+.led__info > * { pointer-events: auto; }
+.led__meta { display: grid; gap: 8px; max-width: min(60ch, 46vw); transition: opacity .26s, translate .26s var(--out); }
+.led__meta.is-swap { opacity: 0; translate: 0 10px; transition-duration: .2s; }
+.led__mon:not(.is-prog) ~ .led__info .led__meta { opacity: 0; translate: 0 10px; }   /* dok Scout još igra, ime rada ne stoji ispod njega */
+.led__k { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
+.led__t { margin: 0; font: 800 clamp(40px, 4.6vw, 96px)/.92 var(--f-disp); letter-spacing: -.03em; }
+.led__line { margin: 4px 0 0; min-height: 1.5em; font-size: clamp(15px, 1.05vw, 18px); line-height: 1.5; color: #d6d2cb; text-wrap: pretty; }
+.led__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.led__nav { display: flex; gap: 8px; margin-left: 8px; }
+.led__nav button { width: 46px; height: 46px; border: 1px solid var(--line-2); border-radius: 50%; background: rgba(10,10,11,.4); font-size: 18px; cursor: pointer; transition: border-color .2s, background .2s; }
+.led__nav button:hover { border-color: var(--text); background: rgba(242,239,234,.08); }
+.fmt[hidden] { display: none; }
+.cat--motion ~ .cat__bg, body:has(.cat--motion) .cat__bg { background: #050506; }
+html:has(.cat--motion) { overflow: hidden; }
+
 .mv__watch { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border: 0; border-radius: 99px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 15px; cursor: pointer; transition: scale .2s var(--out); }
 .mv__watch:hover { scale: 1.03; }
 .mv__watch i { width: 0; height: 0; border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0; }
@@ -260,10 +295,10 @@ html[data-in="punch"] #blk { opacity: 1; }
 .fmt button { padding: 8px 13px; border: 0; border-radius: 99px; background: none; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; transition: background .25s, color .25s; }
 .fmt button:hover { color: var(--text); }
 .fmt button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-.wall__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; margin-bottom: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
-.wall__head h2 { margin: 0; font: 800 clamp(24px, 2vw, 34px)/1 var(--f-disp); letter-spacing: -.02em; }
-.wall__head h2 b { margin-left: 6px; font: 600 15px var(--f-sans); color: var(--muted); vertical-align: super; }
-.card__cap em { font-style: normal; color: var(--sig); }
+@media (prefers-reduced-motion: reduce) {
+  .led__mon, .led__meta { transition: none; }
+  .led.is-on .led__p > img { animation: none; }
+}
 
 /* bioskop u showcase-u */
 .cine { display: grid; justify-items: center; gap: 16px; }
@@ -279,7 +314,7 @@ html[data-in="punch"] #blk { opacity: 1; }
 .cine__snd { flex: none; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: 99px; background: none; font-size: 14px; cursor: pointer; }
 .cine__snd[aria-pressed="false"] { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
-  .mv__scr, .cine__box.is-ready { transition: none; }
+  .cine__box.is-ready { transition: none; }
 }
 
 @media (max-width: 1100px) {

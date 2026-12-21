@@ -508,58 +508,205 @@ if (document.body.classList.contains("is-cat")) {
     return el;
   }
 
-  // program na vrhu Motion strane: ekran iz studija nastavi, pa se prebaci na filmove koji idu jedan za drugim
-  const mv = $(".mv");
-  if (mv) {
-    const scr = $(".mv__scr", mv), scout = $(".mv__scout", mv);
-    const hv = { h: $(".mv__h", mv), v: $(".mv__v", mv) };
-    const its = $$(".mv__it"), bars = its.map((b) => $(".mv__bar i", b)), line = $(".mv__line");
-    const PROG = its.map((b) => +b.dataset.n), fmt = $(".mv__acts .fmt");
-    const rf = reframe(scr, hv.h, hv.v, null, mv);
-    let p = 0, seen = true, held = false, on = false;
-    const load = (j) => {
-      p = (j + PROG.length) % PROG.length;
-      const w = W[PROG[p]];
-      for (const t of ["h", "v"]) {
-        const v = hv[t];
-        v.src = `../m/${w.mv[t]}`; v.poster = `../m/${w.mv[t].replace(".mp4", ".webp")}`;
-        v.preload = t === rf.f ? "auto" : "metadata";
-      }
-      its.forEach((b, k) => b.setAttribute("aria-pressed", String(k === p)));
-      bars.forEach((b) => (b.style.transform = "scaleX(0)"));
-      line.textContent = its[p].dataset.line;
-      if (on) play();
+  /* ---------- Motion: zakrivljen LED zid iz studija ---------- */
+  // Radovi su moduli zida (kratak loop, nikad veći od fajla). Izabrani rad izađe sa zida na glavni ekran,
+  // gde ide pravi fajl u punom kvalitetu. Program ide sam, rad za radom; strelice, točkić i klik biraju.
+  const led = $(".led");
+  if (led) {
+    const room = $(".led__room", led), ring = $(".led__ring", led), mon = $(".led__mon"), scr = $(".led__scr", mon);
+    const scout = $(".led__scout", mon), still = $(".led__still", mon), cv = $(".led__glow canvas", led), g2 = cv.getContext("2d");
+    const hv = { h: $(".mv__h", mon), v: $(".mv__v", mon) };
+    const fmt = $(".led__acts .fmt"), meta = $(".led__meta"), kEl = $(".led__k"), tEl = $(".led__t"), lEl = $(".led__line");
+    const N = W.length, COP = 2;
+    for (let c = 1; c < COP; c++) for (const b of $$(".led__p", ring).slice(0, N)) {
+      const x = b.cloneNode(true);
+      x.tabIndex = -1; x.setAttribute("aria-hidden", "true");
+      ring.append(x);
+    }
+    const P = $$(".led__p", ring).map((el) => ({ el, n: +el.dataset.n, a: 0, v: null }));
+    let R = 1000, rot = 0, cur = -1, act = null, on = false, seen = true, held = false, rf = null;
+
+    const MH = () => Math.min(innerHeight * 0.54, 1080);   // visina glavnog ekrana
+    // geometrija: moduli jedan do drugog po krugu; prednji deo zida je dublje u sceni, ivice su u ravni ekrana
+    const lay = () => {
+      led.style.setProperty("--mh", `${MH()}px`);
+      const ph = parseFloat(getComputedStyle(P[0].el).height), gap = ph * 0.05;
+      const ws = P.map((p) => { const [a, b] = getComputedStyle(p.el).getPropertyValue("--ar").split("/").map(Number); return (ph * a) / b; });
+      const tot = ws.reduce((s, w) => s + w + gap, 0);
+      R = tot / (2 * Math.PI);
+      let s = 0;
+      P.forEach((p, j) => { p.a = ((s + ws[j] / 2) / R) * (180 / Math.PI); s += ws[j] + gap; });
+      const pv = Math.max(900, innerWidth * 0.95), D = pv * 0.42;
+      room.style.perspective = `${pv}px`;
+      ring.style.setProperty("--T", `${R - D}px`);
+      P.forEach((p) => (p.el.style.transform = `translate(-50%, -50%) rotateY(${p.a}deg) translateZ(${-R}px)`));
+      place();
     };
-    const play = () => (seen && !held && !reduce && !document.hidden ? rf.v.play().catch(() => {}) : rf.v.pause());
+    const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+    // vidljivost i loopovi: samo moduli koji se vide rade; prednji (onaj na ekranu) je prazan
+    function place() {
+      ring.style.transform = `translateZ(var(--T)) rotateY(${-rot}deg)`;
+      for (const p of P) {
+        const d = Math.abs(wrap(p.a - rot));
+        p.el.classList.toggle("is-far", d > 62);
+        p.el.style.setProperty("--d", (d / 60).toFixed(3));
+        const w = W[p.n];
+        if (w.type !== "video" || reduce) continue;
+        if (d < 48 && p !== act) {
+          if (!p.v) {
+            p.v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "auto", poster: `../m/${w.card}`, src: `../m/${w.id}-loop.mp4` });
+            p.v.setAttribute("aria-hidden", "true");
+            p.el.append(p.v);
+          }
+          if (p.v.paused && seen && !document.hidden) p.v.play().catch(() => {});
+        } else if (p.v && !p.v.paused) p.v.pause();
+      }
+    }
+    // okret zida do modula j (najkraćim putem), meko kao kran kamere
+    let anim = 0;
+    const spin = (to, ms = 1100) => new Promise((res) => {
+      cancelAnimationFrame(anim);
+      const from = rot, dd = wrap(to - from), t0 = performance.now();
+      const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      const st = (now) => {
+        const k = reduce ? 1 : Math.min(1, (now - t0) / ms);
+        rot = from + dd * ease(k);
+        place();
+        if (k < 1) anim = requestAnimationFrame(st); else { rot = to; place(); res(); }
+      };
+      anim = requestAnimationFrame(st);
+    });
+
+    // glavni ekran: veličina po formatu, nikad veća od fajla
+    const src = (w, f) => (w.mv ? (w.mv[f] ? `../m/${w.mv[f]}` : "") : w.type === "video" && (f === "v") === w.h > w.w ? `../m/${w.id}.mp4` : "");
+    const nat = (w, f) => (w.type === "yt" ? w.sw || 640 : w.mv ? (f === "h" ? 1920 : 1080) : w.w);
+    function fit(f) {
+      const w = cur > -1 ? W[cur] : null;
+      const ar = !w ? 16 / 9 : w.type === "yt" || !w.mv ? (f === "v" ? 9 / 16 : w.type === "yt" ? 16 / 9 : w.w / w.h) : f === "h" ? 16 / 9 : 9 / 16;
+      const H = MH();
+      const wd = Math.min(H * ar, w ? nat(w, f) : 1920, innerWidth * 0.8);
+      mon.style.width = `${wd}px`; mon.style.height = `${wd / ar}px`;
+    }
+    const play = () => {
+      if (!rf || cur < 0) return;
+      const v = rf.v;
+      seen && !held && !reduce && !document.hidden ? v.play().catch(() => {}) : v.pause();
+    };
+    const fmtShow = (w) => {
+      const two = w.mv && w.mv.h && w.mv.v;
+      fmt.hidden = !two;
+      fmtSync(fmt, mon.dataset.f);
+    };
+    async function show(n, j) {
+      n = (n + N) % N;
+      const w = W[n];
+      if (act) act.el.classList.remove("is-out");
+      act = j != null ? P[j] : P.filter((p) => p.n === n).reduce((a, b) => (Math.abs(wrap(b.a - rot)) < Math.abs(wrap(a.a - rot)) ? b : a));
+      act.el.classList.add("is-out");
+      if (act.v) act.v.pause();
+      cur = n;
+      // tekst: stari izađe, novi uđe
+      meta.classList.add("is-swap");
+      setTimeout(() => {
+        kEl.textContent = [w.kind, w.dur].filter(Boolean).join(" · ");
+        tEl.textContent = w.title.split(" — ")[0];
+        lEl.textContent = w.line || w.idea || "";
+        meta.classList.remove("is-swap");
+      }, reduce ? 0 : 260);
+      // ekran: pravi fajl u formatu koji je bio izabran (ako ga rad ima)
+      let f = mon.dataset.f;
+      if (!src(w, f)) f = src(w, "h") ? "h" : src(w, "v") ? "v" : "h";
+      for (const v of Object.values(hv)) { v.pause(); v.removeAttribute("src"); v.load(); }
+      mon.dataset.f = f; scr.dataset.f = f;
+      mon.classList.toggle("is-still", w.type !== "video");
+      if (w.type === "video") {
+        for (const t of ["h", "v"]) {
+          const s = src(w, t), v = hv[t];
+          if (s) { v.src = s; v.poster = w.mv ? s.replace(".mp4", ".webp") : `../m/${w.card}`; v.preload = t === f ? "auto" : "metadata"; }
+        }
+        rf = reframe(scr, hv.h, hv.v, fit, mon);
+      } else {
+        rf = null;
+        still.src = `../m/${w.still || w.card}`;
+      }
+      fit(f);
+      fmtShow(w);
+      spin(act.a);
+      play();
+    }
+    for (const v of Object.values(hv)) v.addEventListener("ended", () => rf && v === rf.v && on && !held && show(cur + 1));
+    // fotografija rada (YouTube): stoji 7 s, pa program ide dalje
+    let stillT = 0;
+    const stillGo = () => { clearTimeout(stillT); if (cur > -1 && W[cur].type !== "video") stillT = setTimeout(() => on && !held && show(cur + 1), 7000); };
+    new MutationObserver(stillGo).observe(mon, { attributes: true, attributeFilter: ["class"] });
+
+    // ambijent: boje sa ekrana obasjaju studio iza zida i pod
+    let gt = 0;
+    const glow = (now) => {
+      if (now - gt > 140) {
+        gt = now;
+        const s = cur < 0 ? scout : rf ? rf.v : still;
+        try { if ((s.readyState >= 2 || s.complete) && !(s.tagName === "VIDEO" && s.paused && cur > -1 && !s.currentTime)) g2.drawImage(s, 0, 0, cv.width, cv.height); } catch {}
+      }
+      requestAnimationFrame(glow);
+    };
+    if (!reduce) requestAnimationFrame(glow);
+
     const begin = () => {
       if (on) return;
       on = true;
-      load(p);
-      const cut = () => { mv.classList.add("is-prog"); scout.pause(); };
-      if (reduce) cut(); else rf.v.addEventListener("playing", cut, { once: true });
+      show(0);
+      const cut = () => { mon.classList.add("is-prog"); scout.pause(); };
+      if (reduce || !rf) cut(); else rf.v.addEventListener("playing", cut, { once: true });
     };
-    for (const v of Object.values(hv)) v.addEventListener("ended", () => v === rf.v && load(p + 1));
-    its.forEach((b, k) => b.addEventListener("click", () => { if (!on) { p = k; begin(); } else load(k); }));
-    const tick = () => {
-      const v = rf.v;
-      if (on && v.duration) bars[p].style.transform = `scaleX(${v.currentTime / v.duration})`;
-      requestAnimationFrame(tick);
+    const go = (d) => { if (!on) begin(); else show(cur + d); };
+    for (const p of P) p.el.addEventListener("click", () => {
+      if (!on) { on = true; mon.classList.add("is-prog"); scout.pause(); }
+      show(p.n, P.indexOf(p));
+    });
+    $$(".led__nav button").forEach((b) => b.addEventListener("click", () => go(+b.dataset.d)));
+    addEventListener("keydown", (e) => {
+      if (dlg.open || e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") go(1);
+      if (e.key === "ArrowLeft") go(-1);
+    });
+    // točkić: jedan pokret = jedan rad
+    let acc = 0, cool = 0;
+    led.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (performance.now() < cool) return;
+      acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(acc) > 40) { go(Math.sign(acc)); acc = 0; cool = performance.now() + 700; }
+    }, { passive: false });
+    for (const b of $$("button", fmt)) b.addEventListener("click", async () => { if (rf) fmtSync(fmt, await rf.set(b.dataset.f)); });
+    const watch = () => {
+      if (!on) begin();
+      cineAt = rf ? { t: rf.v.currentTime, f: rf.f } : null;
+      open(cur);
     };
-    requestAnimationFrame(tick);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (on) play(); }, { threshold: 0.25 }).observe(mv);
-    document.addEventListener("visibilitychange", () => on && play());
-    for (const b of $$("button", fmt)) b.addEventListener("click", async () => { begin(); fmtSync(fmt, await rf.set(b.dataset.f)); });
-    $(".mv__watch").addEventListener("click", () => { begin(); cineAt = { t: rf.v.currentTime, f: rf.f }; open(PROG[p]); });
-    dlg.addEventListener("sc-open", () => { held = true; if (on) play(); });
-    dlg.addEventListener("close", () => { held = false; if (on) play(); });
-    if (ROOT.dataset.in === "fly") revealed.then(() => setTimeout(begin, 2600)); else begin();
-    // ← Studio: ekran se vrati u 16:9 i na snimak iz studija, pa hero ode nazad u ekran stanice
+    $(".mv__watch").addEventListener("click", watch);
+    $(".led__open").addEventListener("click", watch);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; play(); place(); }, { threshold: 0.2 }).observe(led);
+    document.addEventListener("visibilitychange", () => { play(); place(); });
+    dlg.addEventListener("sc-open", () => { held = true; play(); clearTimeout(stillT); });
+    dlg.addEventListener("close", () => { held = false; play(); stillGo(); });
+    addEventListener("resize", () => { lay(); fit(mon.dataset.f); });
+
+    lay();
+    fit("h");
+    // ulaz: ekran sa kog je kamera sletela ostane, zid se upali modul po modul od sredine, pa krene program
+    const boot = () => { P.forEach((p) => p.el.style.setProperty("--i", Math.abs(wrap(p.a - rot)) / 12)); led.classList.add("is-on"); };
+    if (ROOT.dataset.in === "fly") revealed.then(() => { setTimeout(boot, 250); setTimeout(begin, 2600); });
+    else { boot(); setTimeout(begin, 900); }
+    // ← Studio: zid se ugasi, ekran se vrati na snimak iz studija u 16:9, pa ode nazad u stanicu
     homes.push(async () => {
-      held = true; rf.v.pause();
-      if (rf.f !== "h") { fmtSync(fmt, await rf.set("h")); await wait(760); }
+      held = true; clearTimeout(stillT);
+      if (rf) rf.v.pause();
+      led.classList.remove("is-on");
+      mon.classList.remove("is-prog", "is-still");
+      cur = -1; mon.dataset.f = "h"; fit("h");
       scout.play().catch(() => {});
-      mv.classList.remove("is-prog");
-      await wait(120);
+      await wait(450);
     });
   }
 

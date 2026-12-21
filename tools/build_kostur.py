@@ -74,8 +74,11 @@ DROP = {19}   # FSU bilbord loop: premala animacija za Motion stranu
 EXTRA = {
     200: dict(cat="motion", title="Scout — animated loop", src="BOSQO", video=True,
               path="D:/UE/BOSQO_Hero/Import/ekrani/gotovo/motion_loop_10s.mp4"),
+    201: dict(cat="motion", title="Ballies — logo opener", src="Ballies", video=True,
+              path="D:/Arhiva/Desktop 2026-10/Projekti/Ballies/29 Sept Week/1920x1080_FULL_HD.mp4"),
 }
 OVR[200] = dict(t="Scout — animated loop", kind="Character animation", client="BOSQO")
+OVR[201] = dict(t="Ballies — logo opener", kind="Logo animation", client="Ballies")
 BRANDS = ["Nomad.ski", "Cassa Realty", "Ballies", "ITS", "FSU", "ITHS"]
 ROLE = {"motion": "Direction · edit · motion", "uiux": "UI/UX design", "aivideo": "Direction · AI generation · edit",
         "brending": "Identity & campaign design", "3d": "3D modelling · lighting · render"}
@@ -157,7 +160,6 @@ MV = {
     7: (None, PV + "ITS/ITS Promo video Maskota/ITS_promo_AEBOT_emblem_9x16.mp4"),
     8: (None, PV + "Cassa Realty/04_Marketing/Reel_01_Ko smo mi/Reel_01_Ko_smo_mi_v4.mp4"),
 }
-PROGRAM = [2, 3, 4]   # hero Motion strane: filmovi idu jedan za drugim, bez zvuka
 
 
 def motion_media():
@@ -209,6 +211,12 @@ def build_items():
             if not HTML_ONLY:
                 webp(SORT / it["thumb"], M / f"{i}-card.webp", 1000)
             rec["card"] = f"{i}-card.webp"
+            big = SORT / "yt_max" / f"{i}.jpg"  # YouTube maxres 1280x720: ekran ne sme da razvuče sličicu od 640
+            if big.exists():
+                if not HTML_ONLY:
+                    webp(big, M / f"{i}-still.webp", 1280)
+                rec["still"] = f"{i}-still.webp"
+            rec["sw"] = Image.open(M / rec.get("still", rec["card"])).width
         elif it.get("video"):
             rec["type"] = "video"
             if not HTML_ONLY:
@@ -400,36 +408,50 @@ def mmss(d):
     return f"{d // 60}:{d % 60:02d}"
 
 
-def motion_hero(S, mine):
-    # ekran iz studija (Scout) nastavlja posle preleta, pa se prebaci na program; ekran menja format 16:9 <-> 9:16
-    return f"""<figure class="cat__hero mv" data-f="h">
-      <video class="mv__scout" src="{S}c-motion.mp4" poster="{S}end-motion.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
-      <div class="mv__scr"><video class="mv__h" muted playsinline preload="none" aria-label="Now showing, without sound"></video><video class="mv__v" muted playsinline preload="none" aria-hidden="true"></video></div>
-    </figure>"""
+# Motion & Video: zakrivljen LED zid iz studija. Radovi su moduli zida, izabrani film izađe sa zida na glavni ekran
+# (pravi fajl, nikad veći od originala). Ekran na početku nastavlja snimak sa kog je kamera sletela (Scout).
+LED_ORDER = [2, 3, 4, 7, 200, 201, 132, 133, 134, 135]
 
 
-def motion_guide(mine, line):
-    by = {x["id"]: (n, x) for n, x in enumerate(mine)}
-    rows = []
-    for j, i in enumerate(PROGRAM):
-        n, x = by[i]
-        d = probe(str(M / x["mv"]["h"]))[2]
-        rows.append(f'<li><button type="button" class="mv__it" data-n="{n}" data-line="{html.escape(MVLINE[i])}" aria-pressed="{str(j == 0).lower()}">'
-                    f'<span class="mv__no">{j + 1:02d}</span><b>{html.escape(x["title"].split(" — ")[0])}</b>'
-                    f'<small>{html.escape(x["kind"])} · {mmss(d)}</small><i class="mv__bar"><i></i></i></button></li>')
-    # opis kategorije na vrhu kolone (u visini vrha ekrana), vodič kroz program na dnu
-    return f"""<div class="cat__aside mv__guide">
-      <p class="cat__line rise" style="--d:2">{line}</p>
-      <div class="mv__dn">
-      <p class="mv__now rise" style="--d:2">Now showing</p>
-      <ol class="mv__prog rise" style="--d:3">{"".join(rows)}</ol>
-      <p class="mv__line rise" style="--d:3" aria-live="polite">{html.escape(MVLINE[PROGRAM[0]])}</p>
-      <div class="mv__acts rise" style="--d:4">
-        <button type="button" class="mv__watch"><i aria-hidden="true"></i>Watch with sound</button>
-        <div class="fmt" role="group" aria-label="Format"><button type="button" data-f="h" aria-pressed="true">16:9</button><button type="button" data-f="v" aria-pressed="false">9:16</button></div>
-      </div>
-      </div>
-    </div>"""
+def led_data(mine):
+    mine.sort(key=lambda x: LED_ORDER.index(x["id"]) if x["id"] in LED_ORDER else 99)
+    for x in mine:
+        f = M / (x["mv"].get("h") or x["mv"]["v"]) if x.get("mv") else M / f"{x['id']}.mp4"
+        if x["type"] == "video" and f.exists():
+            x["dur"] = mmss(probe(str(f))[2])
+        if x["id"] in MVLINE:
+            x["line"] = MVLINE[x["id"]]
+
+
+def led_page(S, mine):
+    panels = "".join(f'<button type="button" class="led__p" data-n="{n}" style="--ar:{x["w"]}/{x["h"]}" aria-label="{html.escape(x["title"])}">'
+                     f'<img src="../m/{x["card"]}" alt="" decoding="async"></button>' for n, x in enumerate(mine))
+    x = mine[0]
+    kick = " · ".join(v for v in (x["kind"], x.get("dur", "")) if v)
+    return f"""<main class="cat cat--motion" data-cat="motion">
+  <h1 class="cat__h led__h rise" style="--d:1">Motion &amp;&nbsp;Video</h1>
+  <section class="led" aria-label="Works">
+    <div class="led__glow" aria-hidden="true"><canvas width="48" height="27"></canvas></div>
+    <div class="led__room"><div class="led__ring">{panels}</div></div>
+    <figure class="cat__hero led__mon" data-f="h">
+      <video class="led__scout" src="{S}c-motion.mp4" poster="{S}end-motion.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+      <div class="led__scr"><video class="mv__h" muted playsinline preload="none" aria-label="Now showing, without sound"></video><video class="mv__v" muted playsinline preload="none" aria-hidden="true"></video><img class="led__still" alt="" decoding="async"></div>
+      <button type="button" class="led__open" aria-label="Watch with sound"></button>
+    </figure>
+  </section>
+  <div class="led__info">
+    <div class="led__meta rise" style="--d:3" aria-live="polite">
+      <p class="led__k">{html.escape(kick)}</p>
+      <h2 class="led__t">{html.escape(x["title"].split(" — ")[0])}</h2>
+      <p class="led__line">{html.escape(x.get("line", ""))}</p>
+    </div>
+    <div class="led__acts rise" style="--d:4">
+      <button type="button" class="mv__watch"><i aria-hidden="true"></i>Watch with sound</button>
+      <div class="fmt" role="group" aria-label="Format"><button type="button" data-f="h" aria-pressed="true">16:9</button><button type="button" data-f="v" aria-pressed="false">9:16</button></div>
+      <div class="led__nav"><button type="button" data-d="-1" aria-label="Previous work">←</button><button type="button" data-d="1" aria-label="Next work">→</button></div>
+    </div>
+  </div>
+</main>"""
 
 
 def category(slug, items):
@@ -437,6 +459,8 @@ def category(slug, items):
     k = KEY[slug]
     mine = [x for x in items if x["cat"] == slug]
     mine.sort(key=lambda x: (x["id"] != hero, BRANDS.index(x["kind"]) if slug == "brending" and x["kind"] in BRANDS else 9))
+    if k == "motion":
+        led_data(mine)
     S = "../m/studio/"
     if CONTENT[k] == "video":  # isti snimak koji je bio na ekranu u studiju: prelaz ga samo uveća
         hm = f'<figure class="cat__hero"><video src="{S}c-{k}.mp4" poster="{S}end-{k}.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video></figure>'
@@ -445,8 +469,6 @@ def category(slug, items):
     else:
         hm = ""
     head = f'<h1 class="cat__h rise" style="--d:1">{name.replace(" & ", " &amp;&nbsp;")}</h1>'
-    if k == "motion":
-        hm = motion_hero(S, mine)
     kinds = []
     for x in mine:
         if x["kind"] and x["kind"] not in kinds:
@@ -467,13 +489,6 @@ def category(slug, items):
       <p class="cat__line rise" style="--d:2">{line}<b>{len(mine)} works</b></p>
       <div class="chips rise" style="--d:3" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div>
     </div>"""
-    if k == "motion":
-        aside = motion_guide(mine, line)
-    wall_head = ""
-    if k == "motion":
-        wall_head = f"""<div class="wall__head rise" style="--d:4"><h2>All works <b>{len(mine)}</b></h2>
-    <div class="chips" role="group" aria-label="Filter"><button type="button" class="chip" aria-pressed="true" data-k="">All</button>{chips}</div></div>
-  """
     bot = ""
     if k == "3d":  # Scout uleti posle udarca i ostane u desnoj koloni (providan snimak, senka prati stopala)
         bot = f"""
@@ -483,22 +498,23 @@ def category(slug, items):
 </div>
 <div id="blk" aria-hidden="true"></div>
 <script src="{S}scout.js" defer></script>"""
+    main = led_page(S, mine) if k == "motion" else f"""<main class="cat cat--{k}" data-cat="{slug}">
+  {head}
+  <div class="cat__first">
+    {hm}
+    {aside}
+  </div>
+  <section class="wall" aria-label="Works">
+{chr(10).join(cards)}
+  </section>
+</main>"""
     body = f"""<header class="bar">
   <a class="bar__mark bar__back" href="../" data-back>← Studio</a>
   <nav class="bar__nav" aria-label="Categories">{nav}</nav>
   <a class="bar__cta" href="/#contact">Contact</a>
 </header>
 <div class="cat__bg" aria-hidden="true"></div>
-<main class="cat cat--{k}" data-cat="{slug}">
-  {head}
-  <div class="cat__first">
-    {hm}
-    {aside}
-  </div>
-  {wall_head}<section class="wall" aria-label="Works">
-{chr(10).join(cards)}
-  </section>
-</main>{bot}
+{main}{bot}
 <link rel="prefetch" href="{S}back-{k}.mp4">
 <dialog class="sc" aria-label="Work">
   <div class="sc__stage"></div>
