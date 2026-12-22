@@ -118,7 +118,7 @@ NV = ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-b:v", "0", "-pix_fm
 
 
 # konačni web fajlovi idu na x264 (manji od NVENC-a za isti kvalitet; pravilo iz CLAUDE.md)
-X264 = ["-c:v", "libx264", "-preset", "slow", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+X264 = ["-c:v", "libx264", "-preset", "veryslow", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
         "-color_trc", "bt709", "-movflags", "+faststart"]
 
 
@@ -128,11 +128,13 @@ def video(i, src, scrub=False):
     sc = "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
     small = lambda f, lim: f.exists() and probe(str(f))[0] < min(w, lim) - 2   # stari, manji fajl (pre pravila „bez uvećanja“)
     for f, lim in ((full, 1920 if w >= h else round(1920 * w / h)), (loop, 1000), (poster, 1000)):
+        if f is full and i in MV:
+            continue
         if f.suffix == ".mp4" and small(f, lim):
             f.rename(f.with_name(f.stem + ".stari" + f.suffix))
         elif f.suffix == ".webp" and f.exists() and Image.open(f).width < min(w, lim) - 2:
             f.rename(f.with_name(f.stem + ".stari" + f.suffix))
-    if not full.exists():
+    if not full.exists() and i not in MV:   # film iz MV ima jednu kopiju, mv-{i}-h/v (vidi film())
         if scrub:  # svaki frejm ključni, da prevlačenje bude glatko (6 s, x264 na procesoru je dovoljno brz)
             sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, "-c:v", "libx264", "-crf", "26", "-g", "1",
                 "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(full)])
@@ -162,6 +164,13 @@ MV = {
 }
 
 
+def film(i):
+    """Pun film rada. Motion filmovi (MV) postoje jednom, kao mv-{i}-h ili mv-{i}-v; ostali kao {i}.mp4."""
+    if i in MV:
+        return f"mv-{i}-{'h' if MV[i][0] else 'v'}.mp4"
+    return f"{i}.mp4"
+
+
 def motion_media():
     for i, (h, v) in MV.items():
         for src, tag, sc, crf in ((h, "h", "scale='min(1920,iw)':-2", 22), (v, "v", "scale='min(1080,iw)':-2", 23)):
@@ -169,7 +178,7 @@ def motion_media():
                 continue
             out = M / f"mv-{i}-{tag}.mp4"
             if not out.exists():
-                sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+                sh(["ffmpeg", "-y", "-v", "error", "-i", src, "-vf", sc, "-c:v", "libx264", "-preset", "veryslow", "-crf", str(crf),
                     "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                     "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
             pos = M / f"mv-{i}-{tag}.webp"
@@ -482,7 +491,7 @@ LED_ORDER = [2, 3, 4, 7, 200, 201, 132, 133, 134, 135]
 def led_data(mine):
     mine.sort(key=lambda x: LED_ORDER.index(x["id"]) if x["id"] in LED_ORDER else 99)
     for x in mine:
-        f = M / (x["mv"].get("h") or x["mv"]["v"]) if x.get("mv") else M / f"{x['id']}.mp4"
+        f = M / film(x["id"])
         if x["type"] == "video" and f.exists():
             x["dur"] = mmss(probe(str(f))[2])
         if x["id"] in MVLINE:
@@ -598,7 +607,7 @@ AI = [
 def ai_media():
     """Kadrovi priče iz samog filma (isečeni bez crnih traka) i šum signala iz njegovog prvog sekunda."""
     for a in AI:
-        src = M / f"{a['id']}.mp4"
+        src = M / film(a["id"])
         for n, t in enumerate(a["beats"]):
             dst = M / f"ai{a['id']}-{n}.webp"
             if dst.exists():
@@ -621,7 +630,7 @@ def ai_media():
 def ai_page(S, mine):
     ids = {x["id"]: n for n, x in enumerate(mine)}
     ai_media()
-    data = [dict(a, w=ids[a["id"]], src=f"../m/{a['id']}.mp4", poster=f"../m/{a['id']}-poster.webp") for a in AI if a["id"] in ids]
+    data = [dict(a, w=ids[a["id"]], src=f"../m/{film(a['id'])}", poster=f"../m/{a['id']}-poster.webp") for a in AI if a["id"] in ids]
     a = AI[0]
     return f"""<main class="cat cat--ai" data-cat="aivideo">
   <h1 class="cat__h led__h rise" style="--d:1">AI Video</h1>

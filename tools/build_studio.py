@@ -1,19 +1,19 @@
 """Mediji UE studija za kostur: petlja, hoveri, preleti (i unazad), sadržaj ekrana, pozadina, Scout.
 Izvor je D:/UE/BOSQO_Hero (finalni renderi), izlaz kostur/m/studio/ (gitignore, kao ostatak kostur/m).
-  python tools/build_studio.py
+  python tools/build_studio.py [izlazni_folder]
 Web fajlovi idu kroz x264 na procesoru (pravilo: finalni web fajlovi ostaju x264, zbog veličine).
 Postojeći fajlovi se preskaču; obriši ga ako treba ponovo.
 """
-import shutil, subprocess
+import shutil, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter
 
 UE = Path("D:/UE/BOSQO_Hero")
 F = UE / "Renders/final"
 G = UE / "Import/ekrani/gotovo"
-OUT = Path(__file__).resolve().parent.parent / "kostur/m/studio"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "kostur/m/studio"
 
-X264 = ["-c:v", "libx264", "-preset", "slow", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
+X264 = ["-c:v", "libx264", "-preset", "veryslow", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 
 
@@ -30,26 +30,31 @@ def ff(dst, *args, crf=23, g=24, vf=None):
     print(f"  {dst.name:22} {dst.stat().st_size / 1e6:5.2f} MB")
 
 
+# Ključni frejmovi (g): ređi = manji fajl za isti kvalitet (izmereno VMAF-om 22.12.2026, petlja 8,7 -> 5,0 MB).
+# Gusto samo gde k.js skače usred snimka: sjaj (gl, na 4 s i bilo gde) i sadržaj ekrana (c, na 2 s).
+# Petlja, animacija (ng) i preleti se puštaju samo od početka.
+G_LONG = 96
+
 # Boškov lik (stolica u sredini kadra): x264 mu daje više bitova nego ostatku kadra, da lice ostane oštro
 BOSKO_ROI = "addroi=x=816:y=288:w=304:h=464:qoffset=-0.18"
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    # petlja 20 s; ključni frejm svake sekunde, jer se posle hovera skače na 4,0 s
-    ff(OUT / "loop.mp4", "-i", F / "fin_hero_loop.mp4", crf=24, vf=BOSKO_ROI)
+    # petlja 20 s, pušta se samo od početka
+    ff(OUT / "loop.mp4", "-i", F / "fin_hero_loop.mp4", crf=24, g=G_LONG, vf=BOSKO_ROI)
     # hover u dva sloja (UE Scripts/tools/studio_glow.py): ng = animacija bez sjaja + maska stanice, gl = samo sjaj
     for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
         ff(OUT / f"gl-{n}.mp4", "-i", F / f"fin_hero_gls_{n}.mp4", crf=26)   # 8 s: predstava + stalni sjaj (hold_glow.py)
-        ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{n}.mp4", crf=24, vf=BOSKO_ROI if n == "bosko" else None)
+        ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{n}.mp4", crf=24, g=G_LONG, vf=BOSKO_ROI if n == "bosko" else None)
         if not (OUT / f"mask-{n}.png").exists():
             shutil.copyfile(F / f"mask_{n}.png", OUT / f"mask-{n}.png")
     # preleti: tamo i nazad; 3D ide sa udarcem (3dp), a nazad običnim preletom unazad
     for n in ("motion", "ai", "uiux", "brand"):
-        ff(OUT / f"fly-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=22, g=12)
-        ff(OUT / f"back-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=22, g=12, vf="reverse")
-    ff(OUT / "fly-3d.mp4", "-i", F / "fin_klik_3dp.mp4", crf=22, g=12)
-    ff(OUT / "back-3d.mp4", "-i", F / "fin_klik_3d.mp4", crf=22, g=12, vf="reverse")
+        ff(OUT / f"fly-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=24, g=48)
+        ff(OUT / f"back-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=24, g=48, vf="reverse")
+    ff(OUT / "fly-3d.mp4", "-i", F / "fin_klik_3dp.mp4", crf=24, g=48)
+    ff(OUT / "back-3d.mp4", "-i", F / "fin_klik_3d.mp4", crf=24, g=48, vf="reverse")
     # sadržaj ekrana posle preleta (isti izvor i isto rastezanje kao u kompozitu, nastavlja od 2,0 s)
     ff(OUT / "c-motion.mp4", "-i", G / "motion_loop_10s.mp4", crf=23)
     ff(OUT / "c-ai.mp4", "-t", "10", "-i", G / "ai_loop_20s.mp4", crf=23, vf="scale=1920:1080,setsar=1")
