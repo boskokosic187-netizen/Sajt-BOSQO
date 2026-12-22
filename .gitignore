@@ -11,5 +11,3 @@ pokreni-sajt.bat
 # built by tools/build_dist.py: the public site only (CI pushes it to the live branch)
 dist/
 
-# kostur redizajna: mediji se prave sa python tools/build_kostur.py (privremeni, ne idu u istoriju)
-kostur/m/

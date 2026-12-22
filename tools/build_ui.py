@@ -1,5 +1,5 @@
-"""UI/UX prototypes (ui/<slug>/index.html): live concept interfaces shown in the Interfaces
-section of the home page, each also a page of its own.
+"""UI/UX prototypes (ui/<slug>/index.html): live concept interfaces shown on the UI/UX page
+(/uiux/), each also a page of its own.
 
 Sources are in tools/ui: one <slug>.html per prototype plus shared.css / shared.js, which are
 written into the page where it says <!--@shared.css--> / <!--@shared.js--> (one request per
@@ -16,7 +16,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "ui")
 BOSQO = "D:/Desktop/Production Visuals/BOSQO"
-SLUGS = ["accord", "halfcourt", "tabla", "umbra", "apsis"]
+SLUGS = ["accord", "apsis"]
 
 
 def read(name):
@@ -45,7 +45,6 @@ def media():
         "ACCORD/07_Izvor/accord/fonts/Switzer-Variable.woff2": "Switzer-Variable.woff2",
         "ACCORD/07_Izvor/accord/fonts/Zodiak-Variable.woff2": "Zodiak-Variable.woff2",
         "ACCORD/07_Izvor/accord/fonts/Zodiak-VariableItalic.woff2": "Zodiak-VariableItalic.woff2",
-        "HALFCOURT/07_Izvor/fonts/Panchang-Bold.woff2": "Panchang-Bold.woff2",
         "APSIS/07_Izvor/fonts/Nippo-Variable.woff2": "Nippo-Variable.woff2",
         "APSIS/07_Izvor/fonts/Satoshi-Variable.woff2": "Satoshi-Variable.woff2",
     }
@@ -67,11 +66,6 @@ def media():
         webp(f"ACCORD/02_Posteri/ACCORD_poster_0{n}_{name}.jpg", f"accord/note-{name}.webp", (x, 420, x + 1800, 2820), 1008)
     webp("ACCORD/04_Mockupi/packaging.jpg", "accord/set.webp", None, 1920)
     shutil.copyfile(os.path.join(BOSQO, "ACCORD/06_Web/accord-live/media/spin.webp"), os.path.join(M, "accord", "spin.webp"))
-    # TABLA: the billboards it schedules are the real ones (Live on the Streets), small web versions
-    for src, name in (("media/cases/live-on-the-streets/6f98249e", "iths"), ("media/cases/live-on-the-streets/c81676d1", "fsu"),
-                      ("media/cases/live-on-the-streets/e945b2e5", "its"), ("media/loops/its-future", "future")):
-        for ext in (".mp4", ".webp"):
-            shutil.copyfile(os.path.join(ROOT, src + ext), os.path.join(M, "tabla", name + ext))
     # APSIS: the plates of the prototype. Nothing is made wider than its source (1456 px plates).
     os.makedirs(os.path.join(M, "apsis"), exist_ok=True)
     webp("APSIS/00_Ulaz/03_hero_player.webp", "apsis/hero.webp", (0, 96, 1456, 720), 1456, 80)

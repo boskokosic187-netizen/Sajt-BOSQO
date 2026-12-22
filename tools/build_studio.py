@@ -1,5 +1,5 @@
-"""Mediji UE studija za kostur: petlja, hoveri, preleti (i unazad), sadržaj ekrana, pozadina, Scout.
-Izvor je D:/UE/BOSQO_Hero (finalni renderi), izlaz kostur/m/studio/ (gitignore, kao ostatak kostur/m).
+"""Mediji UE studija za sajt: petlja, hoveri, preleti (i unazad), sadržaj ekrana, pozadina, Scout.
+Izvor je D:/UE/BOSQO_Hero (finalni renderi), izlaz m/studio/.
   python tools/build_studio.py [izlazni_folder]
 Web fajlovi idu kroz x264 na procesoru (pravilo: finalni web fajlovi ostaju x264, zbog veličine).
 Postojeći fajlovi se preskaču; obriši ga ako treba ponovo.
@@ -11,7 +11,7 @@ from PIL import Image, ImageEnhance, ImageFilter
 UE = Path("D:/UE/BOSQO_Hero")
 F = UE / "Renders/final"
 G = UE / "Import/ekrani/gotovo"
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "kostur/m/studio"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "m/studio"
 
 X264 = ["-c:v", "libx264", "-preset", "veryslow", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]

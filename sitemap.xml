@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://bosko.trif.rs/</loc><lastmod>2026-12-05</lastmod><priority>1.0</priority></url>
-  <url><loc>https://bosko.trif.rs/work/hammerling/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/lanternfin/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/live-on-the-streets/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/ballies/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/fsu-2026/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/series-at-scale/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/baby-boo/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://bosko.trif.rs/work/apsis/</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://bosko.trif.rs/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://bosko.trif.rs/motion/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://bosko.trif.rs/uiux/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://bosko.trif.rs/ai-video/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://bosko.trif.rs/brending/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://bosko.trif.rs/3d/</loc><lastmod>2026-12-22</lastmod></url>
 </urlset>

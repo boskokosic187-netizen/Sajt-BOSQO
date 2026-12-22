@@ -1,13 +1,13 @@
-"""Kostur redizajna 2027: studio (5 stanica) -> strana kategorije -> showcase.
+"""Sajt: studio (5 stanica) -> strana kategorije -> showcase.
 
 Čita izbor iz _sortiranje (kandidati.json + _skripte/seed.json), sprema medije u
-kostur/m/ i piše kostur/index.html + kostur/<kategorija>/index.html.
+m/ i piše index.html + <kategorija>/index.html u korenu sajta.
 
   python tools/build_kostur.py          # sve
   python tools/build_kostur.py --html   # samo strane, bez medija
 
 Video ide na x264 (procesor, konačni web fajlovi), slike preko Pillow-a (procesor). Ništa se ne kodira veće od originala.
-Ručni podaci o radovima (uloga, ideja, alati, linkovi) su u kostur/radovi.json:
+Ručni podaci o radovima (uloga, ideja, alati, linkovi) su u content/radovi.json:
 skripta ih ne briše, samo dopisuje nove radove.
 """
 import json, os, subprocess, sys, html
@@ -16,8 +16,9 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SORT = ROOT / "_sortiranje"
-OUT = ROOT / "kostur"
+OUT = ROOT
 M = OUT / "m"
+SITE = "https://bosko.trif.rs"
 HTML_ONLY = "--html" in sys.argv
 
 CATS = [  # slug, url, naziv, rečenica, rad za hero
@@ -193,7 +194,7 @@ def motion_media():
 def build_items():
     k = json.loads((SORT / "kandidati.json").read_text(encoding="utf-8"))
     seed = json.loads((SORT / "_skripte" / "seed.json").read_text(encoding="utf-8"))
-    rf = OUT / "radovi.json"
+    rf = ROOT / "content" / "radovi.json"
     manual = json.loads(rf.read_text(encoding="utf-8")) if rf.exists() else {}
     items = []
     rows = list(seed.items()) + [(str(i), {"v": "y", "cat": e["cat"]}) for i, e in EXTRA.items()]
@@ -280,7 +281,7 @@ EARLY = ("(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.rea
 # (isti uslov kao small() u k.js). Kad telefon bude gotov, ovo se briše.
 def mob(up):
     return f"""<section class="mob" aria-labelledby="mob-h">
-  <picture><source media="(min-width: 600px)" srcset="{up}m/studio/mob-t.webp" width="1240" height="1080"><img class="mob__img" src="{up}m/studio/mob.webp" alt="Boško Kosić in his studio" width="760" height="1080" decoding="async"></picture>
+  <picture><source media="(min-width: 600px)" srcset="{up}m/studio/mob-t.webp" width="1240" height="1080"><img class="mob__img" src="{up}m/studio/mob.webp" alt="Boško Kosić in his studio" width="760" height="1080" loading="lazy" decoding="async"></picture>
   <div class="mob__txt">
     <p class="mob__k">Mobile version in progress</p>
     <h2 class="mob__h" id="mob-h">The studio opens on desktop.</h2>
@@ -291,16 +292,40 @@ def mob(up):
 </section>"""
 
 
-def page(title, desc, body, depth, cls, key, extra=""):
+PERSON = json.dumps({
+    "@context": "https://schema.org", "@type": "Person", "name": "Boško Kosić", "url": SITE + "/",
+    "image": SITE + "/m/og.jpg", "jobTitle": "Visual & Motion Designer",
+    "description": "Visual and motion designer: films, interfaces, AI video, brand systems and 3D characters.",
+    "knowsAbout": ["Motion design", "UI/UX design", "AI video", "Brand identity", "3D and CGI"],
+    "sameAs": ["https://www.linkedin.com/in/boskokosic/", "https://www.instagram.com/boskokosic/"],
+}, ensure_ascii=False)
+
+
+def page(title, desc, body, depth, cls, key, extra="", path="/"):
     up = "../" * depth
+    t, d, u = html.escape(title), html.escape(desc), SITE + path
+    ld = f'\n<script type="application/ld+json">{PERSON}</script>' if path == "/" else ""
     return f"""<!DOCTYPE html>
 <html lang="en" data-page="{key}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(desc)}">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<link rel="canonical" href="{u}">
+<meta name="theme-color" content="#0A0A0B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boško Kosić">
+<meta property="og:url" content="{u}">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:image" content="{SITE}/m/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Boško Kosić in his studio, surrounded by screens of his work">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">{ld}
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{{navigation:auto}}</style>
@@ -401,7 +426,7 @@ ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
         <figcaption class="ab__lt"><b>Boško Kosić</b><span>{AB_ROLE}</span><small>Belgrade · CET · remote worldwide</small></figcaption>
       </figure>
       <dl class="ab__n">{"".join(f'<div style="--j:{i}"><dt data-n="{n}" data-s="{s}">{n:,}{s}</dt><dd>{t}</dd></div>' for i, (n, s, t) in enumerate(AB_STATS))}</dl>
-      <div class="ab__cv"><h3 class="ab__t">Experience</h3><ol class="ab__xp">{"".join(f'<li style="--j:{i + 4}"><b>{r}</b><span>{o}</span><time>{t}</time></li>' for i, (r, o, t) in enumerate(XP))}</ol></div>
+      <div class="ab__cv"><h2 class="ab__t">Experience</h2><ol class="ab__xp">{"".join(f'<li style="--j:{i + 4}"><b>{r}</b><span>{o}</span><time>{t}</time></li>' for i, (r, o, t) in enumerate(XP))}</ol></div>
       <i class="ab__lit" aria-hidden="true"></i>
     </aside>
     <section class="ab__scr ab__scr--r">
@@ -484,7 +509,9 @@ def studio(items):
   <nav class="dock" aria-label="Stations"><i class="dock__t" aria-hidden="true"></i>{dock}<button type="button" data-k="bosko" data-about>{_SVG(DOCK_IC["about"])}<span>About</span></button><button type="button" class="dock__ct" popovertarget="contact">{_SVG(_IC_MAIL)}<span>Contact</span></button></nav>
 </main>
 {ABOUT}"""
-    (OUT / "index.html").write_text(page("Boško Kosić — Studio", "Motion, UI/UX, AI video, branding and 3D by Boško Kosić.", body, 0, "is-studio", "studio"), encoding="utf-8")
+    (OUT / "index.html").write_text(page("Boško Kosić — Motion, UI/UX, AI Video, Branding & 3D",
+                                             "Boško Kosić is a visual and motion designer. Walk into the studio to see films, live interfaces, AI video, brand systems and 3D characters.",
+                                             body, 0, "is-studio", "studio"), encoding="utf-8")
 
 
 MVLINE = {
@@ -551,13 +578,13 @@ UX = [
     dict(key="apsis", t="APSIS", kind="Sportsbook · Web + mobile", glow="#FF5CB8",
          line="A live-betting app where the odds never move under your thumb, the risk is as loud as the win and the limits sit beside the money.",
          tryit="Tap two odds, set a stake, open Limits from the balance.",
-         live="../../ui/apsis/", poster="../../media/ui/apsis/poster.webp", phone=True, q=True, shots=[29, 30, 31],
-         links=[("Read the case", "../../work/apsis/", False), ("Open full screen", "../../ui/apsis/", True)]),
+         live="../ui/apsis/", poster="/media/ui/apsis/poster.webp", phone=True, q=True, shots=[29, 30, 31],
+         links=[("Open full screen", "../ui/apsis/", True)]),
     dict(key="accord", t="ACCORD", kind="Web shop · Desktop", glow="#7E6CF0",
          line="A fragrance sold like a chord. Pick a note and the page retunes its light, its line and its colour.",
          tryit="Pick a note, turn the bottle, add to bag.",
-         live="../../ui/accord/", poster="../../media/ui/accord/poster.webp", phone=False, shots=[],
-         links=[("Open full screen", "../../ui/accord/", True)]),
+         live="../ui/accord/", poster="/media/ui/accord/poster.webp", phone=False, shots=[],
+         links=[("Open full screen", "../ui/accord/", True)]),
     dict(key="3f", t="3F Solutions", kind="Website · Live", glow="#2FC7B5",
          line="The company site for 3F Solutions: every area has one person who runs it, so a client gets one contact and one deadline.",
          tryit="Scroll the page.",
@@ -857,7 +884,7 @@ def category(slug, items):
   <div class="sc__stage"></div>
   <aside class="sc__side">
     <p class="sc__kick"></p>
-    <h2 class="sc__t"></h2>
+    <h2 class="sc__t">{html.escape(name)}</h2>
     <dl class="sc__meta"></dl>
     <p class="sc__idea"></p>
     <div class="sc__tags"></div>
@@ -872,7 +899,8 @@ def category(slug, items):
     d = OUT / url
     d.mkdir(parents=True, exist_ok=True)
     ex = '\n<link rel="stylesheet" href="b.css">\n<script src="b.js" defer></script>' if k == "brand" else ""
-    (d / "index.html").write_text(page(f"{name} — Boško Kosić", line, body, 1, "is-cat is-brand" if k == "brand" else "is-cat", k, ex), encoding="utf-8")
+    (d / "index.html").write_text(page(f"{name} — Boško Kosić", f"{line} Selected {name} work by Boško Kosić, visual and motion designer.",
+                                           body, 1, "is-cat is-brand" if k == "brand" else "is-cat", k, ex, path=f"/{url}/"), encoding="utf-8")
 
 
 PV = Path("D:/Desktop/Production Visuals")
@@ -883,7 +911,7 @@ DAYS = ["ITS ITHS FSU Dan ljudske solidarnosti 2026", "ITS ITHS FSU Dan ljudskih
 
 
 def brending_media():
-    """Brending ima ručno pisanu stranu (kostur/brending/): ovde samo mediji iz pravih radova, prefiks b-.
+    """Brending ima ručno pisanu stranu (brending/): ovde samo mediji iz pravih radova, prefiks b-.
     Logotipi se kopiraju bajt-identični; slike se samo smanjuju; web video je x264."""
     import shutil
     logos = {  # originalni fajlovi, bez prerade

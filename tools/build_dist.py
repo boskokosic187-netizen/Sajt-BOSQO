@@ -21,14 +21,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 SITE = "https://bosko.trif.rs/"
 
-# the public site (tracked files only); projects/bigger/src stays on GitHub, the site never links it
-PUBLIC_FILES = {"index.html", "404.html", "favicon.ico", "apple-touch-icon.png", "robots.txt", "sitemap.xml"}
-PUBLIC_DIRS = ("css/", "js/", "media/", "work/", "ui/", "ponuda/")
-PUBLIC_LIVE = re.compile(r"projects/[^/]+/live/")
+# the public site (tracked files only): the studio and its five category pages, their media (m/),
+# the shared fonts/CV/prototype media (media/), the live prototypes (ui/) and the redirects that
+# take old addresses (work/, projects/*/live/, ui/<old>/) to the new pages
+PUBLIC_FILES = {"index.html", "404.html", "favicon.ico", "apple-touch-icon.png", "robots.txt", "sitemap.xml", "k.css", "k.js"}
+PUBLIC_DIRS = ("m/", "media/", "motion/", "uiux/", "ai-video/", "brending/", "3d/", "ui/", "work/", "projects/")
 # inside a public place but only used to build the site (media/manifest.json holds source paths from this PC)
 BUILD_ONLY = {"media/manifest.json", "media/cases/manifest.json"}
 # places no public file may point to
-PRIVATE = ("content/", "tools/", "_stari-sajt/", "_freepik/", "_izvori/", "PLAN-REDIZAJN.md", "projects/bigger/src/")
+PRIVATE = ("content/", "tools/", "_freepik/", "_izvori/", "_sortiranje/", "PLAN-REDIZAJN.md")
 TEXT = (".html", ".css", ".js", ".mjs", ".json", ".txt", ".xml", ".svg")
 ASSET = r"webp|avif|jpe?g|png|svg|gif|ico|mp4|webm|m4a|mp3|json|bin|js|mjs|css|woff2?|html|pdf|txt"
 
@@ -41,7 +42,7 @@ def tracked():
 def public(p):
     if p in BUILD_ONLY or any(s.startswith(".") or s == "__pycache__" for s in p.split("/")):
         return False
-    return p in PUBLIC_FILES or p.startswith(PUBLIC_DIRS) or bool(PUBLIC_LIVE.match(p))
+    return p in PUBLIC_FILES or p.startswith(PUBLIC_DIRS)
 
 
 def wipe(path):
@@ -119,7 +120,7 @@ def check(ship):
     def css_refs(text):
         text = re.sub(r"@supports[^{]*", "", text)
         return [next(g for g in m.groups() if g is not None) for m in css_url.finditer(text)]
-    js_lit = re.compile(r"""(['"`])((?:\.\.?/)*(?:media|css|js|work|ui|projects|ponuda)/[^'"`\s$]+?\.(?:%s))\1""" % ASSET)
+    js_lit = re.compile(r"""(['"`])((?:\.\.?/)*(?:m|media|work|ui|projects)/[^'"`\s$]+?\.(?:%s))\1""" % ASSET)
     own = re.compile(re.escape(SITE) + r"""[^\s'"`<>)\\]*""")
 
     def need(src, ref, base):
