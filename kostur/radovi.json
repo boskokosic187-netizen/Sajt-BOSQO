@@ -4,11 +4,10 @@
   "client": "DEAD AIR",
   "kind": "Short film",
   "year": 2026,
-  "role": "Direction · AI generation · edit",
-  "idea": "",
+  "role": "Concept, script and direction, AI image and video, edit and grade, sound design and mix",
+  "idea": "The world has been off the air for eleven years. Every night one operator climbs the last radio mast on a frozen sea and talks to no one, until a voice answers, then a continent of lights. A trailer for a film that doesn’t exist, cut for the cinema at 2.39:1 and for the phone at 9:16.",
   "tools": "",
-  "link": "",
-  "case": "/projects/deadair/"
+  "link": ""
  },
  "2": {
   "title": "BIGGER. — animated short",
@@ -18,8 +17,7 @@
   "role": "Concept, script, character animation, sound and score",
   "idea": "“Make the logo bigger” is the most famous client note in the world. BIGGER. explains it: the client is a pigeon in a tailored suit, every click grows the logo, the music climbs a semitone, and then a stomach growls.",
   "tools": "",
-  "link": "",
-  "case": "/projects/bigger/"
+  "link": ""
  },
  "3": {
   "title": "ACCORD — brand film",
@@ -27,10 +25,9 @@
   "kind": "Brand film",
   "year": 2026,
   "role": "Concept, identity, 3D and lighting, score",
-  "idea": "In perfumery an accord is a few notes that blend into one scent. Bergamot, iris and amber are three tones tuned 4 : 5 : 6, and each has its own lamp, so the glass itself plays the chord as the bottle turns.",
+  "idea": "In perfumery an accord is a few notes that blend into one scent; in music, a few tones that sound as one. Bergamot, iris and amber are three tones tuned 4 : 5 : 6, and each note has its own lamp, so the glass itself plays the chord as the bottle turns.",
   "tools": "",
-  "link": "",
-  "case": "/projects/accord/"
+  "link": ""
  },
  "4": {
   "title": "UMBRA — brand film",
@@ -40,8 +37,7 @@
   "role": "Concept, identity, motion, score",
   "idea": "A fictional architecture biennale whose name is never drawn. 139 concrete pillars, each as tall as its shadow must be long, say nothing all day and spell UMBRA for one minute on the longest day of the year.",
   "tools": "",
-  "link": "",
-  "case": "/projects/umbra/"
+  "link": ""
  },
  "7": {
   "title": "ITS promo — AEBOT",
@@ -51,8 +47,7 @@
   "role": "3D animation, motion, edit",
   "idea": "Enrolment promo for the Information Technology School, starring AEBOT, the school’s 3D mascot. The emblem assembles from light, AEBOT steps onto it and hands the stage to the study programmes.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "8": {
   "title": "Cassa Realty — Reel “Who we are”",
@@ -62,8 +57,7 @@
   "role": "Edit, motion, typography",
   "idea": "One line carries the whole reel: of all the windows in the city, one is yours. The camera travels from window to window and lands on the night skyline, where the agency signs off.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "19": {
   "title": "FSU — pre-enrolment loop",
@@ -73,8 +67,7 @@
   "role": "Motion, layout",
   "idea": "A four-second loop for animated billboards and screens. The message stands still and readable while light moves through the folds behind it.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "29": {
   "title": "APSIS — mobile",
@@ -82,10 +75,9 @@
   "kind": "Product UI",
   "year": 2026,
   "role": "UI/UX design",
-  "idea": "",
+  "idea": "Live betting apps move the odds under your thumb, show the win before the risk and hide the limits. APSIS fixes all three inside the bet flow.",
   "tools": "",
-  "link": "",
-  "case": "/work/apsis/"
+  "link": ""
  },
  "30": {
   "title": "APSIS — laptop",
@@ -93,10 +85,9 @@
   "kind": "Product UI",
   "year": 2026,
   "role": "UI/UX design",
-  "idea": "",
+  "idea": "Live betting apps move the odds under your thumb, show the win before the risk and hide the limits. APSIS fixes all three inside the bet flow.",
   "tools": "",
-  "link": "",
-  "case": "/work/apsis/"
+  "link": ""
  },
  "31": {
   "title": "APSIS — desk",
@@ -104,10 +95,9 @@
   "kind": "Product UI",
   "year": 2026,
   "role": "UI/UX design",
-  "idea": "",
+  "idea": "Live betting apps move the odds under your thumb, show the win before the risk and hide the limits. APSIS fixes all three inside the bet flow.",
   "tools": "",
-  "link": "",
-  "case": "/work/apsis/"
+  "link": ""
  },
  "32": {
   "title": "ACCORD — web shop",
@@ -115,10 +105,9 @@
   "kind": "E-commerce",
   "year": 2026,
   "role": "UI/UX design",
-  "idea": "",
+  "idea": "The web shop of a fragrance built like a chord: three notes are three tones, and the light on the glass tunes them as the bottle turns.",
   "tools": "",
-  "link": "",
-  "case": "/projects/accord/"
+  "link": ""
  },
  "35": {
   "title": "AEBOT — ITS mascot",
@@ -128,8 +117,7 @@
   "role": "3D modelling · lighting · render",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "36": {
   "title": "AEBOT — turnaround",
@@ -139,8 +127,7 @@
   "role": "3D modelling · lighting · render",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "37": {
   "title": "AEBOT — wave",
@@ -150,8 +137,7 @@
   "role": "3D modelling · lighting · render",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "38": {
   "title": "Crystal Dragon — game asset",
@@ -161,8 +147,7 @@
   "role": "3D modelling · lighting · render",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "40": {
   "title": "Scout Robot — game render",
@@ -172,8 +157,7 @@
   "role": "3D modelling · lighting · render",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "41": {
   "title": "ACCORD — packaging",
@@ -181,10 +165,9 @@
   "kind": "Product",
   "year": 2026,
   "role": "3D modelling · lighting · render",
-  "idea": "",
+  "idea": "One lit scene for the bottle, the box and the bag. Each note has its own lamp, so the glass plays the chord as the bottle turns.",
   "tools": "",
-  "link": "",
-  "case": "/projects/accord/"
+  "link": ""
  },
  "52": {
   "title": "Nomad.ski — logo system",
@@ -194,8 +177,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "53": {
   "title": "Cassa Realty — logo",
@@ -205,8 +187,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "66": {
   "title": "Promo posters A3",
@@ -216,8 +197,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "67": {
   "title": "AI can’t build a strategy",
@@ -227,8 +207,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "72": {
   "title": "Tolerance Day 2026",
@@ -238,8 +217,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "80": {
   "title": "Eight agreements with architecture studios",
@@ -249,8 +227,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "81": {
   "title": "Pogled iz blizine",
@@ -260,8 +237,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "82": {
   "title": "Propter Omnia",
@@ -271,8 +247,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "83": {
   "title": "Schneider Electric Video Contest",
@@ -282,8 +257,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "84": {
   "title": "Sony World Photography Student 2027",
@@ -293,8 +267,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "86": {
   "title": "WOLF congress 2026",
@@ -304,8 +277,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "88": {
   "title": "20 years — jubilee packages",
@@ -315,8 +287,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "90": {
   "title": "Blog — Game theory",
@@ -326,8 +297,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "92": {
   "title": "Tolerance Day 2026",
@@ -337,8 +307,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "96": {
   "title": "Annual pass-rate analysis",
@@ -348,8 +317,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "101": {
   "title": "Schneider Electric Video Contest",
@@ -359,8 +327,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "102": {
   "title": "Sony World Photography Student 2027",
@@ -370,8 +337,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "105": {
   "title": "Adobe workshop — Kreativnost pre svega",
@@ -381,8 +347,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "113": {
   "title": "AI Priprema — mail",
@@ -392,8 +357,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "114": {
   "title": "PixelFrost 2026",
@@ -403,8 +367,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "115": {
   "title": "PixelFrost 2026 — series",
@@ -414,8 +377,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "124": {
   "title": "Human Solidarity Day 2026",
@@ -425,8 +387,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "125": {
   "title": "Human Rights Day 2026",
@@ -436,8 +397,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "126": {
   "title": "Day of Persons with Disabilities",
@@ -447,8 +407,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "127": {
   "title": "Volunteer Day 2026",
@@ -458,8 +417,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "128": {
   "title": "NURDOR New Year stand",
@@ -469,8 +427,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "129": {
   "title": "Milevina nedelja 2026",
@@ -480,8 +437,7 @@
   "role": "Identity & campaign design",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "130": {
   "title": "trif.rs — 3F Solutions website",
@@ -491,19 +447,17 @@
   "role": "UI/UX design",
   "idea": "",
   "tools": "",
-  "link": "https://trif.rs",
-  "case": ""
+  "link": "https://trif.rs"
  },
  "131": {
   "title": "Ballies — NFT collection",
   "client": "Ballies",
   "kind": "Ballies",
-  "year": 2026,
-  "role": "Identity & campaign design",
-  "idea": "",
+  "year": "2023–2026",
+  "role": "Characters, NFT art direction, campaigns, motion",
+  "idea": "Draw one player, perfectly. Lock the pose, proportions and line on a single rig, and let personality live in traits: headwear, eyes, arms, balls and kits. One body, 9,999 characters.",
   "tools": "",
-  "link": "",
-  "case": "/work/ballies/"
+  "link": ""
  },
  "132": {
   "title": "WSG — MP",
@@ -513,8 +467,7 @@
   "role": "Motion, edit",
   "idea": "Promo for Wall Street Games, a Web3 gaming platform: gameplay, rewards and updates cut into short, loud spots.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "133": {
   "title": "WSG — final",
@@ -524,8 +477,7 @@
   "role": "Motion, edit",
   "idea": "Promo for Wall Street Games, a Web3 gaming platform: gameplay, rewards and updates cut into short, loud spots.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "134": {
   "title": "WSG — update promo",
@@ -535,8 +487,7 @@
   "role": "Motion, edit",
   "idea": "Promo for Wall Street Games, a Web3 gaming platform: gameplay, rewards and updates cut into short, loud spots.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "135": {
   "title": "WSG — video 2",
@@ -546,8 +497,7 @@
   "role": "Motion, edit",
   "idea": "Promo for Wall Street Games, a Web3 gaming platform: gameplay, rewards and updates cut into short, loud spots.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "200": {
   "title": "Scout — animated loop",
@@ -557,8 +507,7 @@
   "role": "Direction · edit · motion",
   "idea": "",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  },
  "201": {
   "title": "Ballies — logo opener",
@@ -566,9 +515,8 @@
   "kind": "Logo animation",
   "year": 2026,
   "role": "Direction · edit · motion",
-  "idea": "",
+  "idea": "A team of characters built to be collected, then cast in three years of launches, seasons and key art.",
   "tools": "",
-  "link": "",
-  "case": ""
+  "link": ""
  }
 }

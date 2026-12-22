@@ -15,6 +15,11 @@ const BW_SEQ = [["b_1_kutija", "b_13_igra"], ["b_2_majica", "b_7_kacket", "b_12_
   ["b_4_poster", "b_9_skejt"], ["b_5_post", "b_11_nalepnice"], ["b_6_figura", "b_8_solja"]];
 const BW_ORDER = [0, 4, 1, 2, 5, 3, 1, 0, 4, 2, 5, 3, 1];
 
+// telefon: vidi se samo obaveštenje (.mob), pa videi strane ne troše podatke
+if (matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches && $(".mob")) {
+  for (const v of $$("video")) { v.pause(); v.removeAttribute("src"); v.preload = "none"; v.load(); }
+}
+
 /* ---------- kontakt panel (sve strane): kopiranje mejla ---------- */
 // panel se otvara uz dugme koje ga je pozvalo: iznad docka u studiju, ispod trake na stranama kategorija
 let ctBy = null;
@@ -472,7 +477,6 @@ if (document.body.classList.contains("is-cat")) {
     $(".sc__tags", dlg).innerHTML = w.also.length ? "Also in " + w.also.map((c) => `<a href="../${C[c][0]}/">${esc(C[c][1])}</a>`).join("") : "";
     const pos = list.indexOf(cur);
     $(".sc__acts", dlg).innerHTML =
-      (w.case ? `<a href="${esc(w.case)}">Full case →</a>` : "") +
       (w.link ? `<a href="${esc(w.link)}" target="_blank" rel="noopener">Open site ↗</a>` : "") +
       `<span class="sc__count">${String(pos + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}</span>`;
   }

@@ -74,6 +74,13 @@ def main():
         p = OUT / "b" / f"{src.stem}.webp"
         if not p.exists():
             Image.open(src).convert("RGB").resize((800, 800), Image.LANCZOS).save(p, "WEBP", quality=82, method=6)
+    # telefon: uspravan isečak studija sa Boškom za obaveštenje (sajt za telefon je u izradi)
+    p = OUT / "mob.webp"
+    if not p.exists():
+        Image.open(F / "fin_hero_loop_f0.png").convert("RGB").crop((580, 0, 1340, 1080)).save(p, "WEBP", quality=82, method=6)
+    p = OUT / "mob-t.webp"  # širi isečak za uspravan tablet, da se slika ne razvlači
+    if not p.exists():
+        Image.open(F / "fin_hero_loop_f0.png").convert("RGB").crop((340, 0, 1580, 1080)).save(p, "WEBP", quality=80, method=6)
     # zamućen, zatamnjen studio za pozadinu strana kategorija
     p = OUT / "bg.webp"
     if not p.exists():

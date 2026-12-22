@@ -31,29 +31,29 @@ CAT = {c[0]: c for c in CATS}
 
 # Naslovi na engleskom, vrsta rada (filter) i poznati podaci. Sve ostalo dopisuje Boško u radovi.json.
 OVR = {
-    1: dict(t="DEAD AIR — trailer", kind="Short film", also=["motion"], case="/projects/deadair/"),
-    2: dict(t="BIGGER. — animated short", kind="Animated film", case="/projects/bigger/"),
-    3: dict(t="ACCORD — brand film", kind="Brand film", case="/projects/accord/"),
-    4: dict(t="UMBRA — brand film", kind="Brand film", case="/projects/umbra/"),
+    1: dict(t="DEAD AIR — trailer", kind="Short film", also=["motion"]),
+    2: dict(t="BIGGER. — animated short", kind="Animated film"),
+    3: dict(t="ACCORD — brand film", kind="Brand film"),
+    4: dict(t="UMBRA — brand film", kind="Brand film"),
     7: dict(t="ITS promo — AEBOT", kind="Social 9:16", client="ITS"),
     8: dict(t="Cassa Realty — Reel “Who we are”", kind="Social 9:16", cat="aivideo"),
     19: dict(t="FSU — pre-enrolment loop", kind="Loop"),
     132: dict(t="WSG — MP", kind="Promo"), 133: dict(t="WSG — final", kind="Promo"),
     134: dict(t="WSG — update promo", kind="Promo"), 135: dict(t="WSG — video 2", kind="Promo"),
     130: dict(t="trif.rs — 3F Solutions website", kind="Website", link="https://trif.rs", scroll=True),
-    29: dict(t="APSIS — mobile", kind="Product UI", case="/work/apsis/"),
-    30: dict(t="APSIS — laptop", kind="Product UI", case="/work/apsis/"),
-    31: dict(t="APSIS — desk", kind="Product UI", case="/work/apsis/"),
-    32: dict(t="ACCORD — web shop", kind="E-commerce", case="/projects/accord/"),
+    29: dict(t="APSIS — mobile", kind="Product UI"),
+    30: dict(t="APSIS — laptop", kind="Product UI"),
+    31: dict(t="APSIS — desk", kind="Product UI"),
+    32: dict(t="ACCORD — web shop", kind="E-commerce"),
     35: dict(t="AEBOT — ITS mascot", kind="Character"),
     36: dict(t="AEBOT — turnaround", kind="Character", scrub=True),
     37: dict(t="AEBOT — wave", kind="Character"),
     38: dict(t="Crystal Dragon — game asset", kind="Game asset"),
     40: dict(t="Scout Robot — game render", kind="Game asset"),
-    41: dict(t="ACCORD — packaging", kind="Product", case="/projects/accord/"),
+    41: dict(t="ACCORD — packaging", kind="Product"),
     52: dict(t="Nomad.ski — logo system", kind="Nomad.ski"),
     53: dict(t="Cassa Realty — logo", kind="Cassa Realty"),
-    131: dict(t="Ballies — NFT collection", kind="Ballies", case="/work/ballies/"),
+    131: dict(t="Ballies — NFT collection", kind="Ballies"),
     66: dict(t="Promo posters A3", kind="ITS · ITHS · FSU"),
     129: dict(t="Milevina nedelja 2026", kind="ITS", client="ITS · ITHS"),
     88: dict(t="20 years — jubilee packages", kind="ITS"), 90: dict(t="Blog — Game theory", kind="ITS"),
@@ -207,13 +207,13 @@ def build_items():
         p = it["path"].replace("\\", "/")
         rec = dict(id=i, cat=cat, title=o.get("t", it["title"]), client=o.get("client", it["src"]),
                    kind=o.get("kind", ""), year=2026, role=ROLE[cat], idea="", tools=o.get("tools", ""),
-                   link=o.get("link", ""), case=o.get("case", ""), also=o.get("also", []),
+                   link=o.get("link", ""), also=o.get("also", []),
                    scroll=o.get("scroll", False), scrub=o.get("scrub", False))
         m = manual.get(str(i), {})
-        for f in ("title", "client", "kind", "year", "role", "idea", "tools", "link", "case"):
+        for f in ("title", "client", "kind", "year", "role", "idea", "tools", "link"):
             if m.get(f):
                 rec[f] = m[f]
-        manual[str(i)] = {f: rec[f] for f in ("title", "client", "kind", "year", "role", "idea", "tools", "link", "case")}
+        manual[str(i)] = {f: rec[f] for f in ("title", "client", "kind", "year", "role", "idea", "tools", "link")}
         if p.startswith("http"):  # YouTube
             yt = p.split("v=")[-1]
             rec.update(type="yt", yt=yt, w=1920, h=1080)
@@ -276,6 +276,21 @@ EARLY = ("(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.rea
          "addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();")
 
 
+# Telefon: verzija za telefon je u izradi, pa svaka strana na uskom ekranu pokaže samo ovo obaveštenje
+# (isti uslov kao small() u k.js). Kad telefon bude gotov, ovo se briše.
+def mob(up):
+    return f"""<section class="mob" aria-labelledby="mob-h">
+  <picture><source media="(min-width: 600px)" srcset="{up}m/studio/mob-t.webp" width="1240" height="1080"><img class="mob__img" src="{up}m/studio/mob.webp" alt="Boško Kosić in his studio" width="760" height="1080" decoding="async"></picture>
+  <div class="mob__txt">
+    <p class="mob__k">Mobile version in progress</p>
+    <h2 class="mob__h" id="mob-h">The studio opens on desktop.</h2>
+    <p class="mob__p">I’m rebuilding this site for phones. Until then, open it on a computer, or just write to me.</p>
+    <a class="mob__cta" href="mailto:{_MAIL}?subject=Project%20brief">{_SVG(_IC_MAIL)}Email me</a>
+    <p class="mob__row"><a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="/media/cv/Bosko-Kosic-CV.pdf" download>CV ↓</a></p>
+  </div>
+</section>"""
+
+
 def page(title, desc, body, depth, cls, key, extra=""):
     up = "../" * depth
     return f"""<!DOCTYPE html>
@@ -294,6 +309,7 @@ def page(title, desc, body, depth, cls, key, extra=""):
 <script src="{up}k.js" defer></script>{extra}
 </head>
 <body class="{cls}">
+{mob(up)}
 {body}
 </body>
 </html>
