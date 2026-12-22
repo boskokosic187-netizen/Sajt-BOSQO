@@ -1298,3 +1298,24 @@ if (document.body.classList.contains("is-cat")) {
   const at = W.findIndex((w) => w.id === h);
   if (location.hash && at > -1) open(at);
 }
+
+
+// Google Analytics: isti tag kao stari sajt (G-B4G8NFN85M). Učitava se tek kad se strana smiri,
+// da ne usporava prvi prikaz; nikad na lokalnoj kopiji.
+(() => {
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  const ID = "G-B4G8NFN85M";
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("config", ID);
+  const load = () => {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+    document.head.appendChild(s);
+  };
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+  if (document.readyState === "complete") idle(load, { timeout: 3000 });
+  else addEventListener("load", () => idle(load, { timeout: 3000 }));
+})();

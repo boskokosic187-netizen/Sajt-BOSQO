@@ -10,7 +10,7 @@ Video ide na x264 (procesor, konačni web fajlovi), slike preko Pillow-a (proces
 Ručni podaci o radovima (uloga, ideja, alati, linkovi) su u content/radovi.json:
 skripta ih ne briše, samo dopisuje nove radove.
 """
-import json, os, subprocess, sys, html
+import json, os, subprocess, sys, html, hashlib
 from pathlib import Path
 from PIL import Image
 
@@ -301,6 +301,11 @@ PERSON = json.dumps({
 }, ensure_ascii=False)
 
 
+def _v(rel):
+    """Otisak sadržaja (?v=): nginx drži CSS/JS 7 dana, pa promenjen fajl mora da dobije nov link."""
+    return hashlib.sha1((ROOT / rel).read_bytes()).hexdigest()[:8]
+
+
 def page(title, desc, body, depth, cls, key, extra="", path="/"):
     up = "../" * depth
     t, d, u = html.escape(title), html.escape(desc), SITE + path
@@ -330,8 +335,8 @@ def page(title, desc, body, depth, cls, key, extra="", path="/"):
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{{navigation:auto}}</style>
 <script>{EARLY}</script>
-<link rel="stylesheet" href="{up}k.css">
-<script src="{up}k.js" defer></script>{extra}
+<link rel="stylesheet" href="{up}k.css?v={_v("k.css")}">
+<script src="{up}k.js?v={_v("k.js")}" defer></script>{extra}
 </head>
 <body class="{cls}">
 {mob(up)}
@@ -898,7 +903,7 @@ def category(slug, items):
 <script type="application/json" id="cats">{cats}</script>"""
     d = OUT / url
     d.mkdir(parents=True, exist_ok=True)
-    ex = '\n<link rel="stylesheet" href="b.css">\n<script src="b.js" defer></script>' if k == "brand" else ""
+    ex = f'\n<link rel="stylesheet" href="b.css?v={_v("brending/b.css")}">\n<script src="b.js?v={_v("brending/b.js")}" defer></script>' if k == "brand" else ""
     (d / "index.html").write_text(page(f"{name} — Boško Kosić", f"{line} Selected {name} work by Boško Kosić, visual and motion designer.",
                                            body, 1, "is-cat is-brand" if k == "brand" else "is-cat", k, ex, path=f"/{url}/"), encoding="utf-8")
 
