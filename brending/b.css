@@ -9,13 +9,9 @@
 .skip { position: fixed; left: var(--pad); top: -60px; z-index: 40; padding: 10px 16px; border-radius: 99px; background: var(--text); color: var(--bg); text-decoration: none; }
 .skip:focus { top: 12px; }
 
-/* traka na svetlim svetovima: bez tamnog gradijenta, delovi kao pilule */
+/* traka na svetlim svetovima: bez tamnog gradijenta, staklene kapsule iz k.css nose se same */
 .is-brand .bar { background: none; pointer-events: none; }
 .is-brand .bar > * { pointer-events: auto; }
-.is-brand .bar__mark, .is-brand .bar__cta { padding: 9px 16px; border-radius: 99px; background: rgba(10, 10, 11, .72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--text); }
-.is-brand .bar__mark { font: 600 14px/1.15 var(--f-sans); letter-spacing: 0; }
-.is-brand .bar__cta { border-color: transparent; }
-.is-brand .bar__nav { padding: 4px; border-radius: 99px; background: rgba(10, 10, 11, .72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 
 .kick { margin: 0 0 14px; font: 600 12px/1.2 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; }
 .w__h { margin: 0; font: 800 clamp(40px, 6.2vw, 104px)/.92 var(--f-disp); letter-spacing: -.03em; text-wrap: balance; }

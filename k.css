@@ -28,14 +28,19 @@ button { font: inherit; color: inherit; }
 /* ---------- bar ---------- */
 .bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 24px; padding: 18px var(--pad);
   background: linear-gradient(var(--bg) 20%, transparent); view-transition-name: bar; }
-.bar__mark { font: 800 17px/1 var(--f-disp); letter-spacing: -.01em; text-decoration: none; }
+/* "← Studio" i meni kategorija: isto tamno staklo kao dock studija; aktivna kategorija je tirkizna kap */
+.bar__mark, .bar__nav { border-radius: 999px; background: var(--glass); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--rim), 0 18px 40px -16px rgba(0, 0, 0, .8); font: 600 clamp(14px, .82vw, 20px)/1 var(--f-disp); letter-spacing: .005em; }
+.bar__mark { padding: .85em 1.25em; color: rgba(242, 239, 234, .86); text-decoration: none; transition: color .2s, transform .45s var(--spring); }
+.bar__mark:hover, .bar__mark:focus-visible { color: #fff; transform: scale(1.04); outline: none; }
 .bar__onair { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--rec); }
 .bar__onair i { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 12px var(--rec); animation: tally 2.4s infinite; }
 @keyframes tally { 50% { opacity: .35; } }
-.bar__nav { display: flex; gap: 4px; margin-inline: auto; }
-.bar__nav a { padding: 8px 12px; border-radius: 99px; font-size: 14px; color: var(--muted); text-decoration: none; transition: color .2s, background .2s; }
-.bar__nav a:hover { color: var(--text); }
-.bar__nav a[aria-current] { color: var(--bg); background: var(--text); }
+.bar__nav { display: flex; gap: 2px; margin-inline: auto; padding: clamp(5px, .3vw, 7px); }
+.bar__nav a { padding: .8em 1.1em; border-radius: 999px; color: rgba(242, 239, 234, .72); text-decoration: none; transition: color .2s, background .2s, box-shadow .2s; }
+.bar__nav a:hover, .bar__nav a:focus-visible { color: #fff; background: rgba(102, 238, 216, .08); outline: none; }
+.bar__nav a[aria-current] { color: #fff; background: linear-gradient(180deg, rgba(102, 238, 216, .34), rgba(102, 238, 216, .1));
+  box-shadow: inset 0 1px 0 rgba(200, 255, 246, .75), inset 0 -1px 0 rgba(102, 238, 216, .3), inset 0 0 0 1px rgba(102, 238, 216, .22), 0 0 22px -4px rgba(102, 238, 216, .55); }
 /* Contact: isto dugme kao u docku studija (narandžasta kapsula, na hover se naduje i prelije odsjajem); otvara stakleni panel ispod sebe */
 .bar__cta { position: relative; overflow: hidden; margin-left: auto; display: inline-flex; align-items: center; padding: .9em 1.3em; border: 0; border-radius: 999px;
   color: #fff; font: 600 clamp(15px, .92vw, 23px)/1 var(--f-disp); letter-spacing: .005em; cursor: pointer;
@@ -388,7 +393,7 @@ html.ab-open .dock, html.ab-open .hit { opacity: 0; pointer-events: none; }
 /* ---------- kategorija ---------- */
 .cat__bg { position: fixed; inset: 0; z-index: -1;
   background: radial-gradient(120% 90% at 50% 30%, transparent 30%, rgba(10,10,11,.75) 100%), linear-gradient(transparent 55%, rgba(10,10,11,.9)), #0a0a0b url(m/studio/bg.webp) center / cover; }
-.cat { position: relative; z-index: 2; padding: 100px var(--pad) 120px; }
+.cat { position: relative; z-index: 2; padding: calc(40px + clamp(14px, .82vw, 20px) * 4.2) var(--pad) 120px; }   /* ispod staklene trake */
 .cat__h { margin: 0 0 clamp(18px, 2.4vw, 32px); font: 800 clamp(44px, 6vw, 112px)/.9 var(--f-disp); letter-spacing: -.03em; text-wrap: balance; }
 .cat__first { display: grid; grid-template-columns: minmax(0, min(calc(68svh * 16 / 9), 1920px)) minmax(240px, 1fr); gap: clamp(20px, 2.6vw, 44px); align-items: end; margin-bottom: clamp(36px, 5vw, 72px); }
 .cat__hero { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; view-transition-name: screen; box-shadow: 0 40px 90px -30px #000; }
@@ -437,7 +442,7 @@ html[data-in="punch"] #blk { opacity: 1; }
 .cine__box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .cat--motion { height: 100svh; min-height: 640px; padding: 0; overflow: hidden; }
-.led__h { position: absolute; z-index: 3; top: 84px; left: var(--pad); margin: 0; font-size: clamp(32px, 3.2vw, 64px); }
+.led__h { position: absolute; z-index: 3; top: calc(30px + clamp(14px, .82vw, 20px) * 4.2); left: var(--pad); margin: 0; font-size: clamp(32px, 3.2vw, 64px); }
 .led { --cy: 48%; --mh: min(54svh, 1080px); position: absolute; inset: 0; }
 /* svetlo sa ekrana pada na studio iza zida i na pod */
 .led__glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
