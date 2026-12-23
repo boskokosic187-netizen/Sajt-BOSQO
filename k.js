@@ -331,17 +331,20 @@ if (document.body.classList.contains("is-cat")) {
     const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);   // nema providan webm
     const on = !safari && matchMedia("(min-width: 1101px)").matches;
     if (!on) ROOT.classList.add("no-bot");
-    let idle = false;
+    let idle = false, lastN = -1;
+    const pend = new Set();
+    // senka prati stopala po kadru videa (24 u sekundi), ne po kadru ekrana; stoji kad video stoji
     const track = () => {
       const T = window.STR, v = idle ? bi : bs, rows = T && T.seq[idle ? "i" : "s"];
       if (rows) {
         const n = Math.min(rows.length - 1, Math.floor(v.currentTime * 24)), f = rows[n].foot;
         const k = idle ? 1 : Math.min(1, Math.max(0, (n - T.pb + 4) / 8));
-        if (f) for (const el of [sh, gl]) { el.style.left = (f[0] / T.w) * 100 + "%"; el.style.top = (f[1] / T.h) * 100 + "%"; el.style.opacity = k; }
+        if (f && n + (idle ? 1e6 : 0) !== lastN) { lastN = n + (idle ? 1e6 : 0); for (const el of [sh, gl]) { el.style.left = (f[0] / T.w) * 100 + "%"; el.style.top = (f[1] / T.h) * 100 + "%"; el.style.opacity = k; } }
       }
-      requestAnimationFrame(track);
+      if (!v.requestVideoFrameCallback) requestAnimationFrame(track);
+      else if (!pend.has(v)) { pend.add(v); v.requestVideoFrameCallback(() => { pend.delete(v); track(); }); }   // jedan lanac po videu
     };
-    bs.addEventListener("ended", () => { idle = true; bi.currentTime = 0; bi.play().catch(() => {}); bi.style.opacity = 1; bs.style.opacity = 0; });
+    bs.addEventListener("ended", () => { idle = true; bi.currentTime = 0; bi.play().catch(() => {}); bi.style.opacity = 1; bs.style.opacity = 0; if (bi.requestVideoFrameCallback) track(); });
     const start = () => {
       if (!on) return;
       if (reduce) { idle = true; bs.style.opacity = 0; bi.style.opacity = 1; track(); return; }
@@ -628,12 +631,18 @@ if (document.body.classList.contains("is-cat")) {
       v.play().catch(() => { v.muted = true; say(); v.play().catch(() => {}); });
     };
     let drag = false;
+    let was = "";
     const tick = () => {
       if (!el.isConnected) return;
       const v = rf.v;
-      if (v.duration) { tm.textContent = `${mmss(v.currentTime)} / ${mmss(v.duration)}`; if (!drag) sk.value = Math.round((v.currentTime / v.duration) * 1000); }
-      pp.classList.toggle("is-on", !v.paused);
-      pp.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+      // DOM se dira samo kad se nešto promeni (sat ide u sekundama, klizač u hiljaditim delovima)
+      const now = v.duration ? `${mmss(v.currentTime)} / ${mmss(v.duration)}|${drag ? "" : Math.round((v.currentTime / v.duration) * 1000)}|${v.paused}` : `|${v.paused}`;
+      if (now !== was) {
+        was = now;
+        if (v.duration) { tm.textContent = `${mmss(v.currentTime)} / ${mmss(v.duration)}`; if (!drag) sk.value = Math.round((v.currentTime / v.duration) * 1000); }
+        pp.classList.toggle("is-on", !v.paused);
+        pp.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+      }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -784,16 +793,13 @@ if (document.body.classList.contains("is-cat")) {
     new MutationObserver(stillGo).observe(mon, { attributes: true, attributeFilter: ["class"] });
 
     // ambijent: boje sa ekrana obasjaju studio iza zida i pod
-    let gt = 0;
-    const glow = (now) => {
-      if (now - gt > 140) {
-        gt = now;
-        const s = cur < 0 ? scout : rf ? rf.v : still;
-        try { if ((s.readyState >= 2 || s.complete) && !(s.tagName === "VIDEO" && s.paused && cur > -1 && !s.currentTime)) g2.drawImage(s, 0, 0, cv.width, cv.height); } catch {}
-      }
-      requestAnimationFrame(glow);
+    // (tajmer od 140 ms umesto petlje na svaki kadar: isto osvežavanje, bez rada u svakom kadru)
+    const glow = () => {
+      if (document.hidden) return;
+      const s = cur < 0 ? scout : rf ? rf.v : still;
+      try { if ((s.readyState >= 2 || s.complete) && !(s.tagName === "VIDEO" && s.paused && cur > -1 && !s.currentTime)) g2.drawImage(s, 0, 0, cv.width, cv.height); } catch {}
     };
-    if (!reduce) requestAnimationFrame(glow);
+    if (!reduce) setInterval(glow, 140);
 
     const begin = () => {
       if (on) return;
@@ -974,19 +980,23 @@ if (document.body.classList.contains("is-cat")) {
     }, { passive: false });
     // staklo lebdi za mišem; kad je miš na ekranu koji se koristi, sve stoji mirno
     if (!reduce) {
-      let tx = 0, ty = 0, rx = 0, ry = 0;
+      let tx = 0, ty = 0, rx = 0, ry = 0, tr = 0;
+      const kick = () => { if (!tr) tr = requestAnimationFrame(tilt); };
       ux.addEventListener("pointermove", (e) => {
         const still = e.target.closest(".ux__scr, .ux__phone");
         tx = still ? 0 : (e.clientX / innerWidth - 0.5) * 5;
         ty = still ? 0 : (e.clientY / innerHeight - 0.5) * -3;
+        kick();
       });
-      ux.addEventListener("pointerleave", () => (tx = ty = 0));
+      ux.addEventListener("pointerleave", () => { tx = ty = 0; kick(); });
+      // petlja radi samo dok se staklo pomera; kad stigne do miša, stane
       const tilt = () => {
         rx += (ty - rx) * 0.06; ry += (tx - ry) * 0.06;
+        const done = Math.abs(ty - rx) < 0.002 && Math.abs(tx - ry) < 0.002;
+        if (done) { rx = ty; ry = tx; }
         room.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-        requestAnimationFrame(tilt);
+        tr = done ? 0 : requestAnimationFrame(tilt);
       };
-      requestAnimationFrame(tilt);
     }
     addEventListener("resize", lay);
     lay();
@@ -1138,16 +1148,12 @@ if (document.body.classList.contains("is-cat")) {
       if (Math.abs(acc) > 40) { go(Math.sign(acc)); acc = 0; cool = performance.now() + 1100; }
     }, { passive: false });
     // svetlo filma pada na maglu oko ekrana
-    let gt = 0;
-    const glow = (ts) => {
-      if (ts - gt > 160) {
-        gt = ts;
-        const s = cur < 0 ? intro : v;
-        try { if (s.readyState >= 2 && !s.paused) g2.drawImage(s, 0, 0, cv.width, cv.height); } catch {}
-      }
-      requestAnimationFrame(glow);
+    const glow = () => {
+      if (document.hidden) return;
+      const s = cur < 0 ? intro : v;
+      try { if (s.readyState >= 2 && !s.paused) g2.drawImage(s, 0, 0, cv.width, cv.height); } catch {}
     };
-    if (!reduce) requestAnimationFrame(glow);
+    if (!reduce) setInterval(glow, 160);
     addEventListener("resize", lay);
     lay();
     const boot = () => sig.classList.add("is-on");
