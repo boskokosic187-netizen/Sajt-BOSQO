@@ -335,7 +335,8 @@ def page(title, desc, body, depth, cls, key, extra="", path="/"):
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">{ld}
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/media/fonts/Chillax-Semibold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/media/fonts/Chillax-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{{navigation:auto}}</style>
 <script>{EARLY}</script>
 <link rel="stylesheet" href="{up}k.css?v={_v("k.css")}">
