@@ -41,7 +41,7 @@ for (const b of $$(".ct__copy")) b.addEventListener("click", async () => {
 /* ---------- studio ---------- */
 if (document.body.classList.contains("is-studio")) {
   const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt"), bw = $(".bw", scr);
-  const CNT = { motion: 1, ai: 1, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije
+  const CNT = { motion: 1, ai: 2, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije (broj > 1 = verzija snimka, nov link pored keša)
   const T_END = 2;                                       // gde prelet ostavlja snimak na ekranu
   const small = () => matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
   // hover u dva sloja: ng = animacija bez sjaja, gl = sjaj i svetla
@@ -77,7 +77,7 @@ if (document.body.classList.contains("is-studio")) {
     if (k === "bosko" || armed === k) return;
     armed = k;
     fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
-    if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4`; } else cnt.removeAttribute("src");
+    if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4${CNT[k] > 1 ? "?v=" + CNT[k] : ""}`; } else cnt.removeAttribute("src");
   }
   // sloj se gasi pretapanjem; pauza tek kad se pretapanje završi
   const off = (v, ms) => { v.classList.remove("on"); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };

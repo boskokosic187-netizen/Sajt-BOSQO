@@ -492,12 +492,11 @@ def studio(items):
     hv, hits = [], []
     for k, slug, (x, y, w, h) in STATIONS:
         _, url, name, _, _ = CAT[slug]
-        lab = (f'<span class="hit__lab hit__lab--l"><b>{_chars("AI")}</b></span><span class="hit__lab hit__lab--r"><b>{_chars("Video")}</b></span>' if k == "ai"
-               else f'<span class="hit__lab"><b>{_chars(name)}</b></span>')     # TV je pri vrhu: reči stoje levo i desno od njega
+        lab = f'<span class="hit__lab">{_SVG(DOCK_IC[slug])}<b>{_chars(name)}</b></span>'    # pločica kao u docku: ista ikona, isto ime
         hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">{lab}</a>')
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
-                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span></button>')
+                   f'<span class="hit__lab">{_SVG(DOCK_IC["about"])}<b>{_chars("Who am I?")}</b></span></button>')
     # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
     for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
         hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
@@ -690,7 +689,7 @@ def ai_page(S, mine):
     <div class="sig__glow" aria-hidden="true"><canvas width="32" height="18"></canvas></div>
     <div class="sig__air" aria-label="Moments from the film"></div>
     <figure class="cat__hero sig__scr">
-      <video class="sig__intro" src="{S}c-ai.mp4" poster="{S}end-ai.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+      <video class="sig__intro" src="{S}c-ai.mp4?v=2" poster="{S}end-ai.webp" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
       <div class="sig__film"><video class="sig__v" muted playsinline preload="none" aria-label="Now showing"></video></div>
       <div class="sig__noise" aria-hidden="true"></div>
     </figure>

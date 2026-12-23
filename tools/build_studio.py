@@ -63,7 +63,8 @@ def main():
     ff(OUT / "back-3d.mp4", "-i", F / "fin_klik_3d.mp4", crf=24, g=48, vf="reverse")
     # sadržaj ekrana posle preleta (isti izvor i isto rastezanje kao u kompozitu, nastavlja od 2,0 s)
     ff(OUT / "c-motion.mp4", "-i", G / "motion_loop_10s.mp4", crf=23)
-    ff(OUT / "c-ai.mp4", "-t", "10", "-i", G / "ai_loop_20s.mp4", crf=23, vf="scale=1920:1080,setsar=1")
+    # izvor je 2.39:1 (1920x804): isečak 16:9 tačno kao kraj preleta (fly-ai), ne razvlačenje
+    ff(OUT / "c-ai.mp4", "-t", "10", "-i", G / "ai_loop_20s.mp4", crf=23, vf="crop=1380:776:269:14,scale=1920:1080:flags=lanczos,setsar=1")
     ff(OUT / "c-uiux.mp4", "-i", G / "ui/ui_monitor_10s.mp4", crf=23)
     # poslednji frejmovi preleta: poster sadržaja i prvi kadar povratka
     for n, src in (("motion", "fin_klik_motion"), ("ai", "fin_klik_ai"), ("uiux", "fin_klik_uiux"),
