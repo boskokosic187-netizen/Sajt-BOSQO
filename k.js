@@ -228,7 +228,7 @@ if (document.body.classList.contains("is-studio")) {
 
   // Opening (prvi ulazak u sesiji, odluka u <head>): studio se upali stanicu po stanicu (UE intro, 3 s), natpis stanice
   // blesne kad ona dobije struju, a svetlo docka ide za njom. Poslednji kadar intro-a je kadar pre 0 u petlji, pa petlja
-  // krene od početka bez šava. Klik, taster ili točkić ga preskaču (klik na stanicu odmah vodi u nju).
+  // krene od početka bez šava. Dok traje, hover i klik su isključeni (k.css); sve se otvara kad se upale sva svetla.
   let endIntro = () => {};
   if (ROOT.dataset.intro) {
     const iv = $("#intro");
@@ -238,14 +238,10 @@ if (document.body.classList.contains("is-studio")) {
     let over = false, raf = 0;
     busy = true;
     loop.pause();
-    const skip = () => endIntro(true);
-    const opts = { capture: true, passive: true };
-    for (const t of ["pointerdown", "keydown", "wheel"]) addEventListener(t, skip, opts);
     endIntro = (cut = false) => {
       if (over) return;
       over = true;
       cancelAnimationFrame(raf);
-      for (const t of ["pointerdown", "keydown", "wheel"]) removeEventListener(t, skip, opts);
       $$(".hit.is-lit").forEach((h) => h.classList.remove("is-lit"));
       tallyTo(null);
       busy = false;
