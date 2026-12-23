@@ -492,7 +492,9 @@ def studio(items):
     hv, hits = [], []
     for k, slug, (x, y, w, h) in STATIONS:
         _, url, name, _, _ = CAT[slug]
-        lab = f'<span class="hit__lab"><b>{_chars(name)}</b></span>'     # neonski natpis stanice, isti jezik kao dock
+        # natpis stanice: staklena kapsula, isti materijal kao dock. AI Video: TV je pri vrhu, pa "AI" levo i "Video" desno od njega
+        lab = (f'<span class="hit__lab hit__lab--l"><b>{_chars("AI")}</b></span><span class="hit__lab hit__lab--r"><b>{_chars("Video")}</b></span>'
+               if k == "ai" else f'<span class="hit__lab"><b>{_chars(name)}</b></span>')
         hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">{lab}</a>')
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'

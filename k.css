@@ -94,45 +94,70 @@ html[data-intro] .hit, html[data-intro] .dock { pointer-events: none; }   /* bez
 .ng[data-k="3d"] { --m: url(m/studio/mask-3d.png); }
 .hit { position: absolute; z-index: 2; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; transition: opacity .2s; }
 .hit:focus { outline: none; }
-/* NEON STUDIJA: natpisi stanica i dock su neonske cevi u svetlu same scene (prsten, ramovi ekrana).
-   Natpis je cev u obrisu (Supreme), upali se slovo po slovo sa treptajem kad stanica dobije struju ili hover.
+/* LIQUID GLASS: natpisi stanica i dock su tamno staklo u svetlu studija. Gornja ivica hvata tirkiznu rasvetu,
+   donja topli odsjaj bine. Natpis se digne sa stanice kao kap, razlije u kapsulu, pa se slova istope u oštar tekst.
    --dx (k.js) ga drži u prozoru */
-:root { --tube: #fff4e8; --neon: drop-shadow(0 0 1.5px rgba(255, 214, 180, .95)) drop-shadow(0 0 .14em rgba(255, 110, 44, .95)) drop-shadow(0 0 .5em rgba(255, 77, 31, .55)); }
-@keyframes ign { 0% { opacity: 0; } 8% { opacity: .9; } 14% { opacity: .1; } 26% { opacity: 1; } 34% { opacity: .35; } 46%, 100% { opacity: 1; } }
+:root { --glass: linear-gradient(180deg, rgba(14, 22, 24, .6), rgba(6, 9, 11, .74));
+  --rim: inset 0 1px 0 rgba(160, 255, 240, .48), inset 0 -1px 0 rgba(255, 140, 80, .4), inset 0 0 0 1px rgba(255, 255, 255, .08),
+    inset 0 .9em 1.6em -1.1em rgba(102, 238, 216, .38), inset 0 -.8em 1.4em -1.1em rgba(255, 110, 50, .36);
+  --spring: cubic-bezier(.34, 1.45, .5, 1); }
 .hit__lab { position: absolute; left: 50%; bottom: calc(100% + .5vw); translate: calc(-50% + var(--dx, 0px)) 0; display: block;
-  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
-.hit__lab::before { content: ""; position: absolute; inset: -70% -14%; z-index: -1; pointer-events: none; mix-blend-mode: screen;   /* svetlo neona pada na zid */
-  background: radial-gradient(closest-side, rgba(255, 96, 34, .26), rgba(255, 77, 31, .1) 55%, transparent); }
-.hit__lab b { display: flex; font: 800 clamp(28px, 2.3vw, 58px)/1.1 var(--f-disp); letter-spacing: .005em; color: transparent;
-  -webkit-text-stroke: .042em var(--tube); filter: var(--neon); }
-.hit__lab i { font-style: normal; opacity: 0; }
-.hit.is-hot .hit__lab, .hit.is-lit .hit__lab { opacity: 1; transition: none; }
-.hit.is-hot .hit__lab i, .hit.is-lit .hit__lab i { opacity: 1; animation: ign .62s calc(mod(var(--i) * 7, 5) * 55ms) linear both; }
+  padding: .62em 1.05em .66em; border-radius: 999px; background: var(--glass); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--rim), 0 .8em 1.8em -.6em rgba(0, 0, 0, .8), 0 0 1.6em -.5em rgba(102, 238, 216, .45);
+  font: 700 clamp(18px, 1.05vw, 27px)/1 var(--f-disp); letter-spacing: .005em; color: #fff;
+  white-space: nowrap; pointer-events: none; transform-origin: 50% 100%;
+  opacity: 0; transform: scale(.3); clip-path: inset(0 calc(50% - .9em) round 999px); transition: opacity .18s, transform .25s, clip-path .25s; }
+.hit__lab b { display: flex; font: inherit; }
+.hit__lab i { display: inline-block; font-style: normal; white-space: pre; opacity: 0; filter: blur(7px); transform: translateY(.45em) scaleY(1.5); transform-origin: 50% 100%; }
+.hit.is-hot .hit__lab, .hit.is-lit .hit__lab { opacity: 1; transform: none; clip-path: inset(0 0 round 999px); transition: none; animation: drop .7s cubic-bezier(.2, .9, .25, 1) both; }
+.hit.is-hot .hit__lab i, .hit.is-lit .hit__lab i { opacity: 1; filter: none; transform: none; animation: melt .55s cubic-bezier(.2, .9, .3, 1.25) calc(240ms + var(--i) * 28ms) both; }
+@keyframes drop {
+  0% { transform: translateY(60%) scale(.22); clip-path: inset(0 calc(50% - .9em) round 999px); }
+  30% { transform: translateY(-18%) scale(.62, .78); clip-path: inset(0 calc(50% - .9em) round 999px); }
+  55% { transform: translateY(4%) scale(1.08, .9); clip-path: inset(0 -4px round 999px); }
+  75% { transform: scale(.97, 1.04); }
+  100% { transform: none; clip-path: inset(0 0 round 999px); } }
+@keyframes melt { 0% { opacity: 0; filter: blur(7px); transform: translateY(.45em) scaleY(1.5); } 60% { opacity: 1; filter: blur(1px); transform: scaleY(.9); } 100% { opacity: 1; filter: none; transform: none; } }
 .hit--3d .hit__lab { bottom: calc(100% + .1vw); }
 .hit--motion .hit__lab { bottom: calc(100% + 1.4vw); }
 .hit--bosko .hit__lab { bottom: calc(100% - .4vw); }
-/* AI Video: TV je pri vrhu kadra, pa natpis svetli levo od njega, po sredini visine */
-.hit--ai .hit__lab { left: auto; right: calc(100% + 1.4vw); bottom: auto; top: 50%; translate: var(--dx, 0px) -50%; }
+/* AI Video: TV je pri vrhu kadra, pa "AI" stoji levo, a "Video" desno od njega, po sredini visine; kap se razlije od TV-a */
+.hit--ai .hit__lab { bottom: auto; top: 50%; translate: var(--dx, 0px) -50%; }
+.hit--ai .hit__lab--l { left: auto; right: calc(100% + 1.2vw); transform-origin: 100% 50%; }
+.hit--ai .hit__lab--r { left: calc(100% + 1.2vw); transform-origin: 0 50%; }
+.hit--ai .hit__lab--r i { --j: calc(var(--i) + 2); animation-delay: calc(240ms + var(--j) * 28ms) !important; }
 /* dok ekran stanice preleće preko kadra */
 #scr { position: absolute; inset: 0; z-index: 3; visibility: hidden; background: #000 center / cover no-repeat; }
 #scr.on { visibility: visible; }
 #scr video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 #cnt { opacity: 0; transition: opacity .12s; }
 #cnt.on { opacity: 1; }
-/* dock: red neonskih cevi na podu studija. Ugašene su sive cevi, stanica u kadru (ili pod mišem) se upali;
-   Contact je jedina cev koja stalno gori, u REC narandžastoj, i retko zatreperi kao prava reklama */
-.dock { position: fixed; z-index: 10; left: 50%; bottom: clamp(20px, 3.6vh, 44px); translate: -50% 0; display: flex; align-items: center; gap: clamp(20px, 1.9vw, 44px);
-  transition: opacity .2s, translate .7s var(--out); }
-.dock::before { content: ""; position: absolute; inset: -120% -12%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(5, 5, 6, .7), rgba(5, 5, 6, .38) 55%, transparent); }
-.dock a, .dock button { position: relative; display: block; padding: 10px 0; border: 0; background: none; font: 800 clamp(18px, 1.15vw, 29px)/1 var(--f-disp); letter-spacing: .012em;
-  color: transparent; -webkit-text-stroke: 1.25px rgba(242, 239, 234, .62); text-decoration: none; white-space: nowrap; cursor: pointer; transition: -webkit-text-stroke-color .2s; }
-.dock svg, .dock__t { display: none; }
-.dock .is-hot, .dock a:hover, .dock button:hover, .dock a:focus-visible, .dock button:focus-visible { -webkit-text-stroke-color: var(--tube); filter: var(--neon); animation: ign .5s linear both; }
-.dock .dock__ct, .dock .dock__ct:hover { margin-left: clamp(4px, .6vw, 14px); -webkit-text-stroke: 1.3px #ffe6da;
-  filter: drop-shadow(0 0 1px #ffc9b0) drop-shadow(0 0 .3em rgba(255, 77, 31, 1)) drop-shadow(0 0 .8em rgba(255, 77, 31, .65)); animation: buzz 11s 4s linear infinite; }
-@keyframes buzz { 0%, 95% { opacity: 1; } 95.4% { opacity: .3; } 95.8% { opacity: 1; } 96.4% { opacity: .5; } 96.8%, 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .hit__lab i, .dock a, .dock button { animation: none !important; } }
+/* dock: kapsula od istog tamnog stakla. Tirkizna kap (.dock__t, k.js) klizi i rasteže se do stanice u kadru ili pod mišem;
+   Contact je jedino obojeno dugme, u REC narandžastoj */
+.dock { position: fixed; z-index: 10; left: 50%; bottom: clamp(28px, 5.2vh, 84px); translate: -50% 0; display: flex; align-items: center; gap: 2px;
+  padding: clamp(6px, .36vw, 9px); border-radius: 999px; background: var(--glass); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--rim), 0 24px 50px -16px rgba(0, 0, 0, .8), 0 0 40px -14px rgba(102, 238, 216, .35);
+  font: 700 clamp(16px, 1.02vw, 26px)/1 var(--f-disp); transition: opacity .2s, translate .7s var(--out); }
+.dock a, .dock button { position: relative; z-index: 1; display: block; padding: .95em 1.25em; border: 0; border-radius: 999px; background: none;
+  font: inherit; letter-spacing: .005em; color: rgba(242, 239, 234, .72); text-decoration: none; white-space: nowrap; cursor: pointer; transition: color .25s; }
+.dock svg { display: none; }
+.dock .is-hot, .dock a:hover, .dock button:hover, .dock a:focus-visible, .dock button:focus-visible { color: #fff; outline: none; }
+.dock__t { position: absolute; z-index: 0; left: 0; top: clamp(6px, .36vw, 9px); bottom: clamp(6px, .36vw, 9px); width: var(--w, 0); translate: var(--x, 0) 0;
+  border-radius: 999px; pointer-events: none; opacity: 0; scale: .9;
+  background: linear-gradient(180deg, rgba(102, 238, 216, .34), rgba(102, 238, 216, .1));
+  box-shadow: inset 0 1px 0 rgba(200, 255, 246, .75), inset 0 -1px 0 rgba(102, 238, 216, .3), inset 0 0 0 1px rgba(102, 238, 216, .22), 0 0 22px -4px rgba(102, 238, 216, .55);
+  transition: translate .55s var(--spring), width .55s var(--spring), opacity .25s, scale .35s var(--spring); }
+.dock__t.on { opacity: 1; scale: 1; }
+.dock .dock__ct { margin-left: 6px; overflow: hidden; color: #fff; background: linear-gradient(180deg, #ff7444, #ff4d1f 55%, #e23d12);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 200, .7), inset 0 -1px 0 rgba(120, 20, 0, .4), 0 8px 22px -8px rgba(255, 77, 31, .8);
+  transition: transform .45s var(--spring), box-shadow .3s, filter .3s; }
+.dock .dock__ct::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;   /* odsjaj prelije dugme na hover */
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .45) 48%, transparent 66%); translate: -120% 0; }
+.dock .dock__ct:hover, .dock .dock__ct:focus-visible { color: #fff; transform: scale(1.06); filter: brightness(1.08);
+  box-shadow: inset 0 1px 0 rgba(255, 230, 214, .85), inset 0 -1px 0 rgba(120, 20, 0, .4), 0 10px 30px -6px rgba(255, 77, 31, .95), 0 0 0 4px rgba(255, 77, 31, .18); }
+.dock .dock__ct:hover::after, .dock .dock__ct:focus-visible::after { translate: 120% 0; transition: translate .7s var(--out); }
+.dock .dock__ct:active { transform: scale(.97); transition-duration: .12s; }
+@media (prefers-reduced-motion: reduce) { .hit__lab, .hit__lab i { animation: none !important; } .dock__t { transition: opacity .2s; } }
 .studio.go .hit, .studio.go .dock, html[data-back] .hit, html[data-back] .dock { opacity: 0; pointer-events: none; }
 /* povratak iz kategorije: ekran stoji preko kadra dok se hero ne vrati u njega */
 html[data-back] #scr { visibility: visible; view-transition-name: screen; }
@@ -161,12 +186,11 @@ html[data-back="3d"] #scr { background-image: url(m/studio/end-3d.webp); }
   .studio { padding: 76px 0 var(--pad); }
   .studio .stage { position: relative; left: 0; top: 0; width: 100%; translate: none; }
   .hit, .hv { display: none; }
-  .dock { position: static; translate: none; flex-direction: column; gap: 0; margin: 18px var(--pad) 0; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; }
-  .dock a, .dock button { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; font: 800 30px/1 var(--f-disp); letter-spacing: -.02em; color: var(--text);
-    -webkit-text-stroke: 0; filter: none !important; animation: none !important; }
+  .dock { position: static; translate: none; flex-direction: column; align-items: stretch; gap: 0; margin: 18px var(--pad) 0; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+  .dock a, .dock button { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; font: 800 30px/1 var(--f-disp); letter-spacing: -.02em; color: var(--text); }
   .dock::before { display: none; }
   .dock button::before, .dock__t { display: none; }
-  .dock .dock__ct { margin: 14px 0 0; padding: 18px 20px; border: 0; border-radius: 3px; box-shadow: none; background: var(--rec); color: #0a0a0b; -webkit-text-stroke: 0; }
+  .dock .dock__ct { margin: 14px 0 0; padding: 18px 20px; border: 0; border-radius: 999px; transform: none; }
   .dock a, .dock button { display: flex; align-items: center; gap: .6em; }
   .dock svg { display: block; width: 26px; height: 26px; }
 }
