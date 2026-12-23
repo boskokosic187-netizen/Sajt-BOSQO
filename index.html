@@ -23,9 +23,9 @@
 <link rel="preload" href="/media/fonts/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Supreme-Extrabold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style>
-<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
-<link rel="stylesheet" href="k.css?v=3aed3525">
-<script src="k.js?v=d4ccc2cc" defer></script>
+<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px), (max-aspect-ratio: 4/5)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
+<link rel="stylesheet" href="k.css?v=fc486a12">
+<script src="k.js?v=557deaf4" defer></script>
 </head>
 <body class="is-studio">
 <section class="mob" aria-labelledby="mob-h">
@@ -52,6 +52,7 @@
   <h1 class="vh">Boško Kosić — motion, UI/UX, AI video, branding and 3D</h1>
   <div class="stage">
     <video id="loop" src="m/studio/loop.mp4" poster="m/studio/loop.webp" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    <video id="intro" muted playsinline preload="none" aria-hidden="true"></video>
     <video class="ng" data-k="brand" src="m/studio/ng-brand.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="ng" data-k="ai" src="m/studio/ng-ai.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="ng" data-k="uiux" src="m/studio/ng-uiux.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>

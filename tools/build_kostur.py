@@ -271,7 +271,10 @@ def build_items():
 # da strana od prvog kadra stoji u pravom stanju. Samo gde postoji pagereveal (prelaz između strana).
 EARLY = ("(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));"
          "addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');"
-         "s.removeItem('k_in');s.removeItem('k_back');if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+         "s.removeItem('k_in');s.removeItem('k_back');"
+         # opening (k.js): samo prvi ulazak u studio u sesiji, ne posle povratka, ne na telefonu, ne uz smanjen pokret
+         "if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px), (max-aspect-ratio: 4/5)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}"
+         "if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
          "if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}"
          "if(b&&d.dataset.page==='studio')d.dataset.back=b;"
          "addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();")
@@ -507,6 +510,7 @@ def studio(items):
   <h1 class="vh">Boško Kosić — motion, UI/UX, AI video, branding and 3D</h1>
   <div class="stage">
     <video id="loop" src="{S}loop.mp4" poster="{S}loop.webp" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    <video id="intro" muted playsinline preload="none" aria-hidden="true"></video>
     {chr(10).join("    " + v for v in hv).strip()}
     {chr(10).join("    " + v for v in hits).strip()}
     <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>

@@ -226,6 +226,60 @@ if (document.body.classList.contains("is-studio")) {
     location.href = url;
   }
 
+  // Opening (prvi ulazak u sesiji, odluka u <head>): studio se upali stanicu po stanicu (UE intro, 3 s), natpis stanice
+  // blesne kad ona dobije struju, a svetlo docka ide za njom. Poslednji kadar intro-a je kadar pre 0 u petlji, pa petlja
+  // krene od početka bez šava. Klik, taster ili točkić ga preskaču (klik na stanicu odmah vodi u nju).
+  let endIntro = () => {};
+  if (ROOT.dataset.intro) {
+    const iv = $("#intro");
+    const LIT = [["3d", 12], ["motion", 20], ["brand", 28], ["uiux", 36], ["ai", 46]];   // frejm (24 fps), isto kao INTRO_T u UE
+    const HOLD = 16;                                       // koliko frejmova natpis stoji (AI ostaje do kraja)
+    const hits = (k) => $$(`.hit[data-k="${k}"]`);
+    let over = false, raf = 0;
+    busy = true;
+    loop.pause();
+    const skip = () => endIntro(true);
+    const opts = { capture: true, passive: true };
+    for (const t of ["pointerdown", "keydown", "wheel"]) addEventListener(t, skip, opts);
+    endIntro = (cut = false) => {
+      if (over) return;
+      over = true;
+      cancelAnimationFrame(raf);
+      for (const t of ["pointerdown", "keydown", "wheel"]) removeEventListener(t, skip, opts);
+      $$(".hit.is-lit").forEach((h) => h.classList.remove("is-lit"));
+      tallyTo(null);
+      busy = false;
+      ROOT.dataset.intro = "2";                            // dock se digne
+      const gone = () => { delete ROOT.dataset.intro; iv.pause(); iv.removeAttribute("src"); iv.load(); };
+      const show = () => { if (!ROOT.dataset.intro) return; if (cut) { iv.classList.add("out"); setTimeout(gone, 320); } else gone(); };
+      loop.currentTime = 0;
+      loop.play().catch(() => {});
+      if (loop.requestVideoFrameCallback) loop.requestVideoFrameCallback(() => show()); else loop.addEventListener("playing", show, { once: true });
+      setTimeout(show, 1500);                              // petlja ne krene (štednja, autoplay): intro ipak nestane
+    };
+    function tick() {
+      const f = iv.currentTime * 24;
+      if (f >= LIT[0][1] && ROOT.dataset.intro === "1") ROOT.dataset.intro = "2";
+      let on = null;
+      for (const [k, t] of LIT) {
+        const lit = f >= t && (k === "ai" || f < t + HOLD);
+        hits(k).forEach((h) => h.classList.toggle("is-lit", lit));
+        if (f >= t) on = k;
+      }
+      tallyTo(on);
+      if (!over) raf = requestAnimationFrame(tick);
+    }
+    iv.src = `${S}intro.mp4`;
+    iv.preload = "auto";
+    iv.addEventListener("ended", () => endIntro());
+    // spora veza: ako intro ne može da krene za 2,5 s, odmah petlja
+    ready(iv, 2500).then(() => {
+      if (over) return;
+      if (iv.readyState < 3) return endIntro(true);
+      iv.play().then(() => { if (!over) { fitLabels(); raf = requestAnimationFrame(tick); } }).catch(() => endIntro(true));
+    });
+  }
+
   // povratak iz kategorije: hero se vrati u ekran, pa kamera izleti nazad u studio
   if (ROOT.dataset.back) {
     const k = ROOT.dataset.back;
@@ -253,6 +307,7 @@ if (document.body.classList.contains("is-studio")) {
   // nazad iz istorije (bfcache): studio se vrati u mirno stanje
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
+    endIntro(true);
     busy = false; armed = null;
     studio.classList.remove("go");
     scr.classList.remove("on"); cnt.classList.remove("on");

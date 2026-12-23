@@ -72,6 +72,12 @@ button { font: inherit; color: inherit; }
 .stage { position: fixed; left: 50%; top: 50%; width: max(100vw, 100dvh * 16 / 9); aspect-ratio: 16 / 9; translate: -50% -50%; overflow: hidden; }
 .stage > video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 #loop { background: #000; }
+/* opening (k.js): prvi ulazak u studio u sesiji. Crni intro pokriva petlju; ako k.js zakaže, nestane sam posle 5 s */
+#intro { display: none; background: #000; }
+html[data-intro] #intro { display: block; animation: intro-safe .3s 5s forwards; }
+html[data-intro] #intro.out { opacity: 0; transition: opacity .3s; }
+@keyframes intro-safe { to { opacity: 0; visibility: hidden; } }
+html[data-intro="1"] .dock { opacity: 0; translate: -50% 14px; pointer-events: none; }
 /* hover u dva sloja: .ng = animacija bez sjaja, samo na oblasti svoje stanice (maska), dovrši krug i kad miš ode;
    .gl = sjaj i svetla, dodaje se na sve ispod (plus-lighter) i gasi se odmah */
 .ng, .gl { opacity: 0; pointer-events: none; }
@@ -96,8 +102,8 @@ button { font: inherit; color: inherit; }
 .hit__lab b { display: flex; clip-path: inset(-20% -10% 0 -10%); font: 800 clamp(24px, 2.05vw, 44px)/1.05 var(--f-disp); letter-spacing: -.018em; color: #fff;
   text-shadow: 0 2px 22px rgba(0, 0, 0, .75), 0 0 2px rgba(0, 0, 0, .6); }
 .hit__lab i { font-style: normal; translate: 0 105%; transition: translate .2s var(--out); }
-.hit.is-hot .hit__lab { opacity: 1; }
-.hit.is-hot .hit__lab i { translate: 0 0; transition: translate .55s calc(var(--i) * 22ms) cubic-bezier(.2, .9, .25, 1); }
+.hit.is-hot .hit__lab, .hit.is-lit .hit__lab { opacity: 1; }
+.hit.is-hot .hit__lab i, .hit.is-lit .hit__lab i { translate: 0 0; transition: translate .55s calc(var(--i) * 22ms) cubic-bezier(.2, .9, .25, 1); }
 .hit--3d .hit__lab { bottom: calc(100% + .2vw); }
 .hit--motion .hit__lab { bottom: calc(100% + 1.6vw); }
 .hit--bosko .hit__lab { bottom: calc(100% + .2vw); }
@@ -114,7 +120,7 @@ button { font: inherit; color: inherit; }
 /* dock: kontrolna tabla studija; jedno REC svetlo (tally) klizi do stanice koja je u kadru */
 .dock { position: fixed; z-index: 10; left: 50%; bottom: clamp(18px, 3.4vh, 40px); translate: -50% 0; display: flex; gap: 4px; padding: 6px;
   border: 1px solid var(--line-2); border-radius: 5px; background: rgba(12, 12, 13, .7); backdrop-filter: blur(18px) saturate(1.15);
-  box-shadow: 0 24px 60px -24px #000, inset 0 1px 0 rgba(255, 255, 255, .05); transition: opacity .2s; }
+  box-shadow: 0 24px 60px -24px #000, inset 0 1px 0 rgba(255, 255, 255, .05); transition: opacity .2s, translate .7s var(--out); }
 .dock a, .dock button { position: relative; display: flex; align-items: center; gap: .6em; padding: clamp(12px, .85vw, 16px) clamp(16px, 1.3vw, 25px);
   border: 0; border-radius: 3px; background: none; font: 600 clamp(15px, .95vw, 18px)/1 var(--f-sans); color: #d6d2cb; text-decoration: none; white-space: nowrap;
   cursor: pointer; transition: background .2s, color .2s; }

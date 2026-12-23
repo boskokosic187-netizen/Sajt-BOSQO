@@ -43,6 +43,12 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     # petlja 20 s, pušta se samo od početka
     ff(OUT / "loop.mp4", "-i", F / "fin_hero_loop.mp4", crf=24, g=G_LONG, vf=BOSKO_ROI)
+    # opening (UE Scripts/tools/intro_comp.py): 3 s paljenja studija, poslednji kadar se nastavlja u kadar 0 petlje
+    intro = F / "fin_intro.mp4"
+    if not intro.exists():
+        intro = F / "pregled_intro.mp4"
+        print("  PAZNJA: intro.mp4 je Lumen pregled, ne konacni PT render")
+    ff(OUT / "intro.mp4", "-i", intro, crf=24, g=G_LONG, vf=BOSKO_ROI)
     # hover u dva sloja (UE Scripts/tools/studio_glow.py): ng = animacija bez sjaja + maska stanice, gl = samo sjaj
     for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
         ff(OUT / f"gl-{n}.mp4", "-i", F / f"fin_hero_gls_{n}.mp4", crf=26)   # 8 s: predstava + stalni sjaj (hold_glow.py)
