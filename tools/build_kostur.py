@@ -492,11 +492,11 @@ def studio(items):
     hv, hits = [], []
     for k, slug, (x, y, w, h) in STATIONS:
         _, url, name, _, _ = CAT[slug]
-        lab = f'<span class="hit__lab">{_SVG(DOCK_IC[slug])}<b>{_chars(name)}</b></span>'    # pločica kao u docku: ista ikona, isto ime
+        lab = f'<span class="hit__lab"><b>{_chars(name)}</b></span>'     # neonski natpis stanice, isti jezik kao dock
         hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">{lab}</a>')
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
-                   f'<span class="hit__lab">{_SVG(DOCK_IC["about"])}<b>{_chars("Who am I?")}</b></span></button>')
+                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span></button>')
     # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
     for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
         hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
