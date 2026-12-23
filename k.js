@@ -26,11 +26,11 @@ let ctBy = null;
 for (const b of $$('[popovertarget="contact"]')) b.addEventListener("click", () => (ctBy = b));
 $("#contact")?.addEventListener("beforetoggle", (e) => {
   if (e.newState !== "open" || !ctBy) return;
-  const r = ctBy.getBoundingClientRect(), ct = e.target.style, m = 16;
+  const r = (ctBy.closest(".dock") || ctBy).getBoundingClientRect(), ct = e.target.style, m = 16;   // u studiju se meri cela staklena traka
   const w = Math.min(410, innerWidth - 2 * m);
   ct.left = `${Math.max(m, Math.min(innerWidth - m - w, r.right - w))}px`; ct.right = "auto";
-  if (r.top > innerHeight / 2) { ct.top = "auto"; ct.bottom = `${innerHeight - r.top + 12}px`; }
-  else { ct.bottom = "auto"; ct.top = `${r.bottom + 10}px`; }
+  if (r.top > innerHeight / 2) { ct.top = "auto"; ct.bottom = `${innerHeight - r.top + 14}px`; }
+  else { ct.bottom = "auto"; ct.top = `${r.bottom + 14}px`; }
 });
 for (const b of $$(".ct__copy")) b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
