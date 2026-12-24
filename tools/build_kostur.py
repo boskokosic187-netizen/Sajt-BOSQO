@@ -428,8 +428,8 @@ ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
         <div class="ab__orb">
           <div class="ab__ring" aria-hidden="true">{AB_ICONS}</div>
           <picture class="ab__ph">
-            <source type="image/avif" srcset="/media/stills/bosko-head-480.avif 480w, /media/stills/bosko-head-800.avif 800w" sizes="(max-width: 1000px) 40vw, 14vw">
-            <img src="/media/stills/bosko-head-800.webp" srcset="/media/stills/bosko-head-480.webp 480w, /media/stills/bosko-head-800.webp 800w" sizes="(max-width: 1000px) 40vw, 14vw" alt="Boško Kosić" width="800" height="1000" decoding="async">
+            <source type="image/avif" srcset="/media/stills/bosko-portrait-480.avif 480w, /media/stills/bosko-portrait-800.avif 800w" sizes="(max-width: 1000px) 40vw, 14vw">
+            <img src="/media/stills/bosko-portrait-800.webp" srcset="/media/stills/bosko-portrait-480.webp 480w, /media/stills/bosko-portrait-800.webp 800w" sizes="(max-width: 1000px) 40vw, 14vw" alt="Boško Kosić" width="800" height="800" decoding="async">
           </picture>
         </div>
         <figcaption class="ab__lt"><b>Boško Kosić</b><span>{AB_ROLE}</span><small>Belgrade · CET · remote worldwide</small></figcaption>
