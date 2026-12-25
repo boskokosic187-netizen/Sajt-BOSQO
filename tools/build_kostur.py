@@ -505,9 +505,10 @@ def studio(items):
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
                    f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span></button>')
-    # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
-    for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
-        hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
+    # hover u dva sloja: ng = animacija bez sjaja, gl = sjaj i svetla. "cam" je kamera na šinama iz Boškovog hovera,
+    # zaseban sloj da se vrati na mesto čim miš ode sa Boška (k.js MOV); 3d2 i cam imaju guste ključne frejmove
+    for k, f in (("brand", "brand"), ("ai", "ai"), ("uiux", "uiux"), ("motion", "motion"), ("3d", "3d2"), ("bosko", "bosko"), ("cam", "cam")):
+        hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{f}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     for k in ("brand", "3d", "ai", "bosko", "uiux", "motion"):
         hv.append(f'<video class="gl" data-k="{k}" src="{S}gl-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     order = ["motion", "uiux", "aivideo", "brending", "3d"]

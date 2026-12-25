@@ -93,22 +93,21 @@ html[data-intro="1"] .dock { opacity: 0; translate: -50% 14px; }
 html[data-intro] .hit, html[data-intro] .dock { pointer-events: none; }   /* bez hovera i klika dok se studio pali */
 /* hover u dva sloja: .ng = animacija bez sjaja, samo na oblasti svoje stanice (maska), dovrši krug i kad miš ode;
    .gl = sjaj i svetla, dodaje se na sve ispod (plus-lighter) i gasi se odmah.
-   Maske (tools/studio_maske.py) pokrivaju samo ono što animacija stanice pomera i ne preklapaju se, pa ekrani i ostale
-   stanice uvek dolaze iz petlje. --h (k.js): dok se animacija druge stanice vrti, sjaj na njenoj oblasti ne dodaje svetlo
-   (inače ostane svetla silueta kamere ili Scouta na mestu gde je stajao). */
+   Maske (tools/studio_maske.py) pokrivaju samo ono što animacija stanice pomera, pa ekrani i ostale stanice uvek
+   dolaze iz petlje. Sloj "cam" je kamera na šinama iz Boškovog hovera. Sjaj je snimljen sa kamerom i Scoutom na mestu,
+   zato k.js pali stanicu tek kad se predmet koji joj smeta vrati (WAIT). */
 .ng, .gl { opacity: 0; pointer-events: none; }
 .ng { transition: opacity .25s; -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat; }
-.gl { mix-blend-mode: plus-lighter; transition: opacity .12s;
-  -webkit-mask-image: var(--h, none); mask-image: var(--h, none); -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-composite: source-in; mask-composite: intersect; }
+.gl { mix-blend-mode: plus-lighter; transition: opacity .12s; }
 .ng.on, .gl.on { opacity: 1; }
 .gl.on { transition-duration: .25s; }
-.ng[data-k="brand"] { --m: url(m/studio/mask2-brand.png); }
-.ng[data-k="ai"] { --m: url(m/studio/mask2-ai.png); }
-.ng[data-k="bosko"] { --m: url(m/studio/mask2-bosko.png); }
-.ng[data-k="uiux"] { --m: url(m/studio/mask2-uiux.png); }
-.ng[data-k="motion"] { --m: url(m/studio/mask2-motion.png); }
-.ng[data-k="3d"] { --m: url(m/studio/mask2-3d.png); }
+.ng[data-k="brand"] { --m: url(m/studio/mask3-brand.png); }
+.ng[data-k="ai"] { --m: url(m/studio/mask3-ai.png); }
+.ng[data-k="bosko"] { --m: url(m/studio/mask3-bosko.png); }
+.ng[data-k="uiux"] { --m: url(m/studio/mask3-uiux.png); }
+.ng[data-k="motion"] { --m: url(m/studio/mask3-motion.png); }
+.ng[data-k="3d"] { --m: url(m/studio/mask3-3d.png); }
+.ng[data-k="cam"] { --m: url(m/studio/mask3-cam.png); }
 .hit { position: absolute; z-index: 2; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; transition: opacity .2s; }
 .hit:focus { outline: none; }
 /* LIQUID GLASS: natpisi stanica i dock su tamno staklo u svetlu studija. Gornja ivica hvata tirkiznu rasvetu,

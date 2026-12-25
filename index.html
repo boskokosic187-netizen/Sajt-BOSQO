@@ -25,8 +25,8 @@
 <link rel="preload" href="/media/fonts/Chillax-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style>
 <script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px), (max-aspect-ratio: 4/5)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
-<link rel="stylesheet" href="k.css?v=34e34068">
-<script src="k.js?v=f4b61328" defer></script>
+<link rel="stylesheet" href="k.css?v=b2fd0ee9">
+<script src="k.js?v=6797cd38" defer></script>
 </head>
 <body class="is-studio">
 <section class="mob" aria-labelledby="mob-h">
@@ -58,8 +58,9 @@
     <video class="ng" data-k="ai" src="m/studio/ng-ai.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="ng" data-k="uiux" src="m/studio/ng-uiux.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="ng" data-k="motion" src="m/studio/ng-motion.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <video class="ng" data-k="3d" src="m/studio/ng-3d.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <video class="ng" data-k="3d" src="m/studio/ng-3d2.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="ng" data-k="bosko" src="m/studio/ng-bosko.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <video class="ng" data-k="cam" src="m/studio/ng-cam.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="gl" data-k="brand" src="m/studio/gl-brand.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="gl" data-k="3d" src="m/studio/gl-3d.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
     <video class="gl" data-k="ai" src="m/studio/gl-ai.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>

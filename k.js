@@ -79,28 +79,37 @@ if (document.body.classList.contains("is-studio")) {
     fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
     if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4${CNT[k] > 1 ? "?v=" + CNT[k] : ""}`; } else cnt.removeAttribute("src");
   }
-  // Dok se animacija stanice vrti, sjaj ostalih stanica na njenoj oblasti ne dodaje svetlo: sjaj je snimljen sa
-  // kamerom i Scoutom na mirovanju, pa bi ostala svetla silueta (hologram) na mestu gde su stajali (k.css --h).
-  const HOLE = Object.fromEntries(Object.keys(ng).map((k) => [k, new URL(`${S}hole-${k}.png`, location.href).href]));
-  function holes() {
-    const mov = Object.keys(ng).filter((k) => ng[k].classList.contains("on"));
-    for (const [j, g] of Object.entries(gl)) {
-      const h = mov.filter((k) => k !== j).map((k) => `url("${HOLE[k]}")`).join(", ");
-      if (g.style.getPropertyValue("--h") !== h) h ? g.style.setProperty("--h", h) : g.style.removeProperty("--h");
-    }
-  }
+  // Slojevi animacije stanice. Boško ima dva: on (mahanje) i kamera na šinama ("cam", isti hover, svoj snimak i maska).
+  const PARTS = { bosko: ["bosko", "cam"] };
+  const parts = (k) => PARTS[k] || [k];
+  // Pokretni predmeti: kamera na šinama i Scout. Sjaj svake stanice je snimljen sa njima NA MESTU, pa dok su pomereni
+  // sjaj suseda ostavlja njihovu siluetu tamo gde su stajali (senka ispred TV-a, proziran Scout). Zato se predmet vrati
+  // čim miš ode sa njegove stanice: snimak se premota na kadar pri kraju u kom predmet izgleda isto (to, 24 fps), pa
+  // odatle sam dođe na mesto. home = sekunda od koje stoji. Tabele pravi tools/studio_maske.py.
+  const MOV = {
+    cam: { home: 3.71, to: [95,95,95,95,95,95,95,95,87,86,85,84,83,82,81,80,79,78,77,76,75,74,73,72,71,70,70,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,70,70,70,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95] },
+    "3d": { home: 3.67, to: [95,95,95,95,95,95,95,95,83,81,79,78,76,75,74,71,69,58,57,58,58,58,69,72,74,75,75,73,71,69,58,58,58,58,67,71,73,75,75,73,71,67,58,57,57,58,59,66,62,74,74,73,62,66,58,57,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95] },
+  };
+  // WAIT: stanica se pali (animacija i sjaj) tek kad se predmet vrati na mesto: kamera stoji ispred TV-a Motiona i
+  // prolazi ispod ekrana UI/UX-a, Scout stoji ispred zida Brandinga. Dok neko čeka, predmet se vraća brže (RUSH).
+  // CUT: ekrani koji se odmah pretope u petlju kad stanica krene, jer njen predmet prolazi preko njih (kamera preko
+  // TV-a Motiona, Scoutova ruka preko pločica) ili im se sadržaj dodiruje (Motion i UI/UX).
+  const WAIT = { motion: ["cam"], uiux: ["cam"], brand: ["3d"] };
+  const CUT = { bosko: ["motion"], "3d": ["brand"], motion: ["uiux"], uiux: ["motion"] };
+  const RUSH = 1.75, PATIENCE = 1600;
+  const live = (v) => v.classList.contains("on") && !v.paused && !v.ended;
+  const away = (j) => live(ng[j]) && ng[j].currentTime < MOV[j].home;
   // sloj se gasi pretapanjem; pauza tek kad se pretapanje završi
-  const off = (v, ms) => { v.classList.remove("on"); holes(); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
-  // Maske se ne preklapaju (tools/studio_maske.py), pa više stanica može da dovršava animaciju u isto vreme. Izuzetak su
-  // sudari: predmeti dve stanice se pomeraju na istom mestu (kamera na šinama prolazi ispred monitora Motiona, Scout ispred
-  // zida Brandinga, monitori Motiona i UI/UX-a). Nijedan snimak nema oba pokreta, pa nova animacija čeka da se ona druga
-  // završi, a njen sjaj se pali odmah.
-  const CLASH = { bosko: ["motion"], motion: ["bosko", "uiux"], uiux: ["motion"], "3d": ["brand"], brand: ["3d"] };
-  const clash = (k) => (CLASH[k] || []).some((j) => ng[j].classList.contains("on"));
-  for (const [j, v] of Object.entries(ng)) v.addEventListener("ended", () => {
-    off(v, 300);
-    if (hot && CLASH[hot]?.includes(j) && !ng[hot].classList.contains("on") && !clash(hot) && !busy && !reduce && !small()) start(hot, true);
-  });
+  const off = (v, ms) => { v.classList.remove("on"); clearTimeout(v._off); v._off = setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
+  // Miš je otišao sa stanice: animacija dovrši krug (kraj snimka = isti kadar kao petlja), a pokretni predmet krene nazad odmah.
+  function retire(j) {
+    const v = ng[j], m = MOV[j];
+    v.loop = false;
+    if (!m || !live(v)) return;
+    const f = Math.min(95, Math.floor(v.currentTime * 24 + .01)), g = m.to[f];
+    if (g > f + 1) v.currentTime = (g + .5) / 24;
+  }
+  for (const v of Object.values(ng)) v.addEventListener("ended", () => off(v, 300));
   // Sjaj (8 s, UE Scripts/tools/hold_glow.py): 0-4 s svetlosna predstava koja se na kraju ne gasi, 4-8 s okviri i svetla
   // stalno upaljeni, u istom tajmingu kao animacija. Krug 4-8 s se vrti dok je miš na stanici.
   const HOLD = 4;
@@ -111,37 +120,56 @@ if (document.body.classList.contains("is-studio")) {
   });
   function glow(k, t) {
     const g = gl[k];
+    clearTimeout(g._off);
     g.loop = false; g.preload = "auto"; g.currentTime = t;
     g.play().then(() => (hot === k && !busy ? g.classList.add("on") : g.pause())).catch(() => {});
   }
-  // Odlazak sa stanice (i prelazak na drugu): sjaj i svetla se gase odmah, a pokrenuta animacija uvek
-  // dovrši krug (kraj snimka = isti kadar kao petlja). now: prelet i About gase sve odmah.
+  // Odlazak sa stanice (i prelazak na drugu): sjaj i svetla se gase odmah, animacija dovrši krug, predmet se vrati.
+  // now: prelet i About gase sve odmah.
+  let pend = 0;
   function heat(k, now = false) {
     if (hot === k && !now) return;
     if (hot) ui(hot).forEach((e) => e.classList.remove("is-hot"));
+    cancelAnimationFrame(pend);
+    const lit = !k || busy || reduce || small() ? [] : parts(k);
     for (const [j, v] of Object.entries(gl)) if (j !== k && !v.paused) off(v, 150);
     for (const [j, v] of Object.entries(ng)) {
-      if (j === k || v.paused) continue;
-      if (now) off(v, 300);
-      else v.loop = false;
+      if (lit.includes(j) || v.paused) continue;
+      if (now || (lit.length && CUT[k]?.includes(j))) off(v, 300);
+      else retire(j);
     }
     hot = k;
     tallyTo(busy ? null : k);
     if (k) fitLabels();                                  // font je do sad sigurno stigao
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
-    if (reduce || small()) return;
-    if (!ng[k].classList.contains("on") && clash(k)) { glow(k, HOLD); return; }   // sudar: sjaj odmah, animacija na "ended"
-    start(k);
+    if (!lit.length) return;
+    // natpis i dock reaguju odmah; svetla i animacija sačekaju da se kamera ili Scout vrate (najviše PATIENCE)
+    const t0 = performance.now();
+    const step = () => {
+      if (hot !== k || busy) return;
+      const blk = (WAIT[k] || []).filter(away);
+      if (blk.length && performance.now() - t0 < PATIENCE) {
+        for (const j of blk) ng[j].playbackRate = RUSH;
+        pend = requestAnimationFrame(step);
+        return;
+      }
+      for (const j of blk) off(ng[j], 300);
+      start(k);
+    };
+    step();
   }
-  // held: sjaj već gori (čekalo se zbog sudara), animacija kreće od početka, sjaj samo uskladi tajming
-  function start(k, held = false) {
-    const a = ng[k];
-    a.loop = true;
-    if (a.classList.contains("on") && !a.paused) { glow(k, HOLD + a.currentTime); return; }   // vratio se dok animacija dovršava: nastavi, sjaj odmah pun
-    a.preload = "auto"; a.currentTime = 0;                 // animacija uvek od početka (pretapanje sakrije razliku sa petljom)
-    a.play().then(() => { if (busy) a.pause(); else { a.classList.add("on"); holes(); } }).catch(() => {});
-    glow(k, held ? HOLD : 0);
+  function start(k) {
+    let t = 0;
+    for (const j of parts(k)) {
+      const a = ng[j];
+      clearTimeout(a._off);
+      a.loop = true; a.playbackRate = 1;
+      if (live(a)) { if (j === k) t = HOLD + a.currentTime; continue; }   // još dovršava krug ili se vraća: nastavi, sjaj odmah pun
+      a.preload = "auto"; a.currentTime = 0;               // inače uvek od početka (pretapanje sakrije razliku sa petljom)
+      a.play().then(() => { if (busy || hot !== k) { if (!a.classList.contains("on")) a.pause(); } else a.classList.add("on"); }).catch(() => {});
+    }
+    glow(k, t);
   }
   for (const el of $$(".hit, .dock [data-k]")) {
     const k = el.dataset.k;
@@ -201,7 +229,6 @@ if (document.body.classList.contains("is-studio")) {
   // kad je studio miran, hover snimci se učitaju unapred
   loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => {
     [...Object.values(ng), ...Object.values(gl)].forEach((v) => (v.preload = "auto"));
-    Object.values(HOLE).forEach((u) => (new Image().src = u));   // rupe u sjaju spremne pre prvog hovera
   }, { timeout: 3000 }), { once: true });
 
   async function go(e, k, url) {
