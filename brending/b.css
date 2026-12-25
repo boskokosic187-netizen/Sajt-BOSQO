@@ -267,6 +267,110 @@
 }
 @media (max-width: 380px) { .dock a { padding: 10px 9px; font-size: 12px; } }
 
+/* ---------- telefon i uspravan tablet (isti uslov kao t.css) ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  /* heroj je jedan ekran: zid sleti iz studija kao 16:9, pa se pločice preslože u 2 x 3 dok se okreću u znakove */
+  .cat--brand { display: flex; flex-direction: column; height: 100svh; min-height: 540px; padding: calc(66px + var(--st)) 16px calc(78px + var(--sb)); }
+  .cat--brand .cat__h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cat--brand .cat__first { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  /* u ekran iz studija se pretapa sam zid 16:9, ne cela visoka zona ispod njega */
+  .cat--brand .cat__hero { flex: 1; min-height: 0; aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; box-shadow: none; view-transition-name: none; }
+  .cat--brand .bw { view-transition-name: screen; }
+  .cat--brand .bw { inset: 0 0 auto; height: calc((100vw - 32px) * .5625); transition: opacity .3s var(--out), height .9s cubic-bezier(.65, 0, .35, 1); }
+  .cat--brand .bw.is-k { height: 100%; }
+  .cat--brand .bw.is-k::before { opacity: 0; }
+  .cat--brand .bw .bw__t, .cat--brand .bw.is-k .bw__t { transition: left .9s cubic-bezier(.65, 0, .35, 1), top .9s cubic-bezier(.65, 0, .35, 1), width .9s cubic-bezier(.65, 0, .35, 1), height .9s cubic-bezier(.65, 0, .35, 1), box-shadow .6s var(--out); }
+  .cat--brand .bw.is-k .bw__t { width: calc(50% - 4px); height: calc(33.333% - 5.34px); }
+  .cat--brand .bw.is-k .bw__t:nth-child(odd) { left: 0; }
+  .cat--brand .bw.is-k .bw__t:nth-child(even) { left: calc(50% + 4px); }
+  .cat--brand .bw.is-k .bw__t:nth-child(-n+2) { top: 0; }
+  .cat--brand .bw.is-k .bw__t:nth-child(n+3) { top: calc(33.333% + 2.67px); }
+  .cat--brand .bw.is-k .bw__t:nth-child(n+5) { top: calc(66.667% + 5.34px); }
+  .cat--brand .bw .bw__t:nth-child(2) { transition-delay: .06s; } .cat--brand .bw .bw__t:nth-child(3) { transition-delay: .12s; }
+  .cat--brand .bw .bw__t:nth-child(4) { transition-delay: .18s; } .cat--brand .bw .bw__t:nth-child(5) { transition-delay: .24s; }
+  .cat--brand .bw .bw__t:nth-child(6) { transition-delay: .3s; }
+  .mk { min-height: 0; border-radius: 8px; }
+  .mk > img { width: 58%; max-height: 40%; translate: 0 -10px; }
+  .mk__n { left: 12px; right: 12px; bottom: 11px; display: grid; justify-content: start; gap: 4px; font-size: 15px; }
+  .mk__n small { display: block; text-align: left; }
+  .mk__ballie { left: 61%; top: 47%; width: 80%; }
+  .cat--brand .cat__aside { gap: 10px; }
+  .cat--brand .cat__line { max-width: none; font-size: 16px; line-height: 1.42; }
+  .cat--brand .cat__line b { margin-top: 10px; font-size: 12px; }
+  @media (max-height: 720px) {   /* nizak telefon: pločice su niže, pa znak ide gore, a vrsta rada se ne ispisuje */
+    .mk > img { max-height: 36%; translate: 0 -15px; }
+    .mk__n { bottom: 9px; font-size: 14px; }
+    .mk__n small { display: none; }
+    .cat--brand .cat__line { font-size: 15px; }
+  }
+
+  /* dole stoji jedna traka: meni kategorija na heroju i na kraju, brendovi dok se prolazi kroz svetove */
+  .bar__nav { transition: opacity .3s var(--out), translate .3s var(--out), visibility 0s; }
+  .bar::after { transition: opacity .3s var(--out); }
+  body.is-brand:has(.dock:not(.is-off)) .bar__nav { opacity: 0; translate: 0 20px; visibility: hidden; transition: opacity .3s var(--out), translate .3s var(--out), visibility 0s .3s; }
+  body.is-brand:has(.dock:not(.is-off)) .bar::after { opacity: 0; }
+  body.is-brand .dock { display: flex; left: 50%; bottom: calc(10px + var(--sb)); width: max-content; max-width: calc(100vw - 12px); translate: -50% 0; gap: 2px; padding: 4px; border-radius: 99px;
+    background: rgba(10, 10, 11, .8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5); -webkit-mask: none; mask: none;
+    font: 600 13px/1 var(--f-sans); transition: opacity .35s var(--out), translate .35s var(--out); }
+  body.is-brand .dock.is-off { opacity: 0; translate: -50% 20px; pointer-events: none; }
+  body.is-brand .dock a { display: flex; align-items: center; height: 44px; padding: 0 13px; color: rgba(242, 239, 234, .72); font: inherit; }
+  body.is-brand .dock a[aria-current="true"] { background: var(--text); color: var(--bg); }
+
+  /* Nomad: naslov gore, znak u sredini, pasus stiže kad vatra plane */
+  .ns-fire__top { left: 20px; right: 20px; top: calc(74px + var(--st) + 2svh); width: auto; }
+  .ns-fire__top .w__h { font-size: clamp(38px, 11.2vw, 52px); }
+  .ns-fire__v { top: 56%; width: 118vw; max-width: none; }
+  .ns-fire__body { left: 20px; right: 20px; bottom: calc(84px + var(--sb)); max-width: none; opacity: 0; translate: 0 16px; transition: opacity .5s var(--out), translate .5s var(--out); }
+  .ns-fire.is-lit .ns-fire__body { opacity: 1; translate: 0 0; }
+  .ns-fire .hint { bottom: calc(88px + var(--sb)); transition: opacity .4s; }
+  .ns-fire.is-go .hint { opacity: 0; }
+
+  /* staze: prevlači se prstom u stranu, svaka primena staje cela na ekran */
+  .trk__rail { gap: 16px; padding: 84px 20px 56px; }
+  .trk:not(.is-pin) .trk__pin { scrollbar-width: none; }
+  .trk:not(.is-pin) .trk__pin::-webkit-scrollbar { display: none; }
+  .trk:not(.is-pin) .trk__g { position: sticky; inset: auto; left: 0; flex: none; align-self: stretch; width: 100vw; margin-right: -100vw; }   /* ton staze stoji dok primene prolaze */
+  .pan { height: auto; }
+  .pan > img, .pan > video { width: auto; height: auto; max-width: calc(100vw - 56px); max-height: 56svh; }
+  .pan--film > video { height: 56svh; }
+  .pan--txt { width: 72vw; padding-bottom: 34px; }
+  .pf { width: min(64vw, 44svh); }
+  .ig { width: calc(100vw - 56px); height: auto; }
+  .sw button, .snd { min-height: 44px; }
+  .snd { padding: 8px 16px; font-size: 13px; }
+
+  /* Cassa */
+  .cr-build .scn__pin { gap: 22px; padding: calc(84px + var(--st)) 20px calc(84px + var(--sb)); }
+  .cr-mark { height: 26svh; }
+  .cr-dn__in { gap: 28px; padding: 72px 20px; }
+
+  /* Ballies */
+  .w--bl { padding: 84px 20px 72px; }
+  .bl { gap: 26px; }
+  .bl__traits button { min-height: 54px; }
+
+  /* škole: feed se prevlači u stranu, bez skrola u skrolu */
+  .w--sc { display: block; padding: 84px 20px 72px; }
+  .sc__head, .tabs { max-width: none; }
+  .tabs { margin-top: 26px; }
+  .tabs button { flex: 1; min-width: 0; }
+  .sc__panels { display: block; margin-top: 28px; }
+  .sc__p:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; justify-items: stretch; }
+  .sc__info { grid-column: auto; grid-row: auto; padding-top: 0; }
+  .sc__logo { height: 64px; }
+  .sc__info p { margin-top: 18px; }
+  .phone { grid-column: auto; grid-row: auto; width: auto; height: auto; margin-inline: -20px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .feed { display: flex; align-items: flex-start; gap: 10px; height: auto; padding: 0 20px; overflow: auto hidden; overscroll-behavior: auto; scroll-snap-type: x mandatory; border-radius: 0; background: none; }
+  .post { flex: none; width: min(74vw, 340px); scroll-snap-align: center; overflow: hidden; border-radius: 12px; background: #000; }
+  .post + .post { margin-top: 0; }
+  .day { grid-column: auto; grid-row: auto; width: auto; margin-top: 72px; }
+  .day__row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
+  .day__row figure { flex: none; width: min(78vw, 360px); scroll-snap-align: center; }
+
+  .br-foot { padding: 72px 20px calc(100px + var(--sb)); }
+  .br-foot__back { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
 /* ---------- smanjen pokret: kraj scene odmah, bez zakačenih staza ---------- */
 @media (prefers-reduced-motion: reduce) {
   .scn { height: auto; }

@@ -3,7 +3,7 @@
   const q = (s, r = document) => r.querySelector(s);
   const qq = (s, r = document) => [...r.querySelectorAll(s)];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wide = matchMedia("(min-width: 861px)");
+  const wide = matchMedia("(min-width: 861px) and (min-aspect-ratio: 801/1000)");   // uspravan tablet ide kao telefon (t.css)
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const seg = (p, a, b) => clamp((p - a) / (b - a));
 

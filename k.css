@@ -193,19 +193,8 @@ html[data-back="3d"] #scr { background-image: url(m/studio/end-3d.webp); }
 .bw.flat .bw__t, html[data-back="brand"] .bw:not(.out) .bw__t { left: var(--X); top: var(--Y); width: 26.146%; height: 44.074%; }
 :root[data-in="fly"]::view-transition-group(screen) { animation-duration: .95s; animation-timing-function: cubic-bezier(.65, 0, .15, 1); }
 
-@media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .is-studio { overflow: auto; height: auto; }
-  .studio { padding: 76px 0 var(--pad); }
-  .studio .stage { position: relative; left: 0; top: 0; width: 100%; translate: none; }
-  .hit, .hv { display: none; }
-  .dock { position: static; translate: none; flex-direction: column; align-items: stretch; gap: 0; margin: 18px var(--pad) 0; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-  .dock a, .dock button { margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: left; font: 800 30px/1 var(--f-disp); letter-spacing: -.02em; color: var(--text); }
-  .dock::before { display: none; }
-  .dock button::before, .dock__t { display: none; }
-  .dock .dock__ct { margin: 14px 0 0; padding: 18px 20px; border: 0; border-radius: 999px; transform: none; }
-  .dock a, .dock button { display: flex; align-items: center; gap: .6em; }
-  .dock svg { display: block; width: 26px; height: 26px; }
-}
+/* telefon i uspravan tablet: studio je isti kadar kroz koji se kamera prevlači (t.css, k.js); traka i natpisi stanica postoje samo tamo */
+.tb, .cap, .ab__x--m { display: none; }
 
 /* ---------- About: dve tanke ploče se otvore kao vrata sa šarkom kod Boška, svetlo prstena pređe preko njih i upali ih; studio se zatamni ---------- */
 .ab { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: hidden; }
@@ -750,25 +739,8 @@ video.sc__m, iframe.sc__m { width: min(100%, (100dvh - 2 * clamp(56px, 5vw, 80px
   .sc__nav { top: calc(62dvh / 2 + 26px); width: 40px; height: 40px; }
   .sc__prev { left: 8px; } .sc__next { right: 8px; }
 }
-
-/* ---------- telefon: verzija za telefon je u izradi; sajt se ne prikazuje, samo obaveštenje (isti uslov kao small() u k.js) ---------- */
-.mob { display: none; }
-@media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  html:has(.mob), html:has(.mob) body { overflow: hidden; height: 100dvh; }
-  body > :not(.mob) { display: none !important; }
-  .mob { display: flex; flex-direction: column; justify-content: flex-end; position: fixed; inset: 0; z-index: 1000; overflow: auto; background: var(--bg); }
-  .mob picture { position: absolute; inset: 0 0 auto; height: 68%; }
-  .mob__img { width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 32%; }
-  .mob::before { content: ""; position: absolute; inset: 0 0 auto; height: 68%; z-index: 1;
-    background: linear-gradient(to bottom, rgba(10,10,11,.15), rgba(10,10,11,0) 30%, rgba(10,10,11,.75) 78%, var(--bg)); }
-  .mob__txt { position: relative; z-index: 2; padding: 0 24px max(28px, env(safe-area-inset-bottom)); max-width: 34rem; }
-  .mob__k { margin: 0 0 12px; font: 600 12px/1 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--sig); }
-  .mob__h { margin: 0; font: 800 clamp(38px, 11vw, 56px)/.98 var(--f-disp); letter-spacing: -.025em; text-wrap: balance; }
-  .mob__p { margin: 16px 0 26px; font-size: 17px; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
-  .mob__cta { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 3px; background: var(--rec); color: #fff;
-    font: 600 17px/1 var(--f-sans); text-decoration: none; }
-  .mob__cta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-  .mob__row { display: flex; gap: 10px; margin: 10px 0 0; }
-  .mob__row a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 52px; border: 1px solid var(--line-2); border-radius: 3px;
-    font: 600 16px/1 var(--f-sans); text-decoration: none; }
+/* položen telefon: strane kategorija su složene za uspravan ekran (studio u 16:9 ostaje, tu položen ekran radi) */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  html:not([data-page="studio"])::after { content: "Turn your phone upright."; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px;
+    background: #050506; color: var(--text); font: 600 22px/1.2 var(--f-disp); letter-spacing: -.01em; text-align: center; }
 }

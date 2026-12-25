@@ -24,7 +24,7 @@ SITE = "https://bosko.trif.rs/"
 # the public site (tracked files only): the studio and its five category pages, their media (m/),
 # the shared fonts/CV/prototype media (media/), the live prototypes (ui/) and the redirects that
 # take old addresses (work/, projects/*/live/, ui/<old>/) to the new pages
-PUBLIC_FILES = {"index.html", "404.html", "favicon.ico", "apple-touch-icon.png", "robots.txt", "sitemap.xml", "k.css", "k.js"}
+PUBLIC_FILES = {"index.html", "404.html", "favicon.ico", "apple-touch-icon.png", "robots.txt", "sitemap.xml", "k.css", "t.css", "k.js"}
 PUBLIC_DIRS = ("m/", "media/", "motion/", "uiux/", "ai-video/", "brending/", "3d/", "ui/", "work/", "projects/")
 # inside a public place but only used to build the site (media/manifest.json holds source paths from this PC)
 BUILD_ONLY = {"media/manifest.json", "media/cases/manifest.json"}

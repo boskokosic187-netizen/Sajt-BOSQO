@@ -23,23 +23,14 @@
 <link rel="preload" href="/media/fonts/Chillax-Semibold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/media/fonts/Chillax-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>@view-transition{navigation:auto}</style>
-<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px), (max-aspect-ratio: 4/5)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
-<link rel="stylesheet" href="../k.css?v=d9929f5c">
-<script src="../k.js?v=1535e0e3" defer></script>
-<link rel="stylesheet" href="b.css?v=c9b63a80">
-<script src="b.js?v=3d6392d2" defer></script>
+<script>(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');s.removeItem('k_in');s.removeItem('k_back');if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}if(b&&d.dataset.page==='studio')d.dataset.from=b;if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}if(b&&d.dataset.page==='studio')d.dataset.back=b;addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();</script>
+<link rel="stylesheet" href="../k.css?v=681a9ef3">
+<link rel="stylesheet" href="../t.css?v=d812e15c" media="(max-width: 760px), (max-aspect-ratio: 4/5)">
+<script src="../k.js?v=a3043937" defer></script>
+<link rel="stylesheet" href="b.css?v=1cf2d691">
+<script src="b.js?v=0c2e89ef" defer></script>
 </head>
 <body class="is-cat is-brand">
-<section class="mob" aria-labelledby="mob-h">
-  <picture><source media="(min-width: 600px)" srcset="../m/studio/mob-t.webp" width="1240" height="1080"><img class="mob__img" src="../m/studio/mob.webp" alt="Boško Kosić in his studio" width="760" height="1080" loading="lazy" decoding="async"></picture>
-  <div class="mob__txt">
-    <p class="mob__k">Mobile version in progress</p>
-    <h2 class="mob__h" id="mob-h">The studio opens on desktop.</h2>
-    <p class="mob__p">I’m rebuilding this site for phones. Until then, open it on a computer, or just write to me.</p>
-    <a class="mob__cta" href="mailto:boskokosic187@gmail.com?subject=Project%20brief"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.6 6.6 12 13l8.4-6.4"/></svg>Email me</a>
-    <p class="mob__row"><a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="/media/cv/Bosko-Kosic-CV.pdf" download>CV ↓</a></p>
-  </div>
-</section>
 <header class="bar">
   <a class="bar__mark bar__back" href="../" data-back>← Studio</a>
   <nav class="bar__nav" aria-label="Categories"><a href="../motion/">Motion & Video</a><a href="../uiux/">UI/UX</a><a href="../ai-video/">AI Video</a><a href="../brending/" aria-current="page">Branding</a><a href="../3d/">3D & CGI</a></nav>
