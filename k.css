@@ -356,6 +356,68 @@ html.ab-film .ab::backdrop { background: radial-gradient(ellipse 27% 70% at 50% 
     0 70px 90px -60px #000, 0 30px 140px -30px rgba(0,0,0,.85), 0 0 70px -30px rgba(102, 238, 216, .35); }
 .ab__scr::before { background: rgba(8, 11, 13, .96); }
 .ab__scr--l::before { background: rgba(8, 11, 13, .96); }
+/* mehur (širok ekran, pun pokret): iz Boška izlete dva staklena mehura, otplove u stranu i naduvaju se u ekrane uz kratko
+   „žele“ podrhtavanje; na zatvaranju se ekran skupi nazad u mehur, priđe Bošku i pukne. Ekran se više ne otvara kao krilo
+   vrata: stoji pod istim uglom (isti kadar kao pre, zato pomak po dubini --bz), a sve nose scale i translate. */
+@media (width > 1000px) and (not (max-aspect-ratio: 5/4)) and (prefers-reduced-motion: no-preference) {
+  .ab__set { --on: .7s; --bd: calc(50vw - var(--px) - var(--pw) / 2); --bz: calc(var(--pw) * -.035); }
+  .ab .ab__scr, .ab.in .ab__scr { transform-origin: 50% 50%; translate: 0 0 var(--bz); transition: none; }
+  .ab .ab__scr--l { --s: 1; rotate: y 4deg; }
+  .ab .ab__scr--r { --s: -1; rotate: y -4deg; }
+  .ab.in .ab__scr { animation: ab-bub 1.05s linear both, ab-round-in 1.05s linear both; }
+  .ab.in .ab__scr--r { animation-delay: .07s; }
+  .ab.out .ab__scr { animation: ab-pop .58s linear both, ab-round-out .58s linear both; }
+  .ab.out .ab__scr--r { animation-delay: .03s; }
+  /* zavesa: tamno staklo mehura (neprovidna, da se sadržaj ne nazire kroz mehur); kad se ekran naduva, razbistri se */
+  .ab .ab__scr::before { background: #090e10; }
+  .ab.in .ab__scr--l::before { animation: ab-clear .42s ease-out var(--on) both; }
+  .ab.in .ab__scr--r::before { animation: ab-clear .42s ease-out calc(var(--on) + .07s) both; }
+  .ab.out .ab__scr::before { animation: ab-fog .14s ease-out both; }
+  /* koža mehura: odsjaj gore levo, tirkizni rub i topli odsjaj bine odozdo; prati oblik ekrana i vidi se samo dok je ekran mehur */
+  .ab .ab__scr::after { inset: 0; width: auto; left: 0; right: 0; scale: none; translate: none; opacity: 0; border-radius: inherit;
+    background: radial-gradient(34% 26% at 31% 24%, rgba(255,255,255,.85), rgba(255,255,255,.18) 55%, rgba(255,255,255,0) 100%),
+      radial-gradient(12% 9% at 68% 77%, rgba(255,255,255,.42), rgba(255,255,255,0) 100%),
+      linear-gradient(155deg, rgba(40,110,108,.5), rgba(8,14,16,0) 62%);
+    box-shadow: inset 0 0 0 12px rgba(190,255,246,.95), inset 0 0 110px 30px rgba(102,238,216,.62), inset 0 -170px 140px -80px rgba(255,120,50,.85); }
+  .ab.in .ab__scr--l::after { animation: ab-skin-in 1.05s linear both; }
+  .ab.in .ab__scr--r::after { animation: ab-skin-in 1.05s linear .07s both; }
+  .ab.out .ab__scr--l::after { animation: ab-skin-out .58s linear both; }
+  .ab.out .ab__scr--r::after { animation: ab-skin-out .58s linear .03s both; }
+  .ab.in .ab__lit { transition-delay: var(--on); }
+  /* kapljice kad mehur pukne */
+  .ab__set::before, .ab__set::after { content: ""; position: absolute; z-index: 3; top: 50%; left: calc(50% - 8vw); width: 6px; height: 6px; margin: -3px; border-radius: 50%;
+    pointer-events: none; opacity: 0; color: #bffff6;
+    box-shadow: 0 -46px 0 0, 34px -30px 0 -1px #fff, 48px 4px 0 0, 30px 36px 0 -1px #ffb38a, -4px 50px 0 0 #ffb38a, -36px 30px 0 -1px, -50px -6px 0 0 #fff, -28px -38px 0 -1px; }
+  .ab__set::after { left: calc(50% + 8vw); rotate: 24deg; }
+  .ab.out .ab__set::before { animation: ab-drops .24s cubic-bezier(.15, .7, .3, 1) .44s both; }
+  .ab.out .ab__set::after { animation: ab-drops .24s cubic-bezier(.15, .7, .3, 1) .47s both; }
+  .ab.warm:not([open]) .ab__set::before, .ab.warm:not([open]) .ab__set::after { opacity: .004 !important; }
+}
+@keyframes ab-bub {
+  0% { opacity: 0; scale: .03 .02; translate: calc((var(--bd) - 3vw) * var(--s)) calc(var(--h) * .07) var(--bz); animation-timing-function: cubic-bezier(.2, .7, .35, 1); }
+  9% { opacity: 1; }
+  20% { scale: .1 .078; animation-timing-function: ease-in-out; }
+  31% { scale: .152 .094; animation-timing-function: ease-in-out; }
+  40% { opacity: 1; scale: .17 .115; translate: calc((var(--bd) - 11vw) * var(--s)) calc(var(--h) * -.04) var(--bz); animation-timing-function: cubic-bezier(.6, 0, .25, 1); }
+  64% { scale: 1.05 1.035; translate: 0 0 var(--bz); animation-timing-function: ease-in-out; }
+  76% { scale: .978 1.018; animation-timing-function: ease-in-out; }
+  88% { scale: 1.01 .993; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; scale: 1 1; translate: 0 0 var(--bz); }
+}
+@keyframes ab-round-in { 0%, 53% { border-radius: 50%; animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 74%, 100% { border-radius: 30px; } }
+@keyframes ab-round-out { 0%, 10% { border-radius: 30px; animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 34%, 100% { border-radius: 50%; } }
+@keyframes ab-pop {
+  0% { opacity: 1; scale: 1 1; translate: 0 0 var(--bz); animation-timing-function: ease-out; }
+  12% { scale: 1.025 1.02; translate: 0 0 var(--bz); animation-timing-function: cubic-bezier(.6, 0, .3, 1); }
+  58% { scale: .17 .115; translate: calc((var(--bd) - 10vw) * var(--s)) calc(var(--h) * -.02) var(--bz); animation-timing-function: ease-in-out; }
+  74% { opacity: 1; scale: .14 .095; translate: calc((var(--bd) - 8vw) * var(--s)) 0 var(--bz); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  100% { opacity: 0; scale: .25 .17; translate: calc((var(--bd) - 8vw) * var(--s)) 0 var(--bz); }
+}
+@keyframes ab-clear { to { opacity: 0; } }
+@keyframes ab-fog { from { opacity: 0; } }
+@keyframes ab-skin-in { 0% { opacity: 0; } 9%, 46% { opacity: 1; } 68%, 100% { opacity: 0; } }
+@keyframes ab-skin-out { 0%, 14% { opacity: 0; } 42%, 100% { opacity: 1; } }
+@keyframes ab-drops { 0% { opacity: 0; scale: .8; } 12%, 55% { opacity: 1; } 100% { opacity: 0; scale: 1.9; } }
 .ab__x { padding: .6em 1.1em; border: 0; border-radius: 999px; color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.1); transition: background .2s, transform .4s var(--spring); }
 .ab__x:hover { background: linear-gradient(180deg, rgba(102,238,216,.3), rgba(102,238,216,.1)); box-shadow: inset 0 1px 0 rgba(200,255,246,.7), inset 0 0 0 1px rgba(102,238,216,.25); transform: scale(1.05); }
