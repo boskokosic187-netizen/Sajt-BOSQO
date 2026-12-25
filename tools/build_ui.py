@@ -16,7 +16,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "ui")
 BOSQO = "D:/Desktop/Production Visuals/BOSQO"
-SLUGS = ["accord", "apsis"]
+SLUGS = ["accord", "apsis", "nocturne"]
 
 
 def read(name):
@@ -88,7 +88,39 @@ def media():
     io.open(os.path.join(SRC, "accord-wordmark.svg"), "w", encoding="utf-8").write(svg)
 
 
+def nocturne():
+    """NOCTURNE pictures (Midjourney, the cabin morning from Gemini) -> media/ui/nocturne.
+    A missing source keeps the picture already there; nothing is made bigger than its file."""
+    from PIL import Image
+    src, M = "D:/Desktop/NOCTURNE_MJ", os.path.join(ROOT, "media", "ui", "nocturne")
+    jobs = {  # source name -> (web name, width, aspect w/h)
+        "nr_view_1_dusk": ("view-1", 2400, 3), "nr_view_2_night": ("view-2", 2400, 3),
+        "nr_view_3_dawn": ("view-3", 2400, 3), "nr_view_4_lagoon": ("view-4", 2400, 3),
+        "nr_hero_train": ("train", 1920, 16 / 9), "nr_cabin_sleeper": ("cabin-sleeper", 1500, 1.5),
+        "nr_cabin_sleeper_morning": ("cabin-sleeper-am", 1500, 1.5), "nr_cabin_couchette": ("cabin-couchette", 1500, 1.5),
+        "nr_cabin_suite": ("cabin-suite", 1500, 1.5),
+    }
+    for name, (dst, w, ar) in jobs.items():
+        p = next((os.path.join(src, name + e) for e in (".png", ".jpg", ".jpeg", ".webp") if os.path.exists(os.path.join(src, name + e))), None)
+        if not p:
+            print("missing", name)
+            continue
+        im = Image.open(p).convert("RGB")
+        cw, ch = im.size   # crop to the slot's aspect around the centre (the windows pan, so views keep their width)
+        if abs(cw / ch - ar) > 0.01:
+            if cw / ch > ar:
+                nw = round(ch * ar); im = im.crop(((cw - nw) // 2, 0, (cw - nw) // 2 + nw, ch))
+            else:
+                nh = round(cw / ar); im = im.crop((0, (ch - nh) // 2, cw, (ch - nh) // 2 + nh))
+        if im.width > w:
+            im = im.resize((w, round(w / ar)), Image.LANCZOS)
+        im.save(os.path.join(M, dst + ".webp"), "WEBP", quality=82, method=6)
+        print(f"nocturne/{dst}.webp", im.size)
+
+
 if __name__ == "__main__":
     if "media" in sys.argv:
         media()
+    if "nocturne" in sys.argv:
+        nocturne()
     build()

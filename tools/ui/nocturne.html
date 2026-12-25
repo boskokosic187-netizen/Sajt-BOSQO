@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>NOCTURNE night train booking concept | Boško Kosić</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Concept: booking for NOCTURNE, a night train from Amsterdam to Venice, where you drag through the night to see your window. UI/UX design by Boško Kosić.">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="preload" href="../../media/ui/fonts/Melodrama-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../media/ui/fonts/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<!--@shared.css-->
+<style>
+@font-face{font-family:Melodrama;src:url(../../media/ui/fonts/Melodrama-Variable.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Switzer;src:url(../../media/ui/fonts/Switzer-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--back:#05070D;--ink:#080C17;--ink2:#0E1424;--ink3:#161D31;--bone:#EFE8DA;--mut:rgba(239,232,218,.62);--dim:rgba(239,232,218,.36);--line:rgba(239,232,218,.13);
+  --lamp:#F2B15E;--lamp2:#FFD49A;--out:cubic-bezier(.2,.8,.2,1)}
+#fit{background:var(--ink);color:var(--bone);font:400 15px/1.5 Switzer,sans-serif;font-variant-numeric:tabular-nums}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}
+.lab{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.disp{font-family:Melodrama,serif;font-weight:400;letter-spacing:-.005em}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:6;height:76px;margin-bottom:-76px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 40px;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.is-stuck{background:rgba(8,12,23,.78);backdrop-filter:blur(18px) saturate(1.2);border-color:var(--line)}
+.nav ul{display:flex;gap:32px;font-size:13px;letter-spacing:.03em}
+.nav li a{color:var(--mut);transition:color .25s}.nav li a:hover,.nav li a[aria-current]{color:var(--bone)}
+.wm{font:500 25px/1 Melodrama,serif;letter-spacing:.32em;margin-right:-.32em}
+.nav__r{justify-self:end;display:flex;gap:26px;align-items:center;font-size:13px;letter-spacing:.03em;color:var(--mut)}
+.nav__r a:hover{color:var(--bone)}
+.pill{height:38px;padding:0 18px;border-radius:19px;background:var(--bone);color:var(--ink);font-weight:600;font-size:13px;display:inline-flex;align-items:center;transition:background .25s}
+.pill:hover{background:#fff}
+
+/* hero: the window */
+.hero{position:relative;height:900px}
+.win{position:absolute;left:40px;top:88px;width:1360px;height:572px;border-radius:44px;overflow:hidden;background:#03050a;
+  box-shadow:inset 0 0 0 1px rgba(239,232,218,.07),0 0 0 10px #03050a,0 0 0 11px rgba(239,232,218,.08),0 40px 90px rgba(0,0,0,.55)}
+.v{position:absolute;inset:0;opacity:0;will-change:opacity}
+.v img{position:absolute;top:0;left:0;height:100%;width:auto;max-width:none;will-change:transform}
+.win::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to top,rgba(3,5,10,.86) 0,rgba(3,5,10,.35) 34%,transparent 58%),linear-gradient(to bottom,rgba(3,5,10,.45),transparent 22%)}
+/* the lamp in the cabin, caught on the glass */
+.win::after{content:"";position:absolute;right:-120px;top:-160px;width:620px;height:520px;z-index:2;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(242,177,94,.16),transparent);mix-blend-mode:screen;opacity:var(--lampa,1);transition:opacity .8s}
+.now{position:absolute;left:36px;top:30px;z-index:3;display:flex;align-items:center;gap:12px;height:36px;padding:0 16px 0 14px;border-radius:18px;background:rgba(8,12,23,.5);backdrop-filter:blur(12px);border:1px solid var(--line);font-size:13px}
+.now b{font-weight:600}
+.now i{width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 4px rgba(242,177,94,.18)}
+.now span{color:var(--mut)}
+.play{position:absolute;right:30px;bottom:30px;z-index:3;height:44px;padding:0 20px 0 16px;border-radius:22px;border:1px solid rgba(239,232,218,.3);background:rgba(8,12,23,.42);backdrop-filter:blur(12px);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;transition:background .25s,border-color .25s}
+.play:hover{background:rgba(239,232,218,.12);border-color:var(--bone)}
+.play svg{width:14px;height:14px;fill:currentColor}
+.play .ps{display:none}.play.on .pl{display:none}.play.on .ps{display:block}
+.h1w{position:absolute;left:54px;bottom:46px;z-index:3;width:1140px}
+h1{font:400 106px/.9 Melodrama,serif;letter-spacing:-.01em;margin-top:16px}
+h1 em{font-style:normal;color:var(--lamp2)}
+
+/* the night, as a track */
+.jr{position:absolute;left:40px;right:40px;top:700px;display:grid;grid-template-columns:1fr 268px;gap:56px;align-items:start}
+.trk{position:relative;height:150px;touch-action:none;cursor:pointer;user-select:none}
+.trk__hint{position:absolute;left:0;top:0}
+.trk__bar{position:absolute;left:0;right:0;top:62px;height:2px;background:var(--line);border-radius:2px}
+.trk__done{position:absolute;left:0;top:62px;height:2px;background:var(--bone);border-radius:2px;width:0}
+.sleep{position:absolute;top:55px;height:16px;border-radius:8px;background:rgba(239,232,218,.06)}
+.sleep span{position:absolute;left:50%;top:-24px;transform:translateX(-50%);white-space:nowrap;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.sun{position:absolute;top:30px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--lamp);letter-spacing:.06em;white-space:nowrap}
+.sun{transition:opacity .3s}.sun.hide{opacity:0}
+.sun i{width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:0 0 12px var(--lamp)}
+.st{position:absolute;top:58px;width:1px;height:10px;background:var(--dim)}
+.st.big{top:55px;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:var(--ink);border:1.5px solid var(--mut);top:58.5px;margin-top:-3.5px}
+.stl{position:absolute;top:82px;white-space:nowrap;font-size:13px;line-height:1.35;color:var(--mut);transform:translateX(-50%);transition:color .3s}
+.stl b{display:block;font-weight:500;color:var(--bone)}
+.stl.l{transform:none}.stl.r{transform:translateX(-100%);text-align:right}
+.stl.on{color:var(--lamp2)}
+.hd{position:absolute;top:63px;z-index:2;transform:translate(-50%,-50%);pointer-events:none}
+.hd i{display:block;width:22px;height:22px;border-radius:50%;background:var(--bone);box-shadow:0 0 0 6px rgba(239,232,218,.14),0 4px 14px rgba(0,0,0,.5);transition:transform .2s var(--out)}
+.trk.drag .hd i{transform:scale(1.18)}
+.hd b{position:absolute;left:50%;bottom:28px;transform:translateX(var(--bx,-50%));padding:5px 10px;border-radius:12px;background:var(--bone);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.book{padding-top:8px}
+.book p{font-size:13px;color:var(--mut);line-height:1.6}
+.book .from{display:flex;align-items:baseline;gap:10px;margin:8px 0 16px}
+.book .from b{font:250 46px/1 Switzer,sans-serif;letter-spacing:-.03em}
+.btn{height:52px;border-radius:26px;background:var(--lamp);color:#1b1206;font-weight:600;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;transition:background .25s,transform .25s var(--out)}
+.btn:hover{background:var(--lamp2);transform:translateY(-1px)}
+
+/* sections */
+.sec{padding:108px 80px 0}
+.sec__head{display:grid;grid-template-columns:1fr 370px;align-items:end;gap:40px;margin-bottom:40px}
+h2{font:400 66px/.94 Melodrama,serif;letter-spacing:-.008em;margin-top:12px}
+.sec__head p{color:var(--mut)}
+
+/* cabins */
+.cab{display:grid;grid-template-columns:1fr 470px;gap:44px}
+.photo{position:relative;border-radius:6px;overflow:hidden;background:#000;aspect-ratio:3/2}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s,transform 1.6s var(--out);transform:scale(1.03)}
+.photo img.on{opacity:1;transform:none}
+.photo figcaption{position:absolute;left:24px;bottom:22px;z-index:1;display:flex;gap:8px}
+.photo figcaption span{height:30px;padding:0 13px;border-radius:15px;background:rgba(8,12,23,.6);backdrop-filter:blur(10px);font-size:12px;display:flex;align-items:center}
+.cls{border-top:1px solid var(--line)}
+.cl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 18px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);color:var(--mut);transition:color .3s,padding .4s var(--out);position:relative}
+.cl::before{content:"";position:absolute;left:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--lamp);opacity:0;transition:opacity .3s}
+.cl b{font:400 34px/1 Melodrama,serif;color:var(--bone)}
+.cl small{grid-column:1;font-size:13px}
+.cl .pr{grid-row:1/3;grid-column:2;text-align:right;font-size:12px;line-height:1.4}
+.cl .pr strong{display:block;font:300 26px/1.1 Switzer,sans-serif;letter-spacing:-.02em;color:var(--bone)}
+.cl:hover,.cl.on{color:var(--bone);padding-left:22px}
+.cl.on::before{opacity:1}
+.car{margin-top:22px}
+.car__t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.car__t span:last-child{font-size:12px;color:var(--dim)}
+.plan{position:relative;height:68px;border-radius:14px 34px 34px 14px;border:1.5px solid var(--dim);padding:7px 30px 7px 7px;display:flex;gap:4px}
+.plan::after{content:"";position:absolute;right:12px;top:50%;width:10px;height:10px;margin-top:-5px;border-top:1.5px solid var(--dim);border-right:1.5px solid var(--dim);transform:rotate(45deg)}
+.cb{flex:1;border-radius:6px;background:var(--ink3);font-size:11px;color:var(--mut);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;transition:background .25s,color .25s;position:relative}
+.cb:hover{background:#243050;color:var(--bone)}
+.cb.x{background:rgba(239,232,218,.03);color:rgba(239,232,218,.2);cursor:not-allowed}
+.cb.on{background:var(--lamp);color:#1b1206;font-weight:600}
+.legend{display:flex;gap:18px;margin-top:10px;font-size:12px;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:7px}.legend i{width:10px;height:10px;border-radius:3px;background:var(--ink3)}
+.legend .lx i{background:rgba(239,232,218,.06);box-shadow:inset 0 0 0 1px var(--line)}.legend .lo i{background:var(--lamp)}
+.berth{display:flex;gap:8px;margin-top:18px}
+.bt{flex:1;height:42px;border-radius:21px;border:1px solid var(--line);font-size:13px;color:var(--mut);transition:all .25s}
+.bt:hover{border-color:var(--dim);color:var(--bone)}
+.bt.on{border-color:var(--bone);color:var(--bone)}
+.bt[hidden]{display:none}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.tot p{font-size:13px;color:var(--mut)}
+.tot p b{display:block;font:250 40px/1 Switzer,sans-serif;letter-spacing:-.03em;color:var(--bone);margin-top:6px}
+.tot .btn{width:200px}
+
+/* morning */
+.morn{display:grid;grid-template-columns:780px 1fr;gap:56px;align-items:center}
+.morn .photo{aspect-ratio:3/2}
+.wake{display:flex;align-items:baseline;gap:14px}
+.wake b{font:200 120px/.9 Switzer,sans-serif;letter-spacing:-.05em}
+.wake span{color:var(--mut)}
+.rng{position:relative;height:40px;margin:16px 0 6px;touch-action:none;cursor:pointer}
+.rng::before{content:"";position:absolute;left:0;right:0;top:19px;height:2px;border-radius:2px;background:linear-gradient(90deg,#24304f 0,#24304f var(--sr),var(--lamp) calc(var(--sr) + 6%),#d9cfbd 100%)}
+.rng i{position:absolute;top:20px;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--bone);box-shadow:0 0 0 6px rgba(239,232,218,.14)}
+.rng u{position:absolute;top:-2px;transform:translateX(-50%);text-decoration:none;font-size:11px;color:var(--lamp);letter-spacing:.06em;white-space:nowrap}
+.rng__s{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}
+.out{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--ink2);border:1px solid var(--line)}
+.out p{color:var(--mut);margin-top:6px}
+.out p b{color:var(--bone);font-weight:500}
+.bf{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+
+/* the line */
+.line{position:relative;margin:130px 40px 0;height:640px;border-radius:44px;overflow:hidden;background:#000}
+.line img{width:100%;height:100%;object-fit:cover}
+.line::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(3,5,10,.7),transparent 46%)}
+.line__t{position:absolute;left:60px;right:60px;top:56px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px}
+.line__t h2{font-size:92px}
+.facts{display:flex;gap:44px}
+.facts li{font-size:13px;color:var(--mut)}
+.facts b{display:block;font:250 46px/1 Switzer,sans-serif;letter-spacing:-.03em;color:var(--bone);margin-bottom:6px}
+
+footer{margin:110px 80px 0;padding:44px 0 120px;border-top:1px solid var(--line);display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:40px;font-size:13px;color:var(--mut)}
+footer .wm{display:inline-block;color:var(--bone);margin-bottom:18px}
+footer h3{font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+footer li{margin-bottom:8px}
+.fine{grid-column:1/-1;margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;justify-content:space-between}
+
+/* trip bar */
+.trip{position:absolute;left:50%;bottom:24px;z-index:8;transform:translate(-50%,140%);display:flex;align-items:center;gap:26px;height:68px;padding:0 10px 0 28px;border-radius:34px;background:rgba(14,20,36,.86);backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);transition:transform .55s var(--out);white-space:nowrap}
+.trip.on{transform:translate(-50%,0)}
+.trip p{font-size:13px;color:var(--mut)}.trip p b{color:var(--bone);font-weight:500}
+.trip i{width:1px;height:26px;background:var(--line)}
+.trip strong{font:300 28px/1 Switzer,sans-serif;letter-spacing:-.02em}
+.trip .btn{width:auto;padding:0 26px;height:48px}
+</style>
+</head>
+<body>
+<div id="fit" data-w="1440" data-h="900" data-max="1.2">
+  <div class="page no-scrollbar" id="page">
+    <header class="nav" id="nav">
+      <ul><li><a href="#top" aria-current="page">Book</a></li><li><a href="#cabins">Cabins</a></li><li><a href="#morning">On board</a></li><li><a href="#line">The line</a></li></ul>
+      <a class="wm" href="#top" aria-label="NOCTURNE">NOCTURNE</a>
+      <div class="nav__r"><a href="#top">Manage booking</a><a href="#top">EN · EUR</a><a class="pill" href="#cabins">Book a cabin</a></div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="win" id="win">
+        <div class="v"><img src="../../media/ui/nocturne/view-1.webp" width="2400" height="800" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-2.webp" width="2400" height="800" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-3.webp" width="2400" height="800" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-4.webp" width="2400" height="800" alt="" decoding="async"></div>
+        <p class="now" aria-live="polite"><i></i><b id="nowT">19:52</b><span id="nowP">Leaving Amsterdam</span></p>
+        <div class="h1w"><p class="lab">Night train · Amsterdam → Venice</p><h1>Fall asleep in Amsterdam.<br>Wake up <em>in the Alps.</em></h1></div>
+        <button class="play" id="play" type="button"><svg class="pl" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg><svg class="ps" viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg><span>Play the night</span></button>
+      </div>
+      <div class="jr">
+        <div class="trk" id="trk" role="slider" tabindex="0" aria-label="Time on the journey: drag to see the window" aria-valuemin="0" aria-valuemax="928" aria-valuenow="0" aria-valuetext="19:52, leaving Amsterdam">
+          <p class="trk__hint lab">Drag through the night to see your window</p>
+          <div class="trk__bar"></div><div class="trk__done" id="done"></div>
+          <div id="marks"></div>
+          <div class="hd" id="hd"><b id="hdT">19:52</b><i></i></div>
+        </div>
+        <div class="book">
+          <p>Fri 2 April · 1 traveller · Change</p>
+          <div class="from"><span class="lab">From</span><b>€79</b></div>
+          <a class="btn" href="#cabins">Choose your cabin</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="cabins">
+      <div class="sec__head">
+        <div><p class="lab">Cabins</p><h2>Three ways to spend the night.</h2></div>
+        <p>Every bed comes with fresh linen, water and breakfast. Pick a class, then pick the cabin on the plan of the car: what you see is what is free.</p>
+      </div>
+      <div class="cab">
+        <figure class="photo" id="cabPh">
+          <img data-k="couchette" src="../../media/ui/nocturne/cabin-couchette.webp" width="1500" height="1000" alt="A six-berth couchette compartment made up for the night" loading="lazy" decoding="async">
+          <img data-k="sleeper" class="on" src="../../media/ui/nocturne/cabin-sleeper.webp" width="1500" height="1000" alt="A private two-berth sleeper cabin at night" loading="lazy" decoding="async">
+          <img data-k="suite" src="../../media/ui/nocturne/cabin-suite.webp" width="1500" height="1000" alt="A private suite with a double bed and its own shower" loading="lazy" decoding="async">
+          <figcaption id="cabTags"></figcaption>
+        </figure>
+        <div>
+          <div class="cls" role="radiogroup" aria-label="Class">
+            <button class="cl" data-k="couchette" role="radio"><b>Couchette</b><small>Six berths, shared, women-only cabins on request</small><span class="pr">per bed<strong>€79</strong></span></button>
+            <button class="cl on" data-k="sleeper" role="radio" aria-checked="true"><b>Sleeper</b><small>Two berths, private, a washbasin and a lock</small><span class="pr">per bed<strong>€149</strong></span></button>
+            <button class="cl" data-k="suite" role="radio"><b>Suite</b><small>A double bed, your own shower and WC</small><span class="pr">per cabin<strong>€389</strong></span></button>
+          </div>
+          <div class="car">
+            <p class="car__t"><span class="lab" id="carL">Car 32 · pick a cabin</span><span>Direction of travel →</span></p>
+            <div class="plan" id="plan"></div>
+            <p class="legend"><span><i></i>Free</span><span class="lx"><i></i>Taken</span><span class="lo"><i></i>Yours</span></p>
+          </div>
+          <div class="berth" role="radiogroup" aria-label="Berth">
+            <button class="bt" data-b="Lower">Lower</button><button class="bt" data-b="Middle">Middle</button><button class="bt" data-b="Upper">Upper</button><button class="bt" data-b="Whole cabin">Whole cabin</button>
+          </div>
+          <div class="tot"><p>Sleeper, cabin 4, lower<b id="sum">€149</b></p><button class="btn" id="addTrip" type="button">Add to trip</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="morning">
+      <div class="morn">
+        <figure class="photo" id="mPh">
+          <img class="on" src="../../media/ui/nocturne/cabin-sleeper.webp" width="1500" height="1000" alt="The cabin at night, blind half down" loading="lazy" decoding="async">
+          <img src="../../media/ui/nocturne/cabin-sleeper-am.webp" width="1500" height="1000" alt="The same cabin at dawn, with breakfast by the window" loading="lazy" decoding="async">
+        </figure>
+        <div>
+          <p class="lab">On board</p>
+          <h2>Choose your morning.</h2>
+          <div class="wake" style="margin-top:30px"><b id="wT">07:10</b><span>wake-up knock</span></div>
+          <div class="rng" id="rng" role="slider" tabindex="0" aria-label="Wake-up time" aria-valuemin="330" aria-valuemax="570" style="--sr:37%"><u id="srU">Sunrise 06:46</u><i id="rngH"></i></div>
+          <p class="rng__s"><span>05:30</span><span>09:30</span></p>
+          <div class="out"><p class="lab">Outside your window</p><p id="wOut"></p></div>
+          <div class="bf" role="radiogroup" aria-label="Breakfast">
+            <button class="bt on" data-f="Coffee and a croissant">Coffee &amp; croissant</button><button class="bt" data-f="Tea and fruit">Tea &amp; fruit</button><button class="bt" data-f="no breakfast">Let me sleep</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="line" id="line">
+      <img src="../../media/ui/nocturne/train.webp" width="1920" height="1080" alt="The NOCTURNE night train crossing a viaduct with every window lit" loading="lazy" decoding="async">
+      <div class="line__t">
+        <h2>One night,<br>four countries.</h2>
+        <ul class="facts"><li><b>15 h 28</b>door to door</li><li><b>9</b>stops</li><li><b>1 300</b>kilometres</li></ul>
+      </div>
+    </section>
+
+    <footer>
+      <div><span class="wm">NOCTURNE</span><p style="max-width:300px">A night train from Amsterdam to Venice, every night from April to October.</p></div>
+      <div><h3>Travel</h3><ul><li>Book</li><li>Cabins</li><li>Timetable</li><li>Bikes and pets</li></ul></div>
+      <div><h3>On board</h3><ul><li>Breakfast</li><li>Showers</li><li>Quiet cars</li></ul></div>
+      <div><h3>Help</h3><ul><li>Manage booking</li><li>Refunds</li><li>Contact</li></ul></div>
+      <p class="fine"><span>NOCTURNE is a fictional night train. Concept, interface and code: Boško Kosić.</span><span>EUR · English</span></p>
+    </footer>
+  </div>
+  <div class="trip" id="trip" role="status"><p><b>Fri 2 Apr</b> · Amsterdam 19:52 → Venice 11:20</p><i></i><p id="tripC"><b>Sleeper</b> · cabin 4 · lower</p><i></i><p id="tripW">Wake 07:10</p><strong id="tripP">€149</strong><button class="btn" type="button">Continue</button></div>
+</div>
+<a class="by" href="/uiux/">← Concept &amp; design: <b>Boško Kosić</b></a>
+<!--@shared.js-->
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const page = $('#page');
+  const DEP = 19 * 60 + 52, END = 928;                       // 19:52 Amsterdam → 11:20 Venice, minutes after departure
+  const clock = (m) => { m = Math.round(DEP + m) % 1440; return String((m / 60) | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const ST = [  // [minute, name, time, big, align]
+    [0, 'Amsterdam', 1, 'l'], [29, 'Utrecht', 0], [76, 'Arnhem', 0], [186, 'Köln', 1], [584, 'München', 1],
+    [666, 'Innsbruck', 0], [707, 'Brenner', 1], [840, 'Verona', 1], [928, 'Venezia', 1, 'r'],
+  ];
+  const SUN = 654;                                            // sunrise 06:46
+  const SLEEP = [218, 608];                                   // lights out 23:30 → 06:00
+  // what the window shows: [from, to] for each view, faded across the gaps
+  const VIEW = [[0, 100], [140, 560], [640, 800], [870, 928]];
+  const PLACE = [[30, 'Leaving Amsterdam'], [186, 'Along the Rhine'], [218, 'Köln, last stop before lights out'], [584, 'Somewhere in Bavaria. You are asleep.'],
+    [666, 'Inn valley, first light'], [720, 'Climbing to the Brenner Pass'], [840, 'Down the Adige valley'], [905, 'Across the lagoon'], [929, 'Venezia Santa Lucia']];
+  const place = (m) => PLACE.find((p) => m < p[0])[1];
+
+  /* the track */
+  const trk = $('#trk'), marks = $('#marks'), pct = (m) => (m / END) * 100;
+  marks.innerHTML =
+    `<div class="sleep" style="left:${pct(SLEEP[0])}%;width:${pct(SLEEP[1] - SLEEP[0])}%"><span>Lights out · 6 h 30</span></div>` +
+    `<div class="sun" style="left:${pct(SUN)}%"><span>Sunrise ${clock(SUN)}</span><i></i></div>` +
+    ST.map(([m, n, big, al]) => `<i class="st${big ? ' big' : ''}" style="left:${pct(m)}%"></i>` +
+      (big ? `<p class="stl ${al || ''}" data-m="${m}" style="left:${pct(m)}%"><b>${n}</b>${clock(m)}</p>` : '')).join('');
+
+  const views = $$('.v'), imgs = views.map((v) => $('img', v)), win = $('#win');
+  let t = 0, playing = false;
+  function setT(m) {
+    t = Math.max(0, Math.min(END, m));
+    const p = pct(t);
+    $('#hd').style.left = p + '%'; $('#done').style.width = p + '%';
+    $('#hd').style.setProperty('--bx', p < 3 ? '-22%' : p > 97 ? '-78%' : '-50%');
+    $('.sun').classList.toggle('hide', Math.abs(t - SUN) < 60);
+    $('#hdT').textContent = clock(t); $('#nowT').textContent = clock(t); $('#nowP').textContent = place(t);
+    trk.setAttribute('aria-valuenow', Math.round(t)); trk.setAttribute('aria-valuetext', `${clock(t)}, ${place(t)}`);
+    $$('.stl').forEach((s) => s.classList.toggle('on', Math.abs(+s.dataset.m - t) < 12));
+    // each view is fully there inside its span and fades into the next across the gap
+    views.forEach((v, i) => {
+      const [a, b] = VIEW[i], pa = i ? VIEW[i - 1][1] : -1, nb = i < 3 ? VIEW[i + 1][0] : 1e9;
+      let o = t >= a && t <= b ? 1 : t < a ? Math.max(0, (t - pa) / (a - pa)) : Math.max(0, 1 - (t - b) / (nb - b));
+      o = o * o * (3 - 2 * o);
+      v.style.opacity = o.toFixed(3);
+      // the train moves: each view slides along while it is in the window
+      const k = Math.max(0, Math.min(1, (t - pa) / (nb - pa)));
+      const im = imgs[i], range = Math.max(0, (win.clientHeight * 3) - win.clientWidth);
+      im.style.transform = `translate3d(${(-k * range).toFixed(1)}px,0,0)`;
+    });
+    win.style.setProperty('--lampa', t > SLEEP[0] && t < SUN ? 0.35 : 1);
+  }
+  const fromX = (e) => { const r = trk.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * END; };
+  trk.addEventListener('pointerdown', (e) => { stop(); trk.setPointerCapture(e.pointerId); trk.classList.add('drag'); setT(fromX(e)); });
+  trk.addEventListener('pointermove', (e) => { if (trk.classList.contains('drag')) setT(fromX(e)); });
+  ['pointerup', 'pointercancel'].forEach((n) => trk.addEventListener(n, () => trk.classList.remove('drag')));
+  trk.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10, PageUp: 60, PageDown: -60 }[e.key];
+    if (d) { e.preventDefault(); e.stopPropagation(); stop(); setT(t + d); }
+    if (e.key === 'Home') { stop(); setT(0); } if (e.key === 'End') { stop(); setT(END); }
+  });
+  const btn = $('#play');
+  function stop() { playing = false; btn.classList.remove('on'); }
+  btn.addEventListener('click', () => { playing = !playing; btn.classList.toggle('on', playing); if (playing && t >= END) setT(0); });
+  setT(0);
+
+  /* cabins */
+  const CL = {
+    couchette: { car: 31, n: 10, price: 79, unit: 'bed', berths: ['Lower', 'Middle', 'Upper'], taken: [1, 2, 5, 6, 9], tags: ['6 berths', 'Shared', 'Breakfast roll'] },
+    sleeper: { car: 32, n: 10, price: 149, unit: 'bed', berths: ['Lower', 'Upper', 'Whole cabin'], taken: [1, 3, 6, 7, 10], tags: ['2 berths', 'Private', 'Washbasin', 'Breakfast'] },
+    suite: { car: 33, n: 6, price: 389, unit: 'cabin', berths: ['Whole cabin'], taken: [2, 5], tags: ['Double bed', 'Own shower and WC', 'Breakfast in bed'] },
+  };
+  let cls = 'sleeper', cab = 4, berth = 'Lower', food = 'Coffee and a croissant', wake = 430;
+  const price = () => (cls === 'sleeper' && berth === 'Whole cabin' ? 269 : CL[cls].price);
+  function plan() {
+    const c = CL[cls];
+    $('#plan').innerHTML = Array.from({ length: c.n }, (_, i) => {
+      const k = i + 1, x = c.taken.includes(k);
+      return `<button class="cb${x ? ' x' : ''}${k === cab ? ' on' : ''}" data-c="${k}" ${x ? 'disabled aria-label="Cabin ' + k + ', taken"' : 'aria-label="Cabin ' + k + '"'}>${k}</button>`;
+    }).join('');
+    $$('#plan .cb:not(.x)').forEach((b) => b.addEventListener('click', () => { cab = +b.dataset.c; sync(); }));
+  }
+  function sync() {
+    const c = CL[cls];
+    if (c.taken.includes(cab) || cab > c.n) cab = [...Array(c.n).keys()].map((i) => i + 1).find((k) => !c.taken.includes(k));
+    if (!c.berths.includes(berth)) berth = c.berths[0];
+    $$('.cl').forEach((b) => { const on = b.dataset.k === cls; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    $$('#cabPh img').forEach((im) => im.classList.toggle('on', im.dataset.k === cls));
+    $('#cabTags').innerHTML = c.tags.map((x) => `<span>${x}</span>`).join('');
+    $('#carL').textContent = `Car ${c.car} · pick a cabin`;
+    $$('.berth .bt').forEach((b) => { b.hidden = !c.berths.includes(b.dataset.b); b.classList.toggle('on', b.dataset.b === berth); });
+    plan();
+    const name = cls[0].toUpperCase() + cls.slice(1), what = `cabin ${cab}${berth === 'Whole cabin' ? '' : ', ' + berth.toLowerCase()}`;
+    $('.tot p').firstChild.textContent = `${name}, ${what}${berth === 'Whole cabin' && cls !== 'suite' ? ', whole cabin' : ''}`;
+    $('#sum').textContent = '€' + price();
+    $('#tripC').innerHTML = `<b>${name}</b> · ${what.replace(', ', ' · ')}`;
+    $('#tripP').textContent = '€' + price();
+  }
+  $$('.cl').forEach((b) => b.addEventListener('click', () => { cls = b.dataset.k; sync(); }));
+  $$('.berth .bt').forEach((b) => b.addEventListener('click', () => { berth = b.dataset.b; sync(); }));
+  $('#addTrip').addEventListener('click', () => { $('#trip').classList.add('on'); page.scrollTo({ top: $('#morning').offsetTop - 60, behavior: 'smooth' }); });
+  sync();
+
+  /* the morning: wake-up time from 05:30 to 09:30 (clock minutes) */
+  const W0 = 330, W1 = 570, rng = $('#rng'), SR = DEP + SUN - 1440;   // sunrise as clock minutes (06:46)
+  rng.style.setProperty('--sr', ((SR - W0) / (W1 - W0)) * 100 + '%');
+  $('#srU').style.left = ((SR - W0) / (W1 - W0)) * 100 + '%';
+  function setW(m) {
+    wake = Math.round(Math.max(W0, Math.min(W1, m)) / 10) * 10;
+    const p = ((wake - W0) / (W1 - W0)) * 100, hh = String((wake / 60) | 0).padStart(2, '0') + ':' + String(wake % 60).padStart(2, '0');
+    $('#rngH').style.left = p + '%'; $('#wT').textContent = hh;
+    rng.setAttribute('aria-valuenow', wake); rng.setAttribute('aria-valuetext', hh);
+    const tm = wake + 1440 - DEP, dark = wake < SR - 20;
+    const [a, b] = $$('#mPh img'); a.classList.toggle('on', dark); b.classList.toggle('on', !dark);
+    const where = place(tm), f = food === 'no breakfast' ? 'No knock, no tray: we let you sleep.' : `${food} at your door at <b>${hh}</b>.`;
+    $('#wOut').innerHTML = dark
+      ? `Still dark: <b>${where.replace('. You are asleep.', '')}</b>. The peaks turn pink at ${clock(SUN)}, so set it a little later if you want to see it. ${f}`
+      : `<b>${where}</b>${wake < SR + 50 ? ', with the peaks still pink' : ''}. Arrival in Venice at 11:20. ${f}`;
+    $('#tripW').textContent = 'Wake ' + hh;
+  }
+  const fromR = (e) => { const r = rng.getBoundingClientRect(); return W0 + ((e.clientX - r.left) / r.width) * (W1 - W0); };
+  let rd = false;
+  rng.addEventListener('pointerdown', (e) => { rd = true; rng.setPointerCapture(e.pointerId); setW(fromR(e)); });
+  rng.addEventListener('pointermove', (e) => rd && setW(fromR(e)));
+  ['pointerup', 'pointercancel'].forEach((n) => rng.addEventListener(n, () => { rd = false; }));
+  rng.addEventListener('keydown', (e) => { const d = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); setW(wake + d); } });
+  $$('.bf .bt').forEach((b) => b.addEventListener('click', () => { food = b.dataset.f; $$('.bf .bt').forEach((x) => x.classList.toggle('on', x === b)); setW(wake); }));
+  setW(wake);
+
+  /* nav, trip bar */
+  page.addEventListener('scroll', () => {
+    $('#nav').classList.toggle('is-stuck', page.scrollTop > 40);
+  }, { passive: true });
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); const el = $(a.getAttribute('href')); if (el) page.scrollTo({ top: el.id === 'top' ? 0 : el.offsetTop - 60, behavior: 'smooth' });
+  }));
+  addEventListener('resize', () => setT(t));
+
+  /* the night plays in 26 s; nobody at the page: it plays by itself */
+  let auto = false;
+  UI.loop((_, dt) => {
+    if (playing || auto) {
+      setT(t + dt * (END / (playing ? 26 : 13)));
+      if (t >= END) { stop(); auto = false; }
+    }
+  });
+  if (UI.reduce) setT(650);
+  const to = (y) => () => page.scrollTo({ top: y, behavior: 'smooth' });
+  const tween = (fn, a, b, s) => () => { const t0 = performance.now(); const k = () => { const q = Math.min(1, (performance.now() - t0) / (s * 1000)); fn(a + (b - a) * q); if (q < 1 && UI.idle) requestAnimationFrame(k); }; k(); };
+  UI.attract([
+    [1.6, () => { setT(0); auto = true; }], [13.5, () => { auto = false; }], [1.2, to(860)],
+    [1.6, () => { cls = 'couchette'; sync(); }], [1.8, () => { cls = 'suite'; sync(); }], [1.8, () => { cls = 'sleeper'; sync(); }],
+    [1.2, () => { cab = 8; sync(); }], [1.2, () => { berth = 'Upper'; sync(); }], [1.4, () => $('#addTrip').click()],
+    [1.8, tween(setW, 360, 470, 2.4)], [3.2, tween(setW, 470, 430, 0.8)], [2.4, to(0)], [1.4, () => { $('#trip').classList.remove('on'); setT(0); }],
+  ]);
+})();
+</script>
+</body>
+</html>

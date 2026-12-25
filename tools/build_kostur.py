@@ -586,6 +586,11 @@ def led_page(S, mine):
 # UI/UX: interfejsi koji rade. Svaki proizvod je živ prototip na staklenom ekranu (iframe u svojoj
 # pravoj veličini, samo umanjen), ostali proizvodi lebde iza njega. APSIS dobija i telefon pored ekrana.
 UX = [
+    dict(key="nocturne", t="NOCTURNE", kind="Night train booking · Desktop", glow="#F2B15E",
+         line="A night train booked by the view. Drag through the night to see your window, then pick the cabin on the plan of the car and the hour of your morning.",
+         tryit="Drag the line under the window, pick a cabin, set your wake-up.",
+         live="../ui/nocturne/", poster="/media/ui/nocturne/poster.webp", phone=False, shots=[],
+         links=[("Open full screen", "../ui/nocturne/", True)]),
     dict(key="apsis", t="APSIS", kind="Sportsbook · Web + mobile", glow="#FF5CB8",
          line="A live-betting app where the odds never move under your thumb, the risk is as loud as the win and the limits sit beside the money.",
          tryit="Tap two odds, set a stake, open Limits from the balance.",
