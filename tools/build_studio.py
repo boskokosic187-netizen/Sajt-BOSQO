@@ -73,6 +73,12 @@ def main():
         ff(OUT / f"back-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=24, g=48, vf="reverse")
     ff(OUT / "fly-3d.mp4", "-i", F / "fin_klik_3dp.mp4", crf=24, g=48)
     ff(OUT / "back-3d.mp4", "-i", F / "fin_klik_3d.mp4", crf=24, g=48, vf="reverse")
+    # About: prilaz Bošku (prelet, on odmahne), petlja bliskog kadra (diše) i povratak u široki kadar
+    # (UE fin_fly_bosko + ekrani_fly_comp.py: BOSQO_BKSEQ=wave / BOSQO_FLYFREEZE / BOSQO_FLYREV)
+    BIG = "addroi=x=640:y=120:w=640:h=840:qoffset=-0.15"   # Boško u bliskom kadru
+    ff(OUT / "ab-in.mp4", "-i", F / "fin_about_in.mp4", crf=23, g=G_LONG)
+    ff(OUT / "ab-loop.mp4", "-i", F / "fin_about_loop.mp4", crf=23, g=G_LONG, vf=BIG)
+    ff(OUT / "ab-out.mp4", "-i", F / "fin_about_out.mp4", crf=24, g=G_LONG)
     # sadržaj ekrana posle preleta (isti izvor i isto rastezanje kao u kompozitu, nastavlja od 2,0 s)
     ff(OUT / "c-motion.mp4", "-i", G / "motion_loop_10s.mp4", crf=23)
     # izvor je 2.39:1 (1920x804): isečak 16:9 tačno kao kraj preleta (fly-ai), ne razvlačenje

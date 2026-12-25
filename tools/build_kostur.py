@@ -521,7 +521,7 @@ def studio(items):
     <video id="intro" muted playsinline preload="none" aria-hidden="true"></video>
     {chr(10).join("    " + v for v in hv).strip()}
     {chr(10).join("    " + v for v in hits).strip()}
-    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
+    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video><video id="abl" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
   </div>
   <nav class="dock" aria-label="Stations"><i class="dock__t" aria-hidden="true"></i>{dock}<button type="button" data-k="bosko" data-about>{_SVG(DOCK_IC["about"])}<span>About</span></button><button type="button" class="dock__ct" popovertarget="contact">{_SVG(_IC_MAIL)}<span>Contact</span></button></nav>
 </main>
