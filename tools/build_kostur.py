@@ -727,11 +727,12 @@ def ai_page(S, mine):
 # 3D & CGI: „Postolje“. Model stoji na postolju pod reflektorom i posetilac ga vrti prevlačenjem
 # (60 uglova, render iz originalnog modela). Ostali radovi čekaju u mraku iza; klik spusti trenutni
 # kroz pod i podigne izabrani. Rad sa n=0 bio bi fotografija (ne vrti se); trenutno su svi modeli.
+# f: ime fajlova na sajtu kad se model ponovo renderuje (keš posetioca drži stare uglove 7 dana)
 TT_SRC = Path("D:/Desktop/Production Visuals/Privatno/Turntable_sajt")
 TT = [
     dict(k="aebot", id=35, t="AEBOT", kind="Character · ITS · 2026", glow="#58C8FF", n=60,
          line="A friendly humanoid mascot for ITS, built to live on posters, screens and in motion. Glossy shell, yellow boots, a face that is all screen."),
-    dict(k="zmaj", id=210, t="Crystal Dragon", kind="Game character · Self-initiated · 2026", glow="#A66BFF", n=60,
+    dict(k="zmaj", f="zmaj2", id=210, t="Crystal Dragon", kind="Game character · Self-initiated · 2026", glow="#A66BFF", n=60,
          line="A stubborn little dragon with a back full of amethyst crystals that glow from the inside, and violet eyes to match."),
     dict(k="bramble", id=211, t="Bramble", kind="Game character · Self-initiated · 2026", glow="#F29A3A", n=60,
          line="A slow, kind stone golem with a cap of moss and orange lichen, and a sapling growing out of his head. Two amber eyes glow under the brow."),
@@ -751,10 +752,10 @@ def tt_media():
             continue
         src = TT_SRC / p["k"]
         for i in range(p["n"]):
-            dst = M / f"tt-{p['k']}-{i:02d}.webp"
+            dst = M / f"tt-{p.get('f', p['k'])}-{i:02d}.webp"
             if not dst.exists():
                 Image.open(src / f"f_{i:03d}.png").save(dst, "WEBP", quality=84, method=6)
-        th = M / f"tt-{p['k']}-s.webp"
+        th = M / f"tt-{p.get('f', p['k'])}-s.webp"
         if not th.exists():
             im = Image.open(src / "f_000.png")
             im.thumbnail((10000, 340), Image.LANCZOS)
@@ -771,8 +772,8 @@ def tt_page(S, mine, slug):
             continue
         d = dict(p, w=ids[p["id"]])
         if p["n"]:
-            im = Image.open(M / f"tt-{p['k']}-00.webp")
-            d |= dict(fw=im.width, fh=im.height, thumb=f"../m/tt-{p['k']}-s.webp", base=f"../m/tt-{p['k']}-")
+            im = Image.open(M / f"tt-{p.get('f', p['k'])}-00.webp")
+            d |= dict(fw=im.width, fh=im.height, thumb=f"../m/tt-{p.get('f', p['k'])}-s.webp", base=f"../m/tt-{p.get('f', p['k'])}-")
         else:
             x = mine[ids[p["id"]]]
             d |= dict(still=f"../m/{p['id']}-full.webp", fw=x["w"], fh=x["h"], thumb=f"../m/{x['card']}")
