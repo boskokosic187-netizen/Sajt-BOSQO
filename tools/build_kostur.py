@@ -26,7 +26,7 @@ CATS = [  # slug, url, naziv, rečenica, rad za hero
     ("uiux", "uiux", "UI/UX", "Interfaces you can actually use: sites, shops and product screens.", 130),
     ("aivideo", "ai-video", "AI Video", "Films directed with AI, cut and scored like real ones.", 1),
     ("brending", "brending", "Branding", "Marks, systems and campaigns that hold together across every surface.", 52),
-    ("3d", "3d", "3D & CGI", "Characters, game assets and products built and lit in 3D.", 38),
+    ("3d", "3d", "3D & CGI", "Characters, game assets and products built and lit in 3D.", 210),
 ]
 CAT = {c[0]: c for c in CATS}
 
@@ -49,7 +49,6 @@ OVR = {
     35: dict(t="AEBOT — ITS mascot", kind="Character"),
     36: dict(t="AEBOT — turnaround", kind="Character", scrub=True),
     37: dict(t="AEBOT — wave", kind="Character"),
-    38: dict(t="Crystal Dragon — game asset", kind="Game asset"),
     40: dict(t="Scout Robot — game render", kind="Game asset"),
     41: dict(t="ACCORD — packaging", kind="Product"),
     52: dict(t="Nomad.ski — logo system", kind="Nomad.ski"),
@@ -70,7 +69,7 @@ OVR = {
     126: dict(t="Day of Persons with Disabilities", kind="FSU"), 127: dict(t="Volunteer Day 2026", kind="FSU"),
     128: dict(t="NURDOR New Year stand", kind="FSU"),
 }
-DROP = {19}   # FSU bilbord loop: premala animacija za Motion stranu
+DROP = {19, 38}   # 19: FSU bilbord loop, premala animacija za Motion stranu; 38: stari showcase zmaja (zamenio ga je 210)
 # radovi koji nisu u _sortiranje/kandidati.json
 EXTRA = {
     200: dict(cat="motion", title="Scout — animated loop", src="BOSQO", video=True,
@@ -78,6 +77,13 @@ EXTRA = {
     201: dict(cat="motion", title="Ballies — logo opener", src="Ballies", video=True,
               path="D:/Arhiva/Desktop 2026-10/Projekti/Ballies/29 Sept Week/1920x1080_FULL_HD.mp4"),
 }
+# 3D likovi (decembar 2026): list od četiri ugla iz istog modela kao okretanje na postolju (Privatno/_likovi_motor/tt_list.py)
+for i, k, t, kind in ((210, "zmaj", "Crystal Dragon — turnaround", "Game character"),
+                      (211, "bramble", "Bramble — turnaround", "Game character"),
+                      (212, "hound", "Scrap Hound — turnaround", "Game character"),
+                      (213, "quill", "Quill — turnaround", "Game character")):
+    EXTRA[i] = dict(cat="3d", title=t, src="Igrica", path=f"D:/Desktop/Production Visuals/Privatno/Turntable_sajt/_listovi/{k}.png")
+    OVR[i] = dict(t=t, kind=kind)
 OVR[200] = dict(t="Scout — animated loop", kind="Character animation", client="BOSQO")
 OVR[201] = dict(t="Ballies — logo opener", kind="Logo animation", client="Ballies")
 BRANDS = ["Nomad.ski", "Cassa Realty", "Ballies", "ITS", "FSU", "ITHS"]
@@ -721,8 +727,14 @@ TT_SRC = Path("D:/Desktop/Production Visuals/Privatno/Turntable_sajt")
 TT = [
     dict(k="aebot", id=35, t="AEBOT", kind="Character · ITS · 2026", glow="#58C8FF", n=60,
          line="A friendly humanoid mascot for ITS, built to live on posters, screens and in motion. Glossy shell, yellow boots, a face that is all screen."),
-    dict(k="zmaj", id=38, t="Crystal Dragon", kind="Game asset · Self-initiated · 2026", glow="#A66BFF", n=60,
-         line="A stubborn little dragon with a back full of amethyst, rigged to idle, walk and attack in a game of my own."),
+    dict(k="zmaj", id=210, t="Crystal Dragon", kind="Game character · Self-initiated · 2026", glow="#A66BFF", n=60,
+         line="A stubborn little dragon with a back full of amethyst. Painted all the way round now, with eyes that follow you from both sides."),
+    dict(k="bramble", id=211, t="Bramble", kind="Game character · Self-initiated · 2026", glow="#F29A3A", n=60,
+         line="A slow, kind stone golem with a cap of moss and orange lichen, and a sapling growing out of his head. Two amber eyes glow under the brow."),
+    dict(k="hound", id=212, t="Scrap Hound", kind="Game character · Self-initiated · 2026", glow="#FF4A3D", n=60,
+         line="A four-legged robot dog welded together from a rusty bucket and spare plates. One red eye, and an exhaust pipe for a tail."),
+    dict(k="quill", id=213, t="Quill", kind="Game character · Self-initiated · 2026", glow="#FF8FB4", n=60,
+         line="An axolotl travelling merchant in a yellow raincoat, carrying a backpack of jars, rolled maps and a brass lantern."),
     dict(k="scout", id=40, t="Scout", kind="Game character · Self-initiated · 2026", glow="#FF7A2E", n=60,
          line="A battered scout robot from the same game: chipped orange paint and a backpack of spare parts. He also runs this studio."),
     dict(k="accord", id=41, t="ACCORD", kind="Product · Packaging · 2026", glow="#D9B06C", n=0,

@@ -151,7 +151,7 @@
  },
  "40": {
   "title": "Scout Robot — game render",
-  "client": "Igrica",
+  "client": "Self-initiated",
   "kind": "Game asset",
   "year": 2026,
   "role": "3D modelling · lighting · render",
@@ -516,6 +516,46 @@
   "year": 2026,
   "role": "Direction · edit · motion",
   "idea": "A team of characters built to be collected, then cast in three years of launches, seasons and key art.",
+  "tools": "",
+  "link": ""
+ },
+ "210": {
+  "title": "Crystal Dragon — turnaround",
+  "client": "Self-initiated",
+  "kind": "Game character",
+  "year": 2026,
+  "role": "3D modelling · lighting · render",
+  "idea": "",
+  "tools": "",
+  "link": ""
+ },
+ "211": {
+  "title": "Bramble — turnaround",
+  "client": "Self-initiated",
+  "kind": "Game character",
+  "year": 2026,
+  "role": "3D modelling · lighting · render",
+  "idea": "",
+  "tools": "",
+  "link": ""
+ },
+ "212": {
+  "title": "Scrap Hound — turnaround",
+  "client": "Self-initiated",
+  "kind": "Game character",
+  "year": 2026,
+  "role": "3D modelling · lighting · render",
+  "idea": "",
+  "tools": "",
+  "link": ""
+ },
+ "213": {
+  "title": "Quill — turnaround",
+  "client": "Self-initiated",
+  "kind": "Game character",
+  "year": 2026,
+  "role": "3D modelling · lighting · render",
+  "idea": "",
   "tools": "",
   "link": ""
  }

@@ -1213,8 +1213,10 @@ if (document.body.classList.contains("is-cat")) {
       $("span", b).textContent = q.t;
     };
     A.forEach((q) => { new Image().src = q.thumb; });
-    A.forEach((q, i) => {
-      if (!i) return;
+    // red iza ima tri mesta: u njemu stoje tri modela posle trenutnog (strelice idu kroz sve)
+    const row = () => $$(".tt__b", back).forEach((b, k) => fill(b, (cur + 1 + k) % A.length));
+    A.slice(1, 4).forEach((q, k) => {
+      const i = k + 1;
       const b = document.createElement("button");
       b.type = "button"; b.className = "tt__b";
       b.innerHTML = '<img alt="" decoding="async"><span></span>';
@@ -1309,13 +1311,13 @@ if (document.body.classList.contains("is-cat")) {
       if (busy || i === cur || !on) return;
       busy = true;
       b = b || $(`.tt__b[data-i="${i}"]`, back);
-      const old = cur;
       b && b.classList.add("is-pick");
       meta.classList.add("is-swap");
       lift.classList.add("is-down");
       await wait(reduce ? 0 : 520);
       await show(i);
-      if (b) { fill(b, old); b.classList.remove("is-pick"); lay(); }
+      if (b) b.classList.remove("is-pick");
+      row(); lay();
       draw();
       lift.classList.remove("is-down");
       meta.classList.remove("is-swap");
