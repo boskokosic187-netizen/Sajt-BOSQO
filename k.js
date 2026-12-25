@@ -79,17 +79,27 @@ if (document.body.classList.contains("is-studio")) {
     fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
     if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4${CNT[k] > 1 ? "?v=" + CNT[k] : ""}`; } else cnt.removeAttribute("src");
   }
+  // Dok se animacija stanice vrti, sjaj ostalih stanica na njenoj oblasti ne dodaje svetlo: sjaj je snimljen sa
+  // kamerom i Scoutom na mirovanju, pa bi ostala svetla silueta (hologram) na mestu gde su stajali (k.css --h).
+  const HOLE = Object.fromEntries(Object.keys(ng).map((k) => [k, new URL(`${S}hole-${k}.png`, location.href).href]));
+  function holes() {
+    const mov = Object.keys(ng).filter((k) => ng[k].classList.contains("on"));
+    for (const [j, g] of Object.entries(gl)) {
+      const h = mov.filter((k) => k !== j).map((k) => `url("${HOLE[k]}")`).join(", ");
+      if (g.style.getPropertyValue("--h") !== h) h ? g.style.setProperty("--h", h) : g.style.removeProperty("--h");
+    }
+  }
   // sloj se gasi pretapanjem; pauza tek kad se pretapanje završi
-  const off = (v, ms) => { v.classList.remove("on"); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
-  // Bosko hover: kamera na šinama prođe kroz oblasti drugih stanica; dok se ne vrati, animacija druge stanice čeka
-  // (bila bi dupla kamera), a njen sjaj se pali odmah
-  const CAM = "bosko";
-  let cam = false;
+  const off = (v, ms) => { v.classList.remove("on"); holes(); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
+  // Maske se ne preklapaju (tools/studio_maske.py), pa više stanica može da dovršava animaciju u isto vreme. Izuzetak su
+  // sudari: predmeti dve stanice se pomeraju na istom mestu (kamera na šinama prolazi ispred monitora Motiona, Scout ispred
+  // zida Brandinga, monitori Motiona i UI/UX-a). Nijedan snimak nema oba pokreta, pa nova animacija čeka da se ona druga
+  // završi, a njen sjaj se pali odmah.
+  const CLASH = { bosko: ["motion"], motion: ["bosko", "uiux"], uiux: ["motion"], "3d": ["brand"], brand: ["3d"] };
+  const clash = (k) => (CLASH[k] || []).some((j) => ng[j].classList.contains("on"));
   for (const [j, v] of Object.entries(ng)) v.addEventListener("ended", () => {
     off(v, 300);
-    if (j !== CAM) return;
-    cam = false;
-    if (hot && hot !== CAM && !busy && !reduce && !small()) start(hot, true);
+    if (hot && CLASH[hot]?.includes(j) && !ng[hot].classList.contains("on") && !clash(hot) && !busy && !reduce && !small()) start(hot, true);
   });
   // Sjaj (8 s, UE Scripts/tools/hold_glow.py): 0-4 s svetlosna predstava koja se na kraju ne gasi, 4-8 s okviri i svetla
   // stalno upaljeni, u istom tajmingu kao animacija. Krug 4-8 s se vrti dok je miš na stanici.
@@ -112,7 +122,7 @@ if (document.body.classList.contains("is-studio")) {
     for (const [j, v] of Object.entries(gl)) if (j !== k && !v.paused) off(v, 150);
     for (const [j, v] of Object.entries(ng)) {
       if (j === k || v.paused) continue;
-      if (now) { off(v, 300); if (j === CAM) cam = false; }
+      if (now) off(v, 300);
       else v.loop = false;
     }
     hot = k;
@@ -121,17 +131,16 @@ if (document.body.classList.contains("is-studio")) {
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
     if (reduce || small()) return;
-    if (cam && k !== CAM) { glow(k, HOLD); return; }     // kamera se još vraća: sjaj odmah, animacija na "ended"
+    if (!ng[k].classList.contains("on") && clash(k)) { glow(k, HOLD); return; }   // sudar: sjaj odmah, animacija na "ended"
     start(k);
   }
-  // held: sjaj već gori (čekalo se na kameru), animacija kreće od početka, sjaj samo uskladi tajming
+  // held: sjaj već gori (čekalo se zbog sudara), animacija kreće od početka, sjaj samo uskladi tajming
   function start(k, held = false) {
     const a = ng[k];
-    if (k === CAM) cam = true;
     a.loop = true;
     if (a.classList.contains("on") && !a.paused) { glow(k, HOLD + a.currentTime); return; }   // vratio se dok animacija dovršava: nastavi, sjaj odmah pun
     a.preload = "auto"; a.currentTime = 0;                 // animacija uvek od početka (pretapanje sakrije razliku sa petljom)
-    a.play().then(() => (busy ? a.pause() : a.classList.add("on"))).catch(() => {});
+    a.play().then(() => { if (busy) a.pause(); else { a.classList.add("on"); holes(); } }).catch(() => {});
     glow(k, held ? HOLD : 0);
   }
   for (const el of $$(".hit, .dock [data-k]")) {
@@ -190,7 +199,10 @@ if (document.body.classList.contains("is-studio")) {
   if (location.hash === "#about") openAbout();
 
   // kad je studio miran, hover snimci se učitaju unapred
-  loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => [...Object.values(ng), ...Object.values(gl)].forEach((v) => (v.preload = "auto")), { timeout: 3000 }), { once: true });
+  loop.addEventListener("playing", () => (window.requestIdleCallback || setTimeout)(() => {
+    [...Object.values(ng), ...Object.values(gl)].forEach((v) => (v.preload = "auto"));
+    Object.values(HOLE).forEach((u) => (new Image().src = u));   // rupe u sjaju spremne pre prvog hovera
+  }, { timeout: 3000 }), { once: true });
 
   async function go(e, k, url) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce || small() || !("onpagereveal" in window)) return;

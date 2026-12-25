@@ -53,8 +53,7 @@ def main():
     for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
         ff(OUT / f"gl-{n}.mp4", "-i", F / f"fin_hero_gls_{n}.mp4", crf=26)   # 8 s: predstava + stalni sjaj (hold_glow.py)
         ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{n}.mp4", crf=24, g=G_LONG, vf=BOSKO_ROI if n == "bosko" else None)
-        if not (OUT / f"mask-{n}.png").exists():
-            shutil.copyfile(F / f"mask_{n}.png", OUT / f"mask-{n}.png")
+    # maske hovera (mask2-, hole-) se prave iz ovih ng snimaka: python -I tools/studio_maske.py
     # preleti: tamo i nazad; 3D ide sa udarcem (3dp), a nazad običnim preletom unazad
     for n in ("motion", "ai", "uiux", "brand"):
         ff(OUT / f"fly-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=24, g=48)
