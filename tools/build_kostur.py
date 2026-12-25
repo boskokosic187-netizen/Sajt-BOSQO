@@ -50,7 +50,6 @@ OVR = {
     36: dict(t="AEBOT — turnaround", kind="Character", scrub=True),
     37: dict(t="AEBOT — wave", kind="Character"),
     40: dict(t="Scout Robot — game render", kind="Game asset"),
-    41: dict(t="ACCORD — packaging", kind="Product"),
     52: dict(t="Nomad.ski — logo system", kind="Nomad.ski"),
     53: dict(t="Cassa Realty — logo", kind="Cassa Realty"),
     131: dict(t="Ballies — NFT collection", kind="Ballies"),
@@ -69,7 +68,7 @@ OVR = {
     126: dict(t="Day of Persons with Disabilities", kind="FSU"), 127: dict(t="Volunteer Day 2026", kind="FSU"),
     128: dict(t="NURDOR New Year stand", kind="FSU"),
 }
-DROP = {19, 38}   # 19: FSU bilbord loop, premala animacija za Motion stranu; 38: stari showcase zmaja (zamenio ga je 210)
+DROP = {19, 38, 41}   # 19: FSU bilbord loop, premala animacija za Motion stranu; 38: stari showcase zmaja (zamenio ga je 210); 41: ACCORD pakovanje (skinuto 25.12.2026)
 # radovi koji nisu u _sortiranje/kandidati.json
 EXTRA = {
     200: dict(cat="motion", title="Scout — animated loop", src="BOSQO", video=True,
@@ -722,13 +721,13 @@ def ai_page(S, mine):
 
 # 3D & CGI: „Postolje“. Model stoji na postolju pod reflektorom i posetilac ga vrti prevlačenjem
 # (60 uglova, render iz originalnog modela). Ostali radovi čekaju u mraku iza; klik spusti trenutni
-# kroz pod i podigne izabrani. ACCORD pakovanje je fotografija proizvoda, pa se ne vrti.
+# kroz pod i podigne izabrani. Rad sa n=0 bio bi fotografija (ne vrti se); trenutno su svi modeli.
 TT_SRC = Path("D:/Desktop/Production Visuals/Privatno/Turntable_sajt")
 TT = [
     dict(k="aebot", id=35, t="AEBOT", kind="Character · ITS · 2026", glow="#58C8FF", n=60,
          line="A friendly humanoid mascot for ITS, built to live on posters, screens and in motion. Glossy shell, yellow boots, a face that is all screen."),
     dict(k="zmaj", id=210, t="Crystal Dragon", kind="Game character · Self-initiated · 2026", glow="#A66BFF", n=60,
-         line="A stubborn little dragon with a back full of amethyst. Painted all the way round now, with eyes that follow you from both sides."),
+         line="A stubborn little dragon with a back full of amethyst crystals that glow from the inside, and violet eyes to match."),
     dict(k="bramble", id=211, t="Bramble", kind="Game character · Self-initiated · 2026", glow="#F29A3A", n=60,
          line="A slow, kind stone golem with a cap of moss and orange lichen, and a sapling growing out of his head. Two amber eyes glow under the brow."),
     dict(k="hound", id=212, t="Scrap Hound", kind="Game character · Self-initiated · 2026", glow="#FF4A3D", n=60,
@@ -737,8 +736,6 @@ TT = [
          line="An axolotl travelling merchant in a yellow raincoat, carrying a backpack of jars, rolled maps and a brass lantern."),
     dict(k="scout", id=40, t="Scout", kind="Game character · Self-initiated · 2026", glow="#FF7A2E", n=60,
          line="A battered scout robot from the same game: chipped orange paint and a backpack of spare parts. He also runs this studio."),
-    dict(k="accord", id=41, t="ACCORD", kind="Product · Packaging · 2026", glow="#D9B06C", n=0,
-         line="Packaging for ACCORD, an eau de parfum with a cap like a record: the bottle, the box and the bag, lit as one set."),
 ]
 
 
