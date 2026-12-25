@@ -881,6 +881,8 @@ if (document.body.classList.contains("is-cat")) {
     const meta = $(".ux__info .led__meta"), kEl = $(".led__k", meta), tEl = $(".led__t", meta), lEl = $(".led__line", meta), yEl = $(".ux__try span", meta), links = $(".ux__links");
     const DW = 1440, DH = 900, PW = 390, PH = 844;
     let cur = -1, on = false, G = {}, tk = 0;
+    // stigao direktno (ne preletom iz studija): ekran je od starta u svom obliku, bez pretvaranja 16:9 -> 16:10 (pomeranje strane)
+    let direct = ROOT.dataset.in !== "fly";
     const esc2 = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
     // geometrija: ekran 16:10 do 1440 px; prototip se crta u svojoj veličini i samo umanjuje (nikad uveća)
@@ -897,7 +899,7 @@ if (document.body.classList.contains("is-cat")) {
       ux.style.perspective = `${pv}px`;
       ux.style.setProperty("--cy", `${cy}px`);
       scr.style.width = `${w}px`;
-      scr.style.height = `${cur < 0 ? (w * 9) / 16 : h}px`;
+      scr.style.height = `${cur < 0 && !direct ? (w * 9) / 16 : h}px`;
       scr.style.setProperty("--x", `${-sh}px`);
       live.style.setProperty("--s", s);
       live.style.setProperty("--lw", `${w / s}px`);
@@ -1021,6 +1023,7 @@ if (document.body.classList.contains("is-cat")) {
       ux.classList.remove("is-on", "is-phone");
       scr.classList.remove("is-prog");
       live.classList.remove("is-live");
+      direct = false;                                      // nazad u studio: ekran se vrati u 16:9 za prelet
       cur = -1; lay();
       intro.play().catch(() => {});
       await wait(450);
@@ -1037,12 +1040,13 @@ if (document.body.classList.contains("is-cat")) {
     const meta = $(".sig__info .led__meta"), kEl = $(".led__k", meta), tEl = $(".led__t", meta), lEl = $(".led__line", meta);
     const snd = $(".sig__snd"), sndL = $("span", snd);
     let cur = -1, on = false, tk = 0, F = [], now = -1, G = {};
+    let direct = ROOT.dataset.in !== "fly";              // kao UI/UX: bez preleta ekran je od starta u obliku prvog filma
     v.loop = true;
 
     // ekran stoji između naslova i teksta ispod njega; nikad veći od fajla (1920)
     function lay() {
       const cx = innerWidth / 2, cy = (140 + innerHeight - 250) / 2, ah = Math.max(220, innerHeight - 410);
-      const ar = cur < 0 ? 16 / 9 : A[cur].ar;
+      const ar = cur < 0 ? (direct ? A[0].ar : 16 / 9) : A[cur].ar;
       let w, h;
       if (ar > 1) { w = Math.min(innerWidth * 0.56, 1920, ah * ar); h = w / ar; }
       else { h = Math.min(ah * 0.96, 1920); w = h * ar; }
@@ -1130,7 +1134,7 @@ if (document.body.classList.contains("is-cat")) {
         if (t !== tk) return;
         scr.classList.add("is-prog");
         if (first) intro.pause();
-        v.src = a.src; v.poster = a.poster; v.muted = snd.getAttribute("aria-pressed") !== "true";
+        v.src = a.src + (a.start ? `#t=${a.start}` : ""); v.poster = a.poster;   // start: preskoči crni uvod filma (petlja posle ide od 0) v.muted = snd.getAttribute("aria-pressed") !== "true";
         v.play().catch(() => {});
       });
       lay();
@@ -1177,6 +1181,7 @@ if (document.body.classList.contains("is-cat")) {
       drop(F); F = [];
       sig.classList.remove("is-on");
       scr.classList.remove("is-prog", "is-tune");
+      direct = false;
       cur = -1; lay();
       intro.play().catch(() => {});
       await wait(450);

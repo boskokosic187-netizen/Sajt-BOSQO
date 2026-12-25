@@ -661,7 +661,7 @@ def ux_page(S, mine):
 AI = [
     dict(id=1, t="DEAD AIR", kind="AI film · Self-initiated · 0:48", glow="#FF3D2E", ar=2.39, crop=(1920, 804, 0, 138),
          line="A trailer for a film that doesn’t exist: eleven years without a signal, one operator on the last mast, and the night someone answers.",
-         beats=[3, 7, 11, 14, 17, 20.5, 25, 31, 36, 40]),
+         beats=[3, 7, 11, 14, 17, 20.5, 25, 31, 36, 40], start=2.1),   # start: film počinje sa 2 s crnog, ekran kreće od slike
     dict(id=8, t="Cassa Realty", kind="Reel 9:16 · Cassa Realty · 0:28", glow="#D9B06C", ar=9 / 16, crop=None,
          line="Of all the windows in the city, one is yours. The camera travels from window to window and lands on the night skyline, where the agency signs off.",
          beats=[0.6, 3.2, 5.6, 8.4, 11.2, 14.2, 17.4, 19.2, 22.4, 25.6]),
