@@ -93,25 +93,26 @@ def nocturne():
     A missing source keeps the picture already there; nothing is made bigger than its file."""
     from PIL import Image
     src, M = "D:/Desktop/NOCTURNE_MJ", os.path.join(ROOT, "media", "ui", "nocturne")
-    jobs = {  # source name -> (web name, width, aspect w/h)
-        "nr_view_1_dusk": ("view-1", 2400, 3), "nr_view_2_night": ("view-2", 2400, 3),
-        "nr_view_3_dawn": ("view-3", 2400, 3), "nr_view_4_lagoon": ("view-4", 2400, 3),
-        "nr_hero_train": ("train", 1920, 16 / 9), "nr_cabin_sleeper": ("cabin-sleeper", 1500, 1.5),
-        "nr_cabin_sleeper_morning": ("cabin-sleeper-am", 1500, 1.5), "nr_cabin_couchette": ("cabin-couchette", 1500, 1.5),
-        "nr_cabin_suite": ("cabin-suite", 1500, 1.5),
-    }
-    for name, (dst, w, ar) in jobs.items():
+    jobs = [  # source name, web name, width, aspect w/h, where the crop sits (0 left/top .. 1 right/bottom)
+        ("nr_view_1_dusk", "view-1", 2400, 3, .5), ("nr_view_2_night", "view-2", 2400, 3, .5),
+        ("nr_view_3_dawn", "view-3", 2400, 3, .5), ("nr_view_4_lagoon", "view-4", 2400, 3, .5),
+        ("nr_hero_train", "train", 1920, 16 / 9, .5), ("nr_cabin_sleeper", "cabin-sleeper", 1500, 1.5, .5),
+        ("nr_cabin_couchette", "cabin-couchette", 1500, 1.5, .5), ("nr_cabin_suite", "cabin-suite", 1500, 1.5, .5),
+        # the morning pair stands upright: the night cabin cut to its window and bed, the morning one to its window and tray
+        ("nr_cabin_sleeper", "cabin-night", 1200, .75, .82), ("nr_cabin_sleeper_morning", "cabin-morning", 1200, .75, .5),
+    ]
+    for name, dst, w, ar, at in jobs:
         p = next((os.path.join(src, name + e) for e in (".png", ".jpg", ".jpeg", ".webp") if os.path.exists(os.path.join(src, name + e))), None)
         if not p:
             print("missing", name)
             continue
         im = Image.open(p).convert("RGB")
-        cw, ch = im.size   # crop to the slot's aspect around the centre (the windows pan, so views keep their width)
+        cw, ch = im.size
         if abs(cw / ch - ar) > 0.01:
             if cw / ch > ar:
-                nw = round(ch * ar); im = im.crop(((cw - nw) // 2, 0, (cw - nw) // 2 + nw, ch))
+                nw = round(ch * ar); x = round((cw - nw) * at); im = im.crop((x, 0, x + nw, ch))
             else:
-                nh = round(cw / ar); im = im.crop((0, (ch - nh) // 2, cw, (ch - nh) // 2 + nh))
+                nh = round(cw / ar); y = round((ch - nh) * at); im = im.crop((0, y, cw, y + nh))
         if im.width > w:
             im = im.resize((w, round(w / ar)), Image.LANCZOS)
         im.save(os.path.join(M, dst + ".webp"), "WEBP", quality=82, method=6)

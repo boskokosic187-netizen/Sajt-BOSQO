@@ -62,7 +62,9 @@ ul,ol{list-style:none}
 .play:hover{background:rgba(239,232,218,.12);border-color:var(--bone)}
 .play svg{width:14px;height:14px;fill:currentColor}
 .play .ps{display:none}.play.on .pl{display:none}.play.on .ps{display:block}
-.h1w{position:absolute;left:54px;bottom:46px;z-index:3;width:1140px}
+.h1w{position:absolute;left:54px;bottom:46px;z-index:3;width:1140px;transition:opacity .7s,transform .9s var(--out)}
+.win.is-view .h1w{opacity:0;transform:translateY(18px)}
+.win::before{transition:opacity .9s}.win.is-view::before{opacity:.45}
 h1{font:400 106px/.9 Melodrama,serif;letter-spacing:-.01em;margin-top:16px}
 h1 em{font-style:normal;color:var(--lamp2)}
 
@@ -139,8 +141,8 @@ h2{font:400 66px/.94 Melodrama,serif;letter-spacing:-.008em;margin-top:12px}
 .tot .btn{width:200px}
 
 /* morning */
-.morn{display:grid;grid-template-columns:780px 1fr;gap:56px;align-items:center}
-.morn .photo{aspect-ratio:3/2}
+.morn{display:grid;grid-template-columns:504px 560px;gap:96px;align-items:center;justify-content:center}
+.morn .photo{aspect-ratio:3/4}
 .wake{display:flex;align-items:baseline;gap:14px}
 .wake b{font:200 120px/.9 Switzer,sans-serif;letter-spacing:-.05em}
 .wake span{color:var(--mut)}
@@ -158,9 +160,9 @@ h2{font:400 66px/.94 Melodrama,serif;letter-spacing:-.008em;margin-top:12px}
 .line{position:relative;margin:130px 40px 0;height:640px;border-radius:44px;overflow:hidden;background:#000}
 .line img{width:100%;height:100%;object-fit:cover}
 .line::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(3,5,10,.7),transparent 46%)}
-.line__t{position:absolute;left:60px;right:60px;top:56px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:40px}
+.line__t{position:absolute;left:60px;right:60px;top:56px}
 .line__t h2{font-size:92px}
-.facts{display:flex;gap:44px}
+.facts{display:grid;grid-template-columns:repeat(4,max-content);column-gap:88px;margin:34px 100px 0}
 .facts li{font-size:13px;color:var(--mut)}
 .facts b{display:block;font:250 46px/1 Switzer,sans-serif;letter-spacing:-.03em;color:var(--bone);margin-bottom:6px}
 
@@ -180,7 +182,7 @@ footer li{margin-bottom:8px}
 </style>
 </head>
 <body>
-<div id="fit" data-w="1440" data-h="900" data-max="1.2">
+<div id="fit" data-w="1440" data-h="900" data-max="1">
   <div class="page no-scrollbar" id="page">
     <header class="nav" id="nav">
       <ul><li><a href="#top" aria-current="page">Book</a></li><li><a href="#cabins">Cabins</a></li><li><a href="#morning">On board</a></li><li><a href="#line">The line</a></li></ul>
@@ -190,10 +192,10 @@ footer li{margin-bottom:8px}
 
     <section class="hero" id="top">
       <div class="win" id="win">
-        <div class="v"><img src="../../media/ui/nocturne/view-1.webp" width="2400" height="800" alt="" decoding="async"></div>
-        <div class="v"><img src="../../media/ui/nocturne/view-2.webp" width="2400" height="800" alt="" decoding="async"></div>
-        <div class="v"><img src="../../media/ui/nocturne/view-3.webp" width="2400" height="800" alt="" decoding="async"></div>
-        <div class="v"><img src="../../media/ui/nocturne/view-4.webp" width="2400" height="800" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-1.webp" width="1728" height="576" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-2.webp" width="1728" height="576" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-3.webp" width="1728" height="576" alt="" decoding="async"></div>
+        <div class="v"><img src="../../media/ui/nocturne/view-4.webp" width="1728" height="576" alt="" decoding="async"></div>
         <p class="now" aria-live="polite"><i></i><b id="nowT">19:52</b><span id="nowP">Leaving Amsterdam</span></p>
         <div class="h1w"><p class="lab">Night train · Amsterdam → Venice</p><h1>Fall asleep in Amsterdam.<br>Wake up <em>in the Alps.</em></h1></div>
         <button class="play" id="play" type="button"><svg class="pl" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg><svg class="ps" viewBox="0 0 16 16"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg><span>Play the night</span></button>
@@ -220,9 +222,9 @@ footer li{margin-bottom:8px}
       </div>
       <div class="cab">
         <figure class="photo" id="cabPh">
-          <img data-k="couchette" src="../../media/ui/nocturne/cabin-couchette.webp" width="1500" height="1000" alt="A six-berth couchette compartment made up for the night" loading="lazy" decoding="async">
-          <img data-k="sleeper" class="on" src="../../media/ui/nocturne/cabin-sleeper.webp" width="1500" height="1000" alt="A private two-berth sleeper cabin at night" loading="lazy" decoding="async">
-          <img data-k="suite" src="../../media/ui/nocturne/cabin-suite.webp" width="1500" height="1000" alt="A private suite with a double bed and its own shower" loading="lazy" decoding="async">
+          <img data-k="couchette" src="../../media/ui/nocturne/cabin-couchette.webp" width="1344" height="896" alt="A six-berth couchette compartment made up for the night" loading="lazy" decoding="async">
+          <img data-k="sleeper" class="on" src="../../media/ui/nocturne/cabin-sleeper.webp" width="1344" height="896" alt="A private two-berth sleeper cabin at night" loading="lazy" decoding="async">
+          <img data-k="suite" src="../../media/ui/nocturne/cabin-suite.webp" width="1344" height="896" alt="A private suite with a double bed and its own shower" loading="lazy" decoding="async">
           <figcaption id="cabTags"></figcaption>
         </figure>
         <div>
@@ -247,8 +249,8 @@ footer li{margin-bottom:8px}
     <section class="sec" id="morning">
       <div class="morn">
         <figure class="photo" id="mPh">
-          <img class="on" src="../../media/ui/nocturne/cabin-sleeper.webp" width="1500" height="1000" alt="The cabin at night, blind half down" loading="lazy" decoding="async">
-          <img src="../../media/ui/nocturne/cabin-sleeper-am.webp" width="1500" height="1000" alt="The same cabin at dawn, with breakfast by the window" loading="lazy" decoding="async">
+          <img class="on" src="../../media/ui/nocturne/cabin-night.webp" width="672" height="896" alt="The sleeper cabin at night, the lamp on" loading="lazy" decoding="async">
+          <img src="../../media/ui/nocturne/cabin-morning.webp" width="816" height="1088" alt="A cabin at dawn, the Alps in the window and breakfast on the table" loading="lazy" decoding="async">
         </figure>
         <div>
           <p class="lab">On board</p>
@@ -265,12 +267,12 @@ footer li{margin-bottom:8px}
     </section>
 
     <section class="line" id="line">
-      <img src="../../media/ui/nocturne/train.webp" width="1920" height="1080" alt="The NOCTURNE night train crossing a viaduct with every window lit" loading="lazy" decoding="async">
+      <img src="../../media/ui/nocturne/train.webp" width="1456" height="816" alt="The NOCTURNE night train crossing a viaduct with every window lit" loading="lazy" decoding="async">
       <div class="line__t">
         <h2>One night,<br>four countries.</h2>
-        <ul class="facts"><li><b>15 h 28</b>door to door</li><li><b>9</b>stops</li><li><b>1 300</b>kilometres</li></ul>
       </div>
     </section>
+    <ul class="facts"><li><b>15 h 28</b>door to door</li><li><b>9</b>stations</li><li><b>4</b>countries</li><li><b>1 400</b>kilometres</li></ul>
 
     <footer>
       <div><span class="wm">NOCTURNE</span><p style="max-width:300px">A night train from Amsterdam to Venice, every night from April to October.</p></div>
@@ -378,9 +380,10 @@ const UI = (() => {
       im.style.transform = `translate3d(${(-k * range).toFixed(1)}px,0,0)`;
     });
     win.style.setProperty('--lampa', t > SLEEP[0] && t < SUN ? 0.35 : 1);
+    win.classList.toggle('is-view', t > 8);   // the headline steps aside once the night runs: nothing sits on the view
   }
   const fromX = (e) => { const r = trk.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * END; };
-  trk.addEventListener('pointerdown', (e) => { stop(); trk.setPointerCapture(e.pointerId); trk.classList.add('drag'); setT(fromX(e)); });
+  trk.addEventListener('pointerdown', (e) => { stop(); try { trk.setPointerCapture(e.pointerId); } catch {} trk.classList.add('drag'); setT(fromX(e)); });
   trk.addEventListener('pointermove', (e) => { if (trk.classList.contains('drag')) setT(fromX(e)); });
   ['pointerup', 'pointercancel'].forEach((n) => trk.addEventListener(n, () => trk.classList.remove('drag')));
   trk.addEventListener('keydown', (e) => {
@@ -419,10 +422,10 @@ const UI = (() => {
     $('#carL').textContent = `Car ${c.car} · pick a cabin`;
     $$('.berth .bt').forEach((b) => { b.hidden = !c.berths.includes(b.dataset.b); b.classList.toggle('on', b.dataset.b === berth); });
     plan();
-    const name = cls[0].toUpperCase() + cls.slice(1), what = `cabin ${cab}${berth === 'Whole cabin' ? '' : ', ' + berth.toLowerCase()}`;
-    $('.tot p').firstChild.textContent = `${name}, ${what}${berth === 'Whole cabin' && cls !== 'suite' ? ', whole cabin' : ''}`;
+    const name = cls[0].toUpperCase() + cls.slice(1), what = `cabin ${cab}${berth === 'Whole cabin' ? (cls === 'suite' ? '' : ', whole cabin') : ', ' + berth.toLowerCase()}`;
+    $('.tot p').firstChild.textContent = `${name}, ${what}`;
     $('#sum').textContent = '€' + price();
-    $('#tripC').innerHTML = `<b>${name}</b> · ${what.replace(', ', ' · ')}`;
+    $('#tripC').innerHTML = `<b>${name}</b> · ${what.replaceAll(', ', ' · ')}`;
     $('#tripP').textContent = '€' + price();
   }
   $$('.cl').forEach((b) => b.addEventListener('click', () => { cls = b.dataset.k; sync(); }));
@@ -449,7 +452,7 @@ const UI = (() => {
   }
   const fromR = (e) => { const r = rng.getBoundingClientRect(); return W0 + ((e.clientX - r.left) / r.width) * (W1 - W0); };
   let rd = false;
-  rng.addEventListener('pointerdown', (e) => { rd = true; rng.setPointerCapture(e.pointerId); setW(fromR(e)); });
+  rng.addEventListener('pointerdown', (e) => { rd = true; try { rng.setPointerCapture(e.pointerId); } catch {} setW(fromR(e)); });
   rng.addEventListener('pointermove', (e) => rd && setW(fromR(e)));
   ['pointerup', 'pointercancel'].forEach((n) => rng.addEventListener(n, () => { rd = false; }));
   rng.addEventListener('keydown', (e) => { const d = { ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); setW(wake + d); } });
