@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-// telefon i uspravan tablet (isti uslov kao u t.css): studio se prevlači, strane kategorija imaju svoj raspored
+// telefon i uspravan tablet (isti uslov kao u t.css): studio je poseban uspravan kadar, strane kategorija imaju svoj raspored
 const SM = matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)");
 const small = () => SM.matches;
 
@@ -47,13 +47,12 @@ if (document.body.classList.contains("is-studio")) {
   const gl = Object.fromEntries($$(".gl").map((v) => [v.dataset.k, v]));
   const ui = (k) => $$(`.hit[data-k="${k}"], .dock [data-k="${k}"]`);
   let busy = false, hot = null, armed = null;
-  let cam2 = null;                                       // telefon: kamera koja se prevlači (na dnu ovog bloka); null na desktopu
   const lite = !!(navigator.connection && navigator.connection.saveData);   // štednja podataka: bez snimaka stanica
   if (reduce) loop.pause();
   // svetlo docka klizi do stanice koja je u kadru
   const tally = $(".dock__t");
   function tallyTo(k) {
-    if (cam2) return;                                    // na telefonu točkić vodi kamera
+    if (small()) return;                                 // telefon nema dock ni hover
     const d = k && $(`.dock [data-k="${k}"]`);
     if (!d) return tally.classList.remove("on");
     tally.style.setProperty("--x", `${d.offsetLeft}px`);
@@ -138,17 +137,14 @@ if (document.body.classList.contains("is-studio")) {
   }
   for (const el of $$(".hit, .dock [data-k]")) {
     const k = el.dataset.k;
-    // telefon: stanicu pali kamera kad je uhvati u kadar, ne prst; prvi dodir okrene kameru ka stanici, drugi je otvara
-    el.addEventListener("pointerenter", () => { if (!cam2) { heat(k); arm(k); } });
-    el.addEventListener("pointerleave", () => cam2 || heat(null));
-    el.addEventListener("focus", () => { if (!cam2) { heat(k); arm(k); } });
-    el.addEventListener("blur", () => cam2 || heat(null));
-    if (el.matches("a")) el.addEventListener("click", (e) => {
-      if (cam2 && e.detail && cam2.at() !== k) { e.preventDefault(); cam2.to(k); return; }
-      go(e, k, el.href);
-    });
+    // telefon: nema hovera, dodir odmah otvara stanicu (snimak koji se nastavlja na strani kreće da se učitava već na dodir)
+    el.addEventListener("pointerenter", () => { if (!small()) { heat(k); arm(k); } });
+    el.addEventListener("pointerleave", () => small() || heat(null));
+    el.addEventListener("focus", () => { if (!small()) { heat(k); arm(k); } });
+    el.addEventListener("blur", () => small() || heat(null));
+    el.addEventListener("pointerdown", () => { if (small() && !busy) armTel(k); });
+    if (el.matches("a")) el.addEventListener("click", (e) => go(e, k, el.href));
   }
-  for (const a of $$(".cap__go[href]")) a.addEventListener("click", (e) => go(e, a.dataset.k, a.href));
   // About: kamera stoji, dva ekrana uđu sa strane; zatvaranje je isti pokret unazad
   const ab = $("#about");
   const twoFrames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -189,10 +185,7 @@ if (document.body.classList.contains("is-studio")) {
     await wait(reduce ? 220 : 720);
     shut();
   }
-  for (const b of $$("[data-about]")) b.addEventListener("click", (e) => {
-    if (cam2 && e.detail && cam2.at() !== "bosko" && !b.closest(".cap")) return cam2.to("bosko");
-    openAbout();
-  });
+  for (const b of $$("[data-about]")) b.addEventListener("click", openAbout);
   $$("[data-close]", ab).forEach((b) => b.addEventListener("click", closeAbout));
   ab.addEventListener("cancel", (e) => { e.preventDefault(); closeAbout(); });          // Esc
   ab.addEventListener("click", (e) => { if (!e.target.closest(".ab__scr")) closeAbout(); });   // klik pored ekrana
@@ -200,229 +193,164 @@ if (document.body.classList.contains("is-studio")) {
   if (location.hash === "#about") openAbout();
 
   // kad je studio miran, hover snimci se učitaju unapred
-  // (na telefonu ne: tamo se snimak stanice učita tek kad kamera stane na nju)
+  // (na telefonu ne: tamo hovera nema)
   loop.addEventListener("playing", () => small() || (window.requestIdleCallback || setTimeout)(() => [...Object.values(ng), ...Object.values(gl)].forEach((v) => (v.preload = "auto")), { timeout: 3000 }), { once: true });
 
-  /* ---------- telefon: kamera u ruci ---------- */
-  // Isti UE kadar 16:9, uvećan da popuni visinu ekrana. Prst prevlači kameru levo-desno od stanice do stanice, a
-  // potez nadole je digne ka televizoru iznad Boška (AI Video). Stanica koja stane u kadar upali se sama, kao pod
-  // mišem na desktopu, a ispod nje izađe natpis sa dugmetom koje je otvara. Točkić na dnu (dock) pokazuje gde je
-  // kamera i vodi je na dodir. Prelet u stanicu: kadar se smanji u traku 16:9, koja postane hero strane.
-  const stage = $(".stage"), dock = $(".dock");
-  // stanica: x = sredina kadra po širini (deo kadra), s = uvećanje, v = gornja ivica kadra (deo visine ekrana)
-  const ROW = [
-    { k: "3d", x: 0.1825, s: 1.25, v: -0.4 },
-    { k: "brand", x: 0.279, s: 1.15, v: -0.172 },
-    { k: "bosko", x: 0.5, s: 1.31, v: -0.31 },
-    { k: "uiux", x: 0.727, s: 1.25, v: -0.1575 },
-    { k: "motion", x: 0.868, s: 1.2, v: -0.341 },
-  ];
-  const TV = { k: "ai", x: 0.5, s: 1.05, v: 0.13 }, HOME = 2;
-  const DIAL = ["3d", "brand", "ai", "bosko", "uiux", "motion"];   // redosled na točkiću, kao u prostoru
-  // gde traka 16:9 stoji na kraju preleta: sredina trake kao deo visine ekrana, na mestu hero-a te strane (brending: zid pri vrhu)
-  const FIT_C = { uiux: 0.51, ai: 0.365 };
-  function makeCam() {
-    const items = DIAL.map((k) => $(`.dock [data-k="${k}"]`)), caps = $$(".cap__s");
-    const K = 120, D = 22, SPAN = 0.82;                    // opruga (kritično prigušena); jedan potez preko 82 % širine = jedna stanica
-    const mix = (p, q, t) => p + (q - p) * t, lim = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
-    let h = HOME, a = 0, th = HOME, ta = 0, hv = 0, av = 0, raf = 0, lt = 0, cur = "", hold = 0, free = null, tw = 0;
-    let vw = innerWidth, vh = innerHeight, W0 = vh * 16 / 9, M = [], drag = null, moved = false, dead = false;
-    const rowAt = (t) => {
-      const i = lim(Math.floor(t), 0, ROW.length - 2), f = lim(t - i, 0, 1), p = ROW[i], q = ROW[i + 1];
-      return { x: mix(p.x, q.x, f), s: mix(p.s, q.s, f), v: mix(p.v, q.v, f) };
-    };
-    const state = (hh = h, aa = a) => {
-      const r = rowAt(hh), e = aa * aa * (3 - 2 * aa);
-      return { x: mix(r.x, TV.x, e), s: mix(r.s, TV.s, e), v: mix(r.v, TV.v, e) };
-    };
-    // Motion pri dolasku i odlasku stoji u 16:9 nad opisom (dno zone)
-    const fitState = (k) => ({ x: 0.5, s: vw / W0, fit: 1,
-      v: k === "brand" ? 57 / vh : k === "motion" ? Math.max(0.1, (vh - 285 - vw * 0.5625) / vh) : FIT_C[k] ? FIT_C[k] - vw * 0.28125 / vh : 0.17 });
-    let flat = false;
-    function put(c) {
-      // traka 16:9 u mirovanju je prava veličina, bez scale: pretapanje u hero tada ne preskače (širina i scale se ne množe usput)
-      if (!!c.fit !== flat) { flat = !!c.fit; stage.style.width = flat ? `${vw}px` : ""; stage.style.height = flat ? `${(vw * 0.5625).toFixed(2)}px` : ""; }
-      if (flat) { stage.style.transform = `translate3d(0, ${(c.v * vh).toFixed(2)}px, 0)`; return; }
-      const W = W0 * c.s;
-      const tx = W <= vw ? (vw - W) / 2 : lim(vw / 2 - c.x * W, vw - W, 0);
-      stage.style.transform = `translate3d(${tx.toFixed(2)}px, ${(c.v * vh).toFixed(2)}px, 0) scale(${c.s.toFixed(4)})`;
-    }
-    // točkić: ime stanice u kadru stoji na sredini, pod tirkiznom kapi; ostala klize za kamerom
-    const ROW_D = ROW.map((r) => DIAL.indexOf(r.k));
-    function dial() {
-      if (!M.length) return;
-      const i = lim(Math.floor(h), 0, ROW.length - 2), f = lim(h - i, 0, 1), e = a * a * (3 - 2 * a);
-      const r = mix(mix(ROW_D[i], ROW_D[i + 1], f), DIAL.indexOf("ai"), e);
-      const j = lim(Math.floor(r), 0, M.length - 2), g = lim(r - j, 0, 1);
-      dock.style.setProperty("--rx", `${(vw / 2 - mix(M[j].c, M[j + 1].c, g)).toFixed(1)}px`);
-      dock.style.setProperty("--w", `${mix(M[j].w, M[j + 1].w, g).toFixed(1)}px`);
-    }
-    function setCur(k) {
-      cur = k;
-      ROOT.dataset.at = k;
-      for (const s of caps) s.classList.toggle("is-on", s.dataset.k === k);
-      for (const d of items) d.classList.toggle("is-cur", d.dataset.k === k);
-    }
-    function render() {
-      put(free || state());
-      dial();
-      const k = a > 0.5 ? "ai" : ROW[lim(Math.round(h), 0, ROW.length - 1)].k;
-      if (k !== cur) setCur(k);
-    }
-    // kamera je stala: stanica u kadru se upali (Boško ne: njegov hover je vožnja kamere kroz ceo studio)
-    function settle() {
-      clearTimeout(hold);
-      hold = setTimeout(() => { if (!dead && !busy && !drag && !free && cur !== "bosko") { heat(cur); arm(cur); } }, 240);
-    }
-    function tick(ts) {
-      const dt = Math.min(0.034, (ts - (lt || ts)) / 1000);
-      lt = ts;
-      if (!drag) {
-        hv += ((th - h) * K - hv * D) * dt; h += hv * dt;
-        av += ((ta - a) * K - av * D) * dt; a = lim(a + av * dt, 0, 1);
-      }
-      render();
-      if (!drag && Math.abs(th - h) < 0.002 && Math.abs(hv) < 0.02 && Math.abs(ta - a) < 0.002 && Math.abs(av) < 0.02) {
-        h = th; a = ta; hv = av = 0; raf = 0; lt = 0;
-        render(); settle();
-        return;
-      }
-      raf = requestAnimationFrame(tick);
-    }
-    const kick = () => { if (!raf && !dead) { lt = 0; raf = requestAnimationFrame(tick); } };
-    const leave = () => { clearTimeout(hold); heat(null); };
-    function to(k) {
-      if (busy) return;
-      if (k === "ai") { th = HOME; ta = 1; } else { th = Math.max(0, ROW.findIndex((r) => r.k === k)); ta = 0; }
-      if (k !== cur) leave();
-      if (reduce) { h = th; a = ta; hv = av = 0; render(); settle(); } else kick();
-    }
-    function measure() {
-      if (flat) { flat = false; stage.style.width = stage.style.height = ""; }   // mera se uzima sa punog kadra, ne sa trake
-      vw = innerWidth; vh = stage.offsetHeight || innerHeight; W0 = stage.offsetWidth || vh * 16 / 9;
-      M = items.map((d) => ({ c: d.offsetLeft + d.offsetWidth / 2, w: d.offsetWidth }));
-      render();
-    }
-    // vožnja kamere van prsta (opening, prelet, povratak): od stanja do stanja, u zadatom trajanju
-    function ride(from, dest, ms) {
-      cancelAnimationFrame(tw);
-      free = from;
-      render();
-      return new Promise((res) => {
-        const t0 = performance.now(), ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-        const st = (now) => {
-          if (dead) return res();
-          const k = lim((now - t0) / ms, 0, 1), e = ease(k);
-          free = k >= 1 ? dest : { x: mix(from.x, dest.x, e), s: mix(from.s, dest.s, e), v: mix(from.v, dest.v, e), fit: from.fit && dest.fit };
-          render();
-          if (k < 1) tw = requestAnimationFrame(st); else res();
-        };
-        tw = requestAnimationFrame(st);
-      });
-    }
-    const stop = (k) => (k === "ai" ? state(HOME, 1) : state(Math.max(0, ROW.findIndex((r) => r.k === k)), 0));
-    const jump = (k) => {                                  // bez pokreta: kamera već stoji na stanici
-      if (k === "ai") { h = th = HOME; a = ta = 1; } else { h = th = Math.max(0, ROW.findIndex((r) => r.k === k)); a = ta = 0; }
-      hv = av = 0;
-      render();
-    };
-
-    // prst: vodoravno od stanice do stanice, uspravno (kod Boška) gore ka televizoru i nazad
-    const down = (e) => {
-      if (busy || e.button || !e.isPrimary || free) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, h, a, ax: "", t: performance.now(), lx: e.clientX, ly: e.clientY, vx: 0, vy: 0, dial: !!e.target.closest(".dock") };
-      moved = false;
-    };
-    const move = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, d = drag;
-      if (!d.ax) {
-        if (Math.hypot(dx, dy) < 8) return;
-        d.ax = !d.dial && Math.abs(dy) > Math.abs(dx) * 1.15 ? "y" : "x";
-        moved = true;
-        studio.setPointerCapture(e.pointerId);
-        studio.classList.add("is-drag");
-        if (!ROOT.classList.contains("cam-used")) { ROOT.classList.add("cam-used"); try { sessionStorage.setItem("k_cam", "1"); } catch {} }
-        leave();
-        kick();
-      }
-      const now = performance.now(), dt = now - d.t;
-      if (dt > 8) { d.vx = (e.clientX - d.lx) / dt; d.vy = (e.clientY - d.ly) / dt; d.lx = e.clientX; d.ly = e.clientY; d.t = now; }
-      if (d.ax === "x") {
-        let nh = d.h - dx / (vw * (d.dial ? 0.4 : SPAN));
-        if (nh < 0) nh *= 0.3;                             // preko kraja studija kamera se opire
-        if (nh > ROW.length - 1) nh = ROW.length - 1 + (nh - ROW.length + 1) * 0.3;
-        h = nh;
-        a = lim(d.a - Math.abs(h - d.h), 0, 1);            // sa televizora u stranu: kamera se usput spusti ka stanici
-      } else if (Math.abs(d.h - HOME) < 0.5) a = lim(d.a + dy / (vh * 0.3), 0, 1);
-    };
-    const up = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const d = drag, stale = performance.now() - d.t > 120;
-      drag = null;
-      studio.classList.remove("is-drag");
-      if (!d.ax) return;
-      const from = lim(Math.round(d.h), 0, ROW.length - 1);
-      if (d.ax === "x") {
-        const span = vw * (d.dial ? 0.4 : SPAN), v = stale ? 0 : (-d.vx * 1000) / span;   // stanica u sekundi
-        hv = lim(v, -6, 6);
-        let t = Math.round(h + hv * 0.16);
-        if (!d.dial) t = lim(t, from - 1, from + 1);       // jedan potez = jedna stanica; točkić sme dalje
-        th = lim(t, 0, ROW.length - 1);
-        ta = d.a > 0.5 && th === from ? 1 : 0;
-      } else {
-        av = stale ? 0 : lim((d.vy * 1000) / (vh * 0.3), -6, 6);
-        ta = a + av * 0.16 > 0.5 ? 1 : 0;
-        th = from;
-      }
-      kick();
-    };
-    const noClick = (e) => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } };
-    studio.addEventListener("pointerdown", down);
-    studio.addEventListener("pointermove", move);
-    studio.addEventListener("pointerup", up);
-    studio.addEventListener("pointercancel", up);
-    studio.addEventListener("click", noClick, true);
-    addEventListener("resize", measure);
-    document.fonts && document.fonts.ready.then(() => dead || measure());
-    try { if (sessionStorage.getItem("k_cam")) ROOT.classList.add("cam-used"); } catch {}
-    ROOT.classList.add("js-cam");
-    measure();
-    return {
-      at: () => cur, to, jump, ride, stop, fitState, state,
-      // kraj vožnje: kamera opet prati prst i točkić
-      release() { cancelAnimationFrame(tw); free = null; render(); settle(); },
-      // gost još nije prevukao: kamera jednom sama proviri u stranu i vrati se
-      peek() {
-        if (reduce || ROOT.classList.contains("cam-used")) return;
-        setTimeout(() => { if (dead || busy || drag || free || cur !== "bosko" || ab.open || ROOT.classList.contains("cam-used")) return; th = HOME + 0.2; kick(); setTimeout(() => { if (!drag && th === HOME + 0.2) { th = HOME; kick(); } }, 520); }, 2600);
-      },
-      off() {
-        dead = true;
-        cancelAnimationFrame(raf); cancelAnimationFrame(tw); clearTimeout(hold);
-        for (const [t, f, c] of [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up], ["click", noClick, true]]) studio.removeEventListener(t, f, c);
-        removeEventListener("resize", measure);
-        stage.style.transform = "";
-        ROOT.classList.remove("js-cam");
-        delete ROOT.dataset.at;
-        for (const s of caps) s.classList.remove("is-on");
-        for (const d of items) d.classList.remove("is-cur");
-        heat(null, true);
-      },
-    };
+  /* ---------- telefon: uspravan studio ---------- */
+  // Poseban UE kadar 9:16 u kom se svih pet stanica vidi odjednom (UE: Scripts/lookdev_tel.py). Nema hovera ni vožnje
+  // kamere: dodir na stanicu je otvara. Prelaz: kadar priđe stanici (zum petlje), njen ekran se izoštri u traku 16:9 na
+  // mestu hero-a te strane (#scr, t.css), studio oko nje se ugasi, pa se traka pretopi u stranu. Povratak je isti put unazad.
+  const stage = $(".stage");
+  // okvir 16:9 oko ekrana stanice kome kadar prilazi: sredina x, sredina y, širina, u % kadra (uglovi ekrana iz UE-a)
+  const ZOOM = { ai: [50, 19.2, 53.7], motion: [74.7, 79.9, 30], uiux: [65.3, 36.7, 24], brand: [28.2, 36.6, 44.9], "3d": [18.5, 76.5, 40] };
+  const EASE = "cubic-bezier(.62, 0, .2, 1)";
+  const lim = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
+  try { if (sessionStorage.getItem("k_tap")) ROOT.classList.add("tapped"); } catch {}
+  // transform petlje kojim okvir stanice legne tačno na traku
+  function telZoom(k) {
+    const st = stage.getBoundingClientRect(), r = scr.getBoundingClientRect(), [cx, cy, w] = ZOOM[k];
+    const z = r.width / (st.width * w / 100);
+    const x = r.left - st.left + r.width / 2 - z * st.width * cx / 100, y = r.top - st.top + r.height / 2 - z * st.height * cy / 100;
+    return `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${z.toFixed(4)})`;
   }
-  if (small()) cam2 = makeCam();
-  SM.addEventListener("change", () => {                  // okretanje uređaja, promena prozora: studio pređe u drugi režim bez učitavanja
-    if (cam2) { cam2.off(); cam2 = null; }
-    if (small()) cam2 = makeCam();
-    else fitLabels();
+  function armTel(k) {
+    if (k === "bosko" || armed === k) return;
+    armed = k;
+    if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4${CNT[k] > 1 ? "?v=" + CNT[k] : ""}`; cnt.currentTime = T_END; } else cnt.removeAttribute("src");
+    if (k !== "3d") new Image().src = `${S}end-${k}.webp`;
+  }
+  async function goTel(k, url) {
+    busy = true;
+    armTel(k);
+    ROOT.classList.add("tapped");
+    try { sessionStorage.setItem("k_tap", "1"); } catch {}
+    const pre = k === "brand" ? Promise.all($$("img[src]", bw).map((i) => { const im = new Image(); im.src = i.src; return im.decode().catch(() => {}); })) : null;
+    const end = new Image();
+    if (k !== "3d") end.src = `${S}end-${k}.webp`;
+    const got = k === "3d" ? null : end.decode().catch(() => {});
+    stage.dataset.k = k;                                  // traka stane na mesto hero-a te strane (t.css)
+    studio.classList.add("go");                           // natpisi nestanu
+    scr.style.backgroundImage = k === "3d" ? "" : `url(${S}end-${k}.webp)`;
+    const D = 1050;
+    const a = loop.animate([{ transform: "none" }, { transform: telZoom(k) }], { duration: D, easing: EASE, fill: "forwards" });
+    loop.animate([{ opacity: 1 }, { opacity: 1, offset: 0.52 }, { opacity: 0 }], { duration: D, fill: "forwards" });   // studio oko ekrana se ugasi
+    if (k !== "3d") {                                     // ekran se izoštri u traku dok kadar još prilazi
+      await wait(D * 0.5);
+      await Promise.race([got, wait(260)]);
+      scr.classList.add("on", "in");
+    }
+    await a.finished.catch(() => {});
+    if (k === "3d") {                                     // Scout: kadar uđe u mrak, strana se otvara iz crnog (kao udarac na desktopu)
+      sessionStorage.setItem("k_in", JSON.stringify({ k, punch: 1 }));
+      location.href = url;
+      return;
+    }
+    if (CNT[k]) { cnt.play().catch(() => {}); cnt.classList.add("on"); }
+    if (k === "brand") {                                  // pločice se poravnaju u mrežu
+      await Promise.race([pre, wait(500)]);
+      bw.classList.add("on", "flat");
+      await wait(460);
+    } else await wait(140);
+    scr.style.viewTransitionName = "screen";              // traka se pretapa u hero strane
+    const save = () => sessionStorage.setItem("k_in", JSON.stringify({ k, t: CNT[k] ? cnt.currentTime : T_END }));
+    save();
+    addEventListener("pageswap", save, { once: true });
+    location.href = url;
+  }
+  // studio posle prelaza (ili povratka iz istorije) u mirnom stanju
+  function telRest() {
+    for (const an of loop.getAnimations()) an.cancel();
+    scr.classList.remove("on", "in");
+    delete stage.dataset.k;
+  }
+  // povratak iz kategorije: traka stoji na mestu hero-a (t.css), studio se upali oko nje dok se kadar udaljava
+  function telBack(k) {
+    busy = true;
+    stage.dataset.k = k;
+    studio.classList.add("go");                           // natpisi čekaju da se kadar vrati
+    const done = () => {
+      delete ROOT.dataset.back;
+      scr.style.backgroundImage = "";
+      bw.classList.remove("out");
+      telRest();
+      studio.classList.remove("go");
+      busy = false; armed = null;
+    };
+    revealed.then(async (ev) => {
+      if (ev && ev.viewTransition) await ev.viewTransition.finished.catch(() => {});
+      if (!ZOOM[k] || reduce) return done();
+      scr.style.backgroundImage = `url(${S}end-${k}.webp)`;
+      scr.classList.add("on", "in");
+      if (k === "brand") { bw.classList.add("out"); await wait(460); }   // mreža se vrati na zid
+      const D = 1000;
+      const a = loop.animate([{ transform: telZoom(k), opacity: 0 }, { opacity: 1, offset: 0.5 }, { transform: "none", opacity: 1 }], { duration: D, easing: EASE, fill: "both" });
+      delete ROOT.dataset.back;                            // od sada stanje drže klase i animacija
+      await wait(D * 0.22);
+      scr.classList.remove("in");                          // traka se pretopi nazad u ekran u kadru
+      await wait(D * 0.43);
+      studio.classList.remove("go");                       // natpisi i ivice kadra se vrate dok kadar seda
+      await a.finished.catch(() => {});
+      done();
+    });
+  }
+  // Opening na telefonu: studio je u mraku i pali se stanicu po stanicu, istim redom i u istom ritmu kao UE intro na
+  // desktopu. Mrak je mali canvas razvučen preko kadra (meke ivice bez filtera); svetlo stanice je rupa u njemu, a natpis
+  // stanice iskoči kad ona dobije struju. Petlja sve vreme ide ispod.
+  function telIntro() {
+    const LIT = [["3d", 0.5], ["motion", 0.83], ["brand", 1.17], ["uiux", 1.5], ["ai", 1.92], ["bosko", 2.3]];   // sekunde
+    const AT = { "3d": [18.5, 77, 19], motion: [74.7, 79.7, 21], brand: [28.2, 36.6, 24], uiux: [70, 37.5, 22], ai: [50, 19.2, 40], bosko: [50, 57, 34] };   // sredina i doseg svetla, % širine kadra
+    const CW = 72, CH = 128, END = 3.15, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    let over = false, raf = 0, t0 = 0;
+    cv.id = "tin"; cv.width = CW; cv.height = CH;
+    loop.after(cv);
+    busy = true;
+    endIntro = () => {
+      if (over) return;
+      over = true;
+      cancelAnimationFrame(raf);
+      cv.remove();
+      delete ROOT.dataset.intro;
+      ROOT.classList.remove("tin");
+      $$(".hit.is-lit").forEach((h) => h.classList.remove("is-lit"));
+      busy = false;
+    };
+    const draw = (now) => {
+      if (over) return;
+      const t = (now - (t0 || (t0 = now))) / 1000, all = lim((t - 2.5) / 0.6);
+      g.globalCompositeOperation = "source-over";
+      g.clearRect(0, 0, CW, CH);
+      g.fillStyle = `rgba(5, 5, 6, ${(0.95 * (1 - all * all * (3 - 2 * all))).toFixed(3)})`;   // na kraju se upali ceo studio
+      g.fillRect(0, 0, CW, CH);
+      g.globalCompositeOperation = "destination-out";
+      for (const [k, at] of LIT) {
+        const d = t - at;
+        if (d < 0) continue;
+        const [x, y, r] = AT[k], e = 1 - (1 - lim(d / 0.5)) ** 3, fl = d < 0.05 ? 0.7 : d < 0.11 ? 0.18 : 1;   // lampa trepne, pa ostane upaljena
+        const X = x / 100 * CW, Y = y / 100 * CH, gr = g.createRadialGradient(X, Y, 0, X, Y, r / 100 * CW * (0.4 + 0.6 * e));
+        gr.addColorStop(0, `rgba(0, 0, 0, ${fl})`); gr.addColorStop(0.5, `rgba(0, 0, 0, ${0.82 * fl})`); gr.addColorStop(1, "rgba(0, 0, 0, 0)");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, CW, CH);
+        $$(`.hit[data-k="${k}"]`).forEach((h) => h.classList.add("is-lit"));
+      }
+      if (t >= END) return endIntro();
+      raf = requestAnimationFrame(draw);
+    };
+    g.fillStyle = "rgba(5, 5, 6, .95)"; g.fillRect(0, 0, CW, CH);
+    ROOT.classList.add("tin");                             // canvas preuzima mrak od CSS-a (t.css)
+    raf = requestAnimationFrame(draw);
+  }
+  SM.addEventListener("change", () => {                  // okretanje uređaja, promena prozora: druga petlja, bez učitavanja strane
+    if (busy) return location.reload();
+    heat(null, true);
+    window.kLoop().then((f) => { loop.src = S + f; if (!reduce) loop.play().catch(() => {}); });   // kLoop (index.html): desktop petlja ili uspravna u veličini koju telefon glatko pušta
+    fitLabels();
   });
-  $("[data-home]").addEventListener("click", () => cam2 && cam2.to("bosko"));
 
   async function go(e, k, url) {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || reduce || !("onpagereveal" in window)) return;
     e.preventDefault();
     if (busy) return;
+    if (small()) return goTel(k, url);
     busy = true;
     arm(k); heat(null, true);
     const pre = k === "brand" ? Promise.all($$("img[src]", bw).map((i) => { const im = new Image(); im.src = i.src; return im.decode().catch(() => {}); })) : null;   // pločice spremne pre kraja preleta
@@ -433,7 +361,6 @@ if (document.body.classList.contains("is-studio")) {
     scr.style.backgroundImage = "";
     scr.classList.add("on");
     try { await fly.play(); } catch { location.href = url; return; }
-    if (cam2) cam2.ride(cam2.state(), cam2.fitState(k), Math.max(900, ((fly.duration || 2) - 0.12) * 1000));   // telefon: kadar se usput smanji u traku 16:9
     await new Promise((r) => fly.addEventListener("ended", r, { once: true }));   // kamera uleti u ekran
     scr.style.backgroundImage = `url(${S}end-${k}.webp)`;
     if (k === "3d") {                                     // udarac: kraj je crn, strana se otvara iz crnog
@@ -458,7 +385,8 @@ if (document.body.classList.contains("is-studio")) {
   // blesne kad ona dobije struju, a svetlo docka ide za njom. Poslednji kadar intro-a je kadar pre 0 u petlji, pa petlja
   // krene od početka bez šava. Dok traje, hover i klik su isključeni (k.css); sve se otvara kad se upale sva svetla.
   let endIntro = () => {};
-  if (ROOT.dataset.intro) {
+  if (ROOT.dataset.intro && small()) telIntro();
+  else if (ROOT.dataset.intro) {
     const iv = $("#intro");
     const LIT = [["3d", 12], ["motion", 20], ["brand", 28], ["uiux", 36], ["ai", 46]];   // frejm (24 fps), isto kao INTRO_T u UE
     const HOLD = 16;                                       // koliko frejmova natpis stoji (AI ostaje do kraja)
@@ -473,7 +401,6 @@ if (document.body.classList.contains("is-studio")) {
       $$(".hit.is-lit").forEach((h) => h.classList.remove("is-lit"));
       tallyTo(null);
       busy = false;
-      if (cam2) { cam2.release(); cam2.peek(); }
       ROOT.dataset.intro = "2";                            // dock se digne
       const gone = () => { delete ROOT.dataset.intro; iv.pause(); iv.removeAttribute("src"); iv.load(); };
       const show = () => { if (!ROOT.dataset.intro) return; if (cut) { iv.classList.add("out"); setTimeout(gone, 320); } else gone(); };
@@ -504,30 +431,22 @@ if (document.body.classList.contains("is-studio")) {
       iv.play().then(() => {
         if (over) return;
         fitLabels(); raf = requestAnimationFrame(tick);
-        // telefon: dok se studio pali, kamera sa šireg kadra (televizor gore, stanice sa strane) priđe Bošku
-        if (cam2) cam2.ride({ x: 0.5, s: 1, v: 0 }, cam2.stop("bosko"), ((iv.duration || 3) + 0.25) * 1000);
       }).catch(() => endIntro(true));
     });
-    if (cam2) cam2.ride({ x: 0.5, s: 1, v: 0 }, { x: 0.5, s: 1, v: 0 }, 1);   // kadar čeka na širokom dok intro ne krene
-  } else if (cam2 && !ROOT.dataset.back) {
-    if (ROOT.dataset.from) cam2.jump(ROOT.dataset.from);   // povratak bez prelaza između strana: kamera već stoji na stanici
-    else cam2.peek();
   }
 
   // povratak iz kategorije: hero se vrati u ekran, pa kamera izleti nazad u studio
-  if (ROOT.dataset.back) {
+  if (ROOT.dataset.back && small()) telBack(ROOT.dataset.back);
+  else if (ROOT.dataset.back) {
     const k = ROOT.dataset.back;
     busy = true;
     loop.pause(); loop.currentTime = 0;
     fly.preload = "auto"; fly.src = `${S}back-${k}.mp4`;
-    // telefon: hero se vrati u traku 16:9, pa se kadar raširi nazad do stanice dok kamera izleće iz ekrana
-    if (cam2) { cam2.jump(k); cam2.ride(cam2.fitState(k), cam2.fitState(k), 1); }
     const done = () => {
       scr.classList.remove("on"); scr.style.backgroundImage = "";
       delete ROOT.dataset.back;
       bw.classList.remove("out");
       busy = false; armed = null;
-      if (cam2) cam2.release();
       if (!reduce) loop.play().catch(() => {});
     };
     revealed.then(async (ev) => {
@@ -537,7 +456,6 @@ if (document.body.classList.contains("is-studio")) {
       if (k === "brand") { bw.classList.add("out"); await wait(460); }   // mreža se vrati na zid, studio se upali oko nje
       await ready(fly);
       try { await fly.play(); } catch { return done(); }
-      if (cam2) cam2.ride(cam2.fitState(k), cam2.stop(k), Math.max(900, ((fly.duration || 2) - 0.1) * 1000));
       fly.addEventListener("ended", done, { once: true });
     });
   }
@@ -547,7 +465,7 @@ if (document.body.classList.contains("is-studio")) {
     if (!e.persisted) return;
     endIntro(true);
     busy = false; armed = null;
-    if (cam2) cam2.release();
+    telRest();
     studio.classList.remove("go");
     scr.classList.remove("on"); cnt.classList.remove("on");
     scr.style.viewTransitionName = ""; scr.style.backgroundImage = "";

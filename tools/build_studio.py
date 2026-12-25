@@ -17,13 +17,13 @@ X264 = ["-c:v", "libx264", "-preset", "veryslow", "-pix_fmt", "yuv420p", "-an", 
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
 
 
-def ff(dst, *args, crf=23, g=24, vf=None):
+def ff(dst, *args, crf=23, g=24, vf=None, x=()):
     if dst.exists():
         return
     cmd = ["ffmpeg", "-y", "-v", "error", *args]
     if vf:
         cmd += ["-vf", vf]
-    cmd += [*X264, "-crf", str(crf), "-g", str(g), str(dst)]
+    cmd += [*X264, *x, "-crf", str(crf), "-g", str(g), str(dst)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f"FAIL {dst.name}\n{r.stderr[-800:]}")
@@ -37,6 +37,13 @@ G_LONG = 96
 
 # Boškov lik (stolica u sredini kadra): x264 mu daje više bitova nego ostatku kadra, da lice ostane oštro
 BOSKO_ROI = "addroi=x=816:y=288:w=304:h=464:qoffset=-0.18"
+
+# telefon: uspravan kadar (master 1440x2560, NVENC) u dve veličine, sa istim dodatkom bitova za Boška.
+# t-loop.mp4 (1080x1920, nivo 4.0) pušta svaki telefon; t-loop-hd.mp4 (1440x2560, nivo 5.0) dobija samo telefon
+# koji ga dekodira glatko i preko čipa (provera u index.html, kLoop). Nivo je zadat, jer veryslow inače ode na 6.0.
+TEL = UE / "Renders/telefon"
+TEL_SIZES = (("t-loop.mp4", 1080, 24, ("-level", "4.0", "-refs", "4")), ("t-loop-hd.mp4", 1440, 25, ("-level", "5.0", "-refs", "7")))
+TEL_ROI = "addroi=x=iw*0.36:y=ih*0.44:w=iw*0.28:h=ih*0.17:qoffset=-0.18"
 
 
 def main():
@@ -81,13 +88,12 @@ def main():
         p = OUT / "b" / f"{src.stem}.webp"
         if not p.exists():
             Image.open(src).convert("RGB").resize((800, 800), Image.LANCZOS).save(p, "WEBP", quality=82, method=6)
-    # telefon: uspravan isečak studija sa Boškom za obaveštenje (sajt za telefon je u izradi)
-    p = OUT / "mob.webp"
+    # telefon: poseban uspravan kadar iste scene (UE Scripts/lookdev_tel.py + render_tel_loop.sh), petlja 20 s i njen prvi kadar
+    for name, w, crf, lvl in TEL_SIZES:
+        ff(OUT / name, "-i", TEL / "tel_loop.mp4", crf=crf, g=G_LONG, vf=f"scale={w}:-2:flags=lanczos,setsar=1,{TEL_ROI}", x=lvl)
+    p = OUT / "t-loop.webp"
     if not p.exists():
-        Image.open(F / "fin_hero_loop_f0.png").convert("RGB").crop((580, 0, 1340, 1080)).save(p, "WEBP", quality=82, method=6)
-    p = OUT / "mob-t.webp"  # širi isečak za uspravan tablet, da se slika ne razvlači
-    if not p.exists():
-        Image.open(F / "fin_hero_loop_f0.png").convert("RGB").crop((340, 0, 1580, 1080)).save(p, "WEBP", quality=80, method=6)
+        Image.open(TEL / "tel_loop_f0.png").convert("RGB").save(p, "WEBP", quality=76, method=6)
     # zamućen, zatamnjen studio za pozadinu strana kategorija
     p = OUT / "bg.webp"
     if not p.exists():

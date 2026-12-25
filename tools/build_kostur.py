@@ -358,6 +358,12 @@ STATIONS = [
 ]
 KEY = {slug: k for k, slug, _ in STATIONS}
 BOSKO = (41.0, 27.0, 18.0, 42.0)
+# Telefon: studio je poseban uspravan UE kadar (1440×2560, D:/UE/BOSQO_Hero/Scripts/lookdev_tel.py), preuređen tako da
+# se svih pet stanica vidi odjednom. Zona dodira svake stanice u % tog kadra (levo, gore, širina, visina) i natpis
+# koji stalno stoji uz nju (t.css). Ekrani su projektovani uglovi iz tel_loop_ekrani.json.
+TEL = {"brand": (9.8, 29.5, 36.9, 14.2), "3d": (8.0, 66.5, 23.0, 21.5), "ai": (14.7, 10.7, 70.6, 17.0),
+       "uiux": (53.3, 32.5, 34.6, 10.8), "motion": (59.5, 73.5, 30.5, 13.0), "bosko": (28.0, 45.5, 44.0, 24.0)}
+_tel = lambda k: "--tx:{}%;--ty:{}%;--tw:{}%;--th:{}%".format(*TEL[k])
 CONTENT = {"motion": "video", "ai": "video", "uiux": "video", "brand": "grid", "3d": None}  # šta je na ekranu stanice
 
 # Brending: šest pločica zida kao čista mreža. Na kraju preleta pločice iz kadra (x, y, w, h u px kadra 1920×1080,
@@ -485,8 +491,9 @@ def _chars(t):
     return "".join(f'<i style="--i:{i}">{escape(c) if c != " " else "&nbsp;"}</i>' for i, c in enumerate(t))
 
 
-# telefon: dugme pod natpisom stanice kaže šta se u njoj radi
-CAP_GO = {"motion": "Watch the films", "uiux": "See the interfaces", "aivideo": "Watch the AI films", "brending": "See the brands", "3d": "Turn the characters"}
+# prvi kadar studija je pozadina u CSS-u (k.css, t.css), pa se učitava unapred: svaki uređaj samo svoj
+POSTERS = (f'\n<link rel="preload" as="image" href="m/studio/t-loop.webp" media="{PHONE}" fetchpriority="high">'
+           '\n<link rel="preload" as="image" href="m/studio/loop.webp" media="(min-width: 761px) and (min-aspect-ratio: 4/5)" fetchpriority="high">')
 
 
 def studio(items):
@@ -497,10 +504,10 @@ def studio(items):
         # natpis stanice: staklena kapsula, isti materijal kao dock. AI Video: TV je pri vrhu, pa "AI" levo i "Video" desno od njega
         lab = (f'<span class="hit__lab hit__lab--l"><b>{_chars("AI")}</b></span><span class="hit__lab hit__lab--r"><b>{_chars("Video")}</b></span>'
                if k == "ai" else f'<span class="hit__lab"><b>{_chars(name)}</b></span>')
-        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">{lab}</a>')
+        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%;{_tel(k)}">{lab}<span class="hit__tl">{html.escape(name)}</span></a>')
     x, y, w, h = BOSKO
-    hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
-                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span></button>')
+    hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%;{_tel("bosko")}">'
+                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span><span class="hit__tl">About me</span></button>')
     # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
     for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
         hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
@@ -508,32 +515,25 @@ def studio(items):
         hv.append(f'<video class="gl" data-k="{k}" src="{S}gl-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     order = ["motion", "uiux", "aivideo", "brending", "3d"]
     dock = "".join(f'<a href="{CAT[c][1]}/" data-k="{KEY[c]}">{_SVG(DOCK_IC[c])}<span>{CAT[c][2]}</span></a>' for c in order)
-    # telefon: kamera se prevlači kroz studio; ispod kadra stoji natpis stanice koja je u kadru i dugme koje je otvara
-    caps = [f'<section class="cap__s" data-k="bosko"><p class="cap__k">AI Creative Director</p><p class="cap__t">Boško Kosić</p>'
-            f'<p class="cap__l">Taste, at the speed of&nbsp;AI.</p><p class="cap__a"><button type="button" class="cap__go cap__go--2" data-about>About me</button>'
-            f'<span class="cap__hint"><i aria-hidden="true"></i>Drag to look around</span></p></section>']
-    for c in ("3d", "brending", "aivideo", "uiux", "motion"):
-        _, url, name, line, _ = CAT[c]
-        caps.append(f'<section class="cap__s" data-k="{KEY[c]}"><p class="cap__t">{html.escape(name).replace(" &amp; ", " &amp;&nbsp;")}</p>'
-                    f'<p class="cap__l">{html.escape(line)}</p><p class="cap__a"><a class="cap__go" href="{url}/" data-k="{KEY[c]}">{CAP_GO[c]} <span aria-hidden="true">→</span></a></p></section>')
     body = f"""{CONTACT}
-<header class="tb"><button type="button" class="tb__n" data-home>Boško Kosić</button><button type="button" class="bar__cta" popovertarget="contact">Contact</button></header>
+<header class="tb"><button type="button" class="tb__n" data-about><b>Boško Kosić</b><span>AI Creative Director</span></button><button type="button" class="bar__cta" popovertarget="contact">Contact</button></header>
 <main class="studio" id="studio">
   <h1 class="vh">Boško Kosić — motion, UI/UX, AI video, branding and 3D</h1>
   <div class="stage">
-    <video id="loop" src="{S}loop.mp4" poster="{S}loop.webp" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    <video id="loop" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    <script>(function(l){{if(matchMedia("(prefers-reduced-motion: reduce)").matches)l.autoplay=false;window.kLoop=function(){{var d="t-loop.mp4",c=navigator.mediaCapabilities;if(!matchMedia("{PHONE}").matches)return Promise.resolve("loop.mp4");if(!c||!c.decodingInfo||Math.min(screen.width,screen.height)*devicePixelRatio<1150)return Promise.resolve(d);return c.decodingInfo({{type:"file",video:{{contentType:'video/mp4; codecs="avc1.640032"',width:1440,height:2560,bitrate:2500000,framerate:24}}}}).then(function(i){{return i.supported&&i.smooth&&i.powerEfficient?"t-loop-hd.mp4":d}},function(){{return d}})}};kLoop().then(function(f){{l.src="{S}"+f}})}})(document.getElementById("loop"))</script>
     <video id="intro" muted playsinline preload="none" aria-hidden="true"></video>
     {chr(10).join("    " + v for v in hv).strip()}
     {chr(10).join("    " + v for v in hits).strip()}
     <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
   </div>
-  <div class="cap">{"".join(caps)}</div>
+  <p class="hint" aria-hidden="true">Tap a screen to open it</p>
   <nav class="dock" aria-label="Stations"><i class="dock__t" aria-hidden="true"></i>{dock}<button type="button" data-k="bosko" data-about>{_SVG(DOCK_IC["about"])}<span>About</span></button><button type="button" class="dock__ct" popovertarget="contact">{_SVG(_IC_MAIL)}<span>Contact</span></button></nav>
 </main>
 {ABOUT}"""
     (OUT / "index.html").write_text(page("Boško Kosić — Motion, UI/UX, AI Video, Branding & 3D",
                                              "Boško Kosić is a visual and motion designer. Walk into the studio to see films, live interfaces, AI video, brand systems and 3D characters.",
-                                             body, 0, "is-studio", "studio"), encoding="utf-8")
+                                             body, 0, "is-studio", "studio", extra=POSTERS), encoding="utf-8")
 
 
 MVLINE = {

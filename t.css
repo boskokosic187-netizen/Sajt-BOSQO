@@ -1,5 +1,5 @@
 /* Telefon i uspravan tablet. Učitava se samo tamo (media na <link>, isti uslov kao SM u k.js).
-   Studio: isti UE kadar 16:9, uvećan da popuni visinu ekrana; kamera se prevlači od stanice do stanice (k.js, makeCam).
+   Studio: poseban uspravan UE kadar 9:16 u kom se svih pet stanica vidi odjednom; dodir na stanicu je otvara (k.js, goTel).
    Kategorije: ista scena kao na desktopu, složena uspravno; meni kategorija je traka na dnu. */
 
 :root { --pad: 20px; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --ink: #050506; }
@@ -7,101 +7,70 @@
 /* ---------- studio ---------- */
 html:has(.is-studio) { background: var(--ink); overscroll-behavior: none; }
 .is-studio { background: var(--ink); overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.studio { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
-/* kadar: visina ekrana, širina 16:9; k.js ga pomera i uvećava (transform). Dok k.js ne stigne, CSS drži isti položaj */
-.stage { left: 0; top: 0; width: calc(100dvh * 16 / 9); height: 100dvh; aspect-ratio: auto; translate: none; transform-origin: 0 0; will-change: transform;
-  transform: translate3d(calc(50vw - .655 * 100dvh * 16 / 9), -31dvh, 0) scale(1.31); }
-html[data-intro] .stage { transform: translate3d(calc(50vw - 50dvh * 16 / 9), 0, 0); }
-html[data-from="3d"] .stage { transform: translate3d(min(0px, calc(50vw - .1825 * 1.25 * 100dvh * 16 / 9)), -40dvh, 0) scale(1.25); }
-html[data-from="brand"] .stage { transform: translate3d(calc(50vw - .279 * 1.15 * 100dvh * 16 / 9), -17.2dvh, 0) scale(1.15); }
-html[data-from="uiux"] .stage { transform: translate3d(calc(50vw - .727 * 1.25 * 100dvh * 16 / 9), -15.75dvh, 0) scale(1.25); }
-html[data-from="motion"] .stage { transform: translate3d(max(calc(100vw - 1.2 * 100dvh * 16 / 9), calc(50vw - .868 * 1.2 * 100dvh * 16 / 9)), -34.1dvh, 0) scale(1.2); }
-html[data-from="ai"] .stage { transform: translate3d(calc(50vw - .525 * 100dvh * 16 / 9), 13dvh, 0) scale(1.05); }
-/* povratak iz kategorije: kadar čeka kao traka 16:9 na mestu hero-a, pa se raširi do stanice */
-html[data-back]:not(.js-cam) .stage { width: 100vw; height: 56.25vw; transform: translate3d(0, 17dvh, 0); }
-html[data-back="motion"]:not(.js-cam) .stage { transform: translate3d(0, max(10dvh, calc(100dvh - 285px - 56.25vw)), 0); }
-html[data-back="uiux"]:not(.js-cam) .stage { transform: translate3d(0, calc(51dvh - 28.125vw), 0); }
-html[data-back="ai"]:not(.js-cam) .stage { transform: translate3d(0, calc(36.5dvh - 28.125vw), 0); }
-html[data-back="brand"]:not(.js-cam) .stage { transform: translate3d(0, 57px, 0); }
-/* dok se hero pretapa u traku, studio iza nje se ne vidi; pojavi se tek kad kamera krene nazad */
-html[data-back] .loop { visibility: hidden; }
-/* ivice kadra se utope u crno (televizor: gornja, niske stanice: donja), da kadar nikad nema tvrdu ivicu */
-.stage::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(var(--ink), rgba(5, 5, 6, 0) 9%, rgba(5, 5, 6, 0) 84%, var(--ink)); transition: opacity .3s; }
-.studio.go .stage::after, html[data-back] .stage::after { opacity: 0; }
+/* kadar 9:16 (--w × --h): popuni visinu ekrana i sme da izgubi najviše ~6 % sa svake strane (stanice su unutar 10–90 % širine).
+   Na višim telefonima ostane pojas iznad i ispod (--g), na širim sa strane (--gx); ivice kadra se tu utope u crno */
+.studio { position: fixed; inset: 0; overflow: hidden; touch-action: manipulation;
+  --a: calc(100dvh * 9 / 16); --w: max(min(var(--a), 113.6vw), min(100vw, var(--a) * 1.1)); --h: calc(var(--w) * 16 / 9);
+  --g: max(0px, (100dvh - var(--h)) / 2); --gx: max(0px, (100vw - var(--w)) / 2); }
+.stage { width: var(--w); height: var(--h); aspect-ratio: auto; overflow: visible; }
+#loop { background-image: url(m/studio/t-loop.webp); transform-origin: 0 0; }
+html[data-intro] #intro, .ng, .gl { display: none; }
+.studio::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity .35s;
+  background:
+    linear-gradient(var(--ink) var(--g), rgba(5, 5, 6, 0) calc(var(--g) + var(--h) * .09), rgba(5, 5, 6, 0) calc(100% - var(--g) - var(--h) * .12), var(--ink) calc(100% - var(--g))),
+    linear-gradient(90deg, var(--ink) var(--gx), rgba(5, 5, 6, 0) calc(var(--gx) + min(var(--w) * .05, var(--gx) * 99)), rgba(5, 5, 6, 0) calc(100% - var(--gx) - min(var(--w) * .05, var(--gx) * 99)), var(--ink) calc(100% - var(--gx))); }
+.studio.go::after, html[data-back] .studio::after { opacity: 0; }   /* dok kadar prilazi stanici, ide do ivice ekrana */
+
+/* stanice: zone dodira su u % uspravnog kadra (--tx… iz tools/build_kostur.py, TEL); natpis stoji stalno, na donjoj ivici stanice */
+.hit { left: var(--tx) !important; top: var(--ty) !important; width: var(--tw) !important; height: var(--th) !important; -webkit-tap-highlight-color: transparent; }
 .hit__lab { display: none; }
-.hit { -webkit-tap-highlight-color: transparent; }
+.hit__tl { display: block; position: absolute; left: 50%; top: 100%; translate: -50% -50%; padding: .56em .95em .6em; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 22, 24, .86), rgba(6, 9, 11, .92)); box-shadow: var(--rim), 0 .7em 1.6em -.5em rgba(0, 0, 0, .85);
+  font: 600 clamp(12.5px, calc(var(--w) * .0315), 17px)/1 var(--f-disp); letter-spacing: .005em; color: #fff; transition: scale .25s var(--spring); }
+.hit--bosko .hit__tl { translate: -50% 25%; }
+.hit:active .hit__tl { scale: .93; }
 
-/* gornja traka: ime (vraća kameru Bošku, vidi se kad kamera ode sa njega) i Contact */
+/* gornja traka: ime i zvanje (otvara About) i Contact */
 .tb { position: fixed; inset: 0 0 auto; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: calc(12px + var(--st)) 16px 28px; pointer-events: none;
-  background: linear-gradient(rgba(5, 5, 6, .78), rgba(5, 5, 6, 0)); transition: opacity .3s; }
+  padding: calc(10px + var(--st)) 16px 30px; pointer-events: none; background: linear-gradient(rgba(5, 5, 6, .84), rgba(5, 5, 6, 0)); transition: opacity .3s; }
 .tb > * { pointer-events: auto; }
-.tb__n { padding: 0 16px; height: 44px; border: 0; border-radius: 999px; background: var(--glass); backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: var(--rim), 0 14px 30px -14px rgba(0, 0, 0, .8); font: 600 15px/1 var(--f-disp); letter-spacing: .005em; color: #fff; cursor: pointer;
-  opacity: 0; translate: -10px 0; pointer-events: none; transition: opacity .3s var(--out), translate .5s var(--out); -webkit-tap-highlight-color: transparent; }
-html[data-at]:not([data-at="bosko"]) .tb__n { opacity: 1; translate: 0 0; pointer-events: auto; }
+.tb__n { display: grid; align-content: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; text-align: left; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tb__n b { font: 600 18px/1 var(--f-disp); letter-spacing: -.005em; }
+.tb__n span { font: 500 12.5px/1 var(--f-sans); color: rgba(242, 239, 234, .7); }
 .tb .bar__cta { height: 44px; padding: 0 18px; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+/* uputstvo u dnu, dok gost prvi put ne otvori stanicu (k.js: .tapped) */
+.hint { display: block; position: absolute; z-index: 5; inset: auto 0 calc(16px + var(--sb)); margin: 0; text-align: center; pointer-events: none;
+  font: 500 13.5px/1 var(--f-sans); color: rgba(242, 239, 234, .64); transition: opacity .4s; }
+.tapped .hint { display: none; }
+/* dock je na telefonu samo za čitače ekrana: stanice se otvaraju dodirom u kadru */
+.dock { left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); translate: none; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* tastatura (uzak prozor na računaru, tastatura uz tablet): čim fokus uđe u dock, on se pokaže kao traka na dnu */
+.dock:has(:focus-visible) { left: 8px; right: 8px; bottom: calc(10px + var(--sb)); width: auto; height: auto; padding: 5px; overflow-x: auto; clip-path: none; justify-content: safe center;
+  font-size: 13px; background: rgba(10, 12, 14, .94); box-shadow: 0 0 0 1px rgba(102, 238, 216, .28); scrollbar-width: none; }
+.dock:has(:focus-visible) a, .dock:has(:focus-visible) button { padding: .8em .85em; white-space: nowrap; }
+.dock :focus-visible { box-shadow: inset 0 0 0 2px #66eed8; }
+.dock:has(:focus-visible) .dock__t { display: none; }
 
-/* natpis stanice u kadru: stoji u dnu, na zatamnjenju, iznad točkića */
-.cap { display: block; position: fixed; inset: auto 0 0; z-index: 9; height: min(58dvh, 520px); pointer-events: none;
-  background: linear-gradient(rgba(5, 5, 6, 0), rgba(5, 5, 6, .5) 34%, rgba(5, 5, 6, .9) 62%, var(--ink) 84%); transition: opacity .3s; }
-.cap__s { position: absolute; inset: auto 0 calc(74px + var(--sb)); padding: 0 var(--pad); visibility: hidden; transition: visibility 0s .25s; }
-.cap__s.is-on { visibility: visible; transition-delay: 0s; }
-.cap__s > * { margin: 0; opacity: 0; translate: 0 14px; transition: opacity .2s, translate 0s .2s; }
-.cap__s.is-on > * { opacity: 1; translate: 0 0; pointer-events: auto; transition: opacity .5s var(--out), translate .7s var(--out); transition-delay: calc(90ms + var(--n, 0) * 60ms); }
-.cap__s > :nth-child(2) { --n: 1; } .cap__s > :nth-child(3) { --n: 2; } .cap__s > :nth-child(4) { --n: 3; }
-.cap__k { font: 600 12px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--sig); }
-.cap__t { margin-top: 10px !important; font: 700 clamp(38px, 11.6vw, 56px)/.94 var(--f-disp); letter-spacing: -.025em; color: #fff; text-wrap: balance; }
-.cap__s:not([data-k="bosko"]) .cap__t { margin-top: 0 !important; }
-.cap__l { margin-top: 12px !important; max-width: 31ch; font: 400 16px/1.42 var(--f-sans); color: rgba(242, 239, 234, .8); text-wrap: pretty; }
-.cap__a { display: flex; align-items: center; gap: 16px; margin-top: 20px !important; }
-/* dugme koje otvara stanicu: jedina svetla ploča na ekranu */
-.cap__go { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 22px; border: 0; border-radius: 999px; background: #f2efea; color: #0a0a0b;
-  font: 600 16px/1 var(--f-disp); letter-spacing: .005em; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  box-shadow: inset 0 1px 0 #fff, 0 14px 34px -12px rgba(102, 238, 216, .55); transition: transform .3s var(--spring), background .2s; }
-.cap__go span { transition: translate .3s var(--out); }
-.cap__go:active { transform: scale(.96); background: #fff; }
-.cap__go:active span { translate: 4px 0; }
-.cap__go--2 { background: var(--glass); color: #fff; backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6); box-shadow: var(--rim), 0 14px 30px -14px rgba(0, 0, 0, .8); }
-.cap__go--2:active { background: var(--glass); }
-/* uputstvo dok gost prvi put ne prevuče: tačka klizi po crti kao prst */
-.cap__hint { display: inline-flex; align-items: center; gap: 10px; font: 500 14px/1 var(--f-sans); color: rgba(242, 239, 234, .62); transition: opacity .4s; }
-.cap__hint i { position: relative; width: 30px; height: 2px; border-radius: 2px; background: rgba(242, 239, 234, .22); }
-.cap__hint i::after { content: ""; position: absolute; left: 0; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--sig); box-shadow: 0 0 10px var(--sig); animation: hint 2.2s cubic-bezier(.6, 0, .3, 1) infinite; }
-@keyframes hint { 0%, 12% { translate: 22px 0; opacity: 0; } 24% { opacity: 1; } 68% { translate: 0 0; opacity: 1; } 84%, 100% { translate: 0 0; opacity: 0; } }
-.cam-used .cap__hint { opacity: 0; }
-.studio.is-drag .cap__s.is-on > * { opacity: .28; transition: opacity .15s; }
+/* prelaz u kategoriju: ekran stanice je traka 16:9 na mestu hero-a te strane (--sy), izoštri se dok joj kadar prilazi */
+#scr { inset: auto; left: calc((var(--w) - 100vw) / 2); top: calc((var(--h) - 100dvh) / 2 + var(--sy, 17dvh)); width: 100vw; height: 56.25vw; opacity: 0; transition: opacity .34s; }
+#scr.in, html[data-back] #scr { opacity: 1; }
+.stage[data-k="brand"] #scr, html[data-back="brand"] #scr { --sy: 57px; }
+.stage[data-k="motion"] #scr, html[data-back="motion"] #scr { --sy: max(10dvh, calc(100dvh - 285px - 56.25vw)); }
+.stage[data-k="uiux"] #scr, html[data-back="uiux"] #scr { --sy: calc(51dvh - 28.125vw); }
+.stage[data-k="ai"] #scr, html[data-back="ai"] #scr { --sy: calc(36.5dvh - 28.125vw); }
+html[data-back] #loop { opacity: 0; }   /* povratak: studio se upali tek kad kadar krene nazad (k.js, telBack) */
+.studio.go .hint, html[data-back] .hint, html.ab-open .hint, html:has(.studio.go) .tb, html[data-back] .tb, html.ab-open .tb { opacity: 0; pointer-events: none; }
 
-/* točkić: imena stanica redom kao u prostoru; ime stanice u kadru stoji na sredini, pod tirkiznom kapi (--rx i --w iz k.js) */
-.dock { left: 0; bottom: calc(10px + var(--sb)); width: max-content; gap: 0; padding: 0; border-radius: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none;
-  translate: var(--rx, 0px) 0; font: 600 15px/1 var(--f-disp); transition: opacity .3s;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent) calc(var(--rx, 0px) * -1) 0 / 100vw 100% no-repeat;
-  mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent) calc(var(--rx, 0px) * -1) 0 / 100vw 100% no-repeat; }
-.dock a, .dock button { height: 48px; padding: 0 15px; display: flex; align-items: center; color: rgba(242, 239, 234, .5); transition: color .3s; -webkit-tap-highlight-color: transparent; }
-.dock .is-cur, .dock .is-cur.is-hot { color: #fff; }
-.dock .is-hot { color: rgba(242, 239, 234, .5); }
-.dock [data-k="3d"] { order: 1; } .dock [data-k="brand"] { order: 2; } .dock [data-k="ai"] { order: 3; }
-.dock [data-k="bosko"] { order: 4; } .dock [data-k="uiux"] { order: 5; } .dock [data-k="motion"] { order: 6; }
-.dock .dock__ct { display: none; }
-.dock__t { left: calc(50vw - var(--rx, 0px) - var(--w, 0px) / 2); top: 5px; bottom: 5px; width: var(--w, 0px); translate: none; opacity: 1; scale: 1; transition: none; }
-html:not(.js-cam) .dock { display: none; }
-html[data-intro="1"] .dock { translate: var(--rx, 0px) 14px; }
-html[data-intro] .cap__s > *, html[data-intro] .tb { opacity: 0; }
-.studio.go .cap, html[data-back] .cap, html.ab-open .cap, html:has(.studio.go) .tb, html[data-back] .tb, html.ab-open .tb { opacity: 0; pointer-events: none; }
-.studio.go .cap *, html[data-back] .cap * { pointer-events: none !important; }
-
-@media (prefers-reduced-motion: reduce) {
-  .cap__s > *, .cap__s.is-on > * { translate: none; transition: opacity .2s; }
-  .cap__hint i::after { animation: none; }
-}
-/* nizak ekran (položen telefon ne ulazi ovde, ali mali uspravni da): manji naslov, kraći natpis */
-@media (max-height: 640px) {
-  .cap__t { font-size: clamp(32px, 9.6vw, 44px); }
-  .cap__l { font-size: 15px; margin-top: 8px !important; }
-  .cap__a { margin-top: 14px !important; }
-  .cap__go { height: 46px; }
-}
+/* opening: studio je u mraku dok ga k.js ne upali stanicu po stanicu (canvas #tin); natpis iskoči kad stanica dobije struju.
+   Ako k.js zakaže, mrak nestane sam posle 5 s */
+html[data-intro]:not(.tin) .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(5, 5, 6, .95); animation: intro-safe .3s 5s forwards; }
+#tin { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+html[data-intro] .hit__tl { opacity: 0; animation: tl-safe .3s 5s forwards; }
+html[data-intro] .hit.is-lit .hit__tl { opacity: 1; animation: tl-in .5s var(--spring) both; }
+html[data-intro] .tb, html[data-intro] .hint { opacity: 0; }
+@keyframes tl-safe { to { opacity: 1; } }
+@keyframes tl-in { from { opacity: 0; scale: .6; } }
+@media (prefers-reduced-motion: reduce) { html[data-intro] .hit.is-lit .hit__tl { animation: none; } }
 
 /* ---------- Contact: list koji se digne sa dna ---------- */
 .ct { inset: auto 0 0 0; top: auto; right: 0; width: auto; max-width: none; padding: 26px 20px calc(22px + var(--sb)); border-radius: 28px 28px 0 0; translate: 0 40px;

@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; }
 /* UE kadar 16:9 pokriva ceo ekran; zone klika su u % kadra pa uvek leže na ekranima stanica */
 .stage { position: fixed; left: 50%; top: 50%; width: max(100vw, 100dvh * 16 / 9); aspect-ratio: 16 / 9; translate: -50% -50%; overflow: hidden; }
 .stage > video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-#loop { background: #000; }
+#loop { background: #000 url(m/studio/loop.webp) center / cover no-repeat; }   /* prvi kadar dok snimak ne krene (telefon: t.css) */
 /* opening (k.js): prvi ulazak u studio u sesiji. Crni intro pokriva petlju; ako k.js zakaže, nestane sam posle 5 s */
 #intro { display: none; background: #000; }
 html[data-intro] #intro { display: block; animation: intro-safe .3s 5s forwards; }
@@ -193,8 +193,8 @@ html[data-back="3d"] #scr { background-image: url(m/studio/end-3d.webp); }
 .bw.flat .bw__t, html[data-back="brand"] .bw:not(.out) .bw__t { left: var(--X); top: var(--Y); width: 26.146%; height: 44.074%; }
 :root[data-in="fly"]::view-transition-group(screen) { animation-duration: .95s; animation-timing-function: cubic-bezier(.65, 0, .15, 1); }
 
-/* telefon i uspravan tablet: studio je isti kadar kroz koji se kamera prevlači (t.css, k.js); traka i natpisi stanica postoje samo tamo */
-.tb, .cap, .ab__x--m { display: none; }
+/* telefon i uspravan tablet: studio je poseban uspravan kadar iste scene (t-loop, t.css, k.js); traka, natpisi stanica i uputstvo postoje samo tamo */
+.tb, .hint, .hit__tl, .ab__x--m { display: none; }
 
 /* ---------- About: dve tanke ploče se otvore kao vrata sa šarkom kod Boška, svetlo prstena pređe preko njih i upali ih; studio se zatamni ---------- */
 .ab { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: hidden; }
