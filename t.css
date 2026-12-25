@@ -1,0 +1,210 @@
+/* Telefon i uspravan tablet. Učitava se samo tamo (media na <link>, isti uslov kao SM u k.js).
+   Studio: poseban uspravan UE kadar 9:16 u kom se svih pet stanica vidi odjednom; dodir na stanicu je otvara (k.js, goTel).
+   Kategorije: ista scena kao na desktopu, složena uspravno; meni kategorija je traka na dnu. */
+
+:root { --pad: 20px; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --ink: #050506; }
+
+/* ---------- studio ---------- */
+html:has(.is-studio) { background: var(--ink); overscroll-behavior: none; }
+.is-studio { background: var(--ink); overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* kadar 9:16 (--w × --h): popuni visinu ekrana i sme da izgubi najviše ~6 % sa svake strane (stanice su unutar 10–90 % širine).
+   Na višim telefonima ostane pojas iznad i ispod (--g), na širim sa strane (--gx); ivice kadra se tu utope u crno */
+.studio { position: fixed; inset: 0; overflow: hidden; touch-action: manipulation;
+  --a: calc(100dvh * 9 / 16); --w: max(min(var(--a), 113.6vw), min(100vw, var(--a) * 1.1)); --h: calc(var(--w) * 16 / 9);
+  --g: max(0px, (100dvh - var(--h)) / 2); --gx: max(0px, (100vw - var(--w)) / 2); }
+.stage { width: var(--w); height: var(--h); aspect-ratio: auto; overflow: visible; }
+#loop { background-image: url(m/studio/t-loop.webp); transform-origin: 0 0; }
+html[data-intro] #intro, .ng, .gl { display: none; }
+.studio::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity .35s;
+  background:
+    linear-gradient(var(--ink) var(--g), rgba(5, 5, 6, 0) calc(var(--g) + var(--h) * .09), rgba(5, 5, 6, 0) calc(100% - var(--g) - var(--h) * .12), var(--ink) calc(100% - var(--g))),
+    linear-gradient(90deg, var(--ink) var(--gx), rgba(5, 5, 6, 0) calc(var(--gx) + min(var(--w) * .05, var(--gx) * 99)), rgba(5, 5, 6, 0) calc(100% - var(--gx) - min(var(--w) * .05, var(--gx) * 99)), var(--ink) calc(100% - var(--gx))); }
+.studio.go::after, html[data-back] .studio::after { opacity: 0; }   /* dok kadar prilazi stanici, ide do ivice ekrana */
+
+/* stanice: zone dodira su u % uspravnog kadra (--tx… iz tools/build_kostur.py, TEL); natpis stoji stalno, na donjoj ivici stanice */
+.hit { left: var(--tx) !important; top: var(--ty) !important; width: var(--tw) !important; height: var(--th) !important; -webkit-tap-highlight-color: transparent; }
+.hit__lab { display: none; }
+.hit__tl { display: block; position: absolute; left: 50%; top: 100%; translate: -50% -50%; padding: .56em .95em .6em; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 22, 24, .86), rgba(6, 9, 11, .92)); box-shadow: var(--rim), 0 .7em 1.6em -.5em rgba(0, 0, 0, .85);
+  font: 600 clamp(12.5px, calc(var(--w) * .0315), 17px)/1 var(--f-disp); letter-spacing: .005em; color: #fff; transition: scale .25s var(--spring); }
+.hit--bosko .hit__tl { translate: -50% 25%; }
+.hit:active .hit__tl { scale: .93; }
+
+/* gornja traka: ime i zvanje (otvara About) i Contact */
+.tb { position: fixed; inset: 0 0 auto; z-index: 12; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + var(--st)) 16px 30px; pointer-events: none; background: linear-gradient(rgba(5, 5, 6, .84), rgba(5, 5, 6, 0)); transition: opacity .3s; }
+.tb > * { pointer-events: auto; }
+.tb__n { display: grid; align-content: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; text-align: left; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tb__n b { font: 600 18px/1 var(--f-disp); letter-spacing: -.005em; }
+.tb__n span { font: 500 12.5px/1 var(--f-sans); color: rgba(242, 239, 234, .7); }
+.tb .bar__cta { height: 44px; padding: 0 18px; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+/* uputstvo u dnu, dok gost prvi put ne otvori stanicu (k.js: .tapped) */
+.hint { display: block; position: absolute; z-index: 5; inset: auto 0 calc(16px + var(--sb)); margin: 0; text-align: center; pointer-events: none;
+  font: 500 13.5px/1 var(--f-sans); color: rgba(242, 239, 234, .64); transition: opacity .4s; }
+.tapped .hint { display: none; }
+/* dock je na telefonu samo za čitače ekrana: stanice se otvaraju dodirom u kadru */
+.dock { left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); translate: none; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* tastatura (uzak prozor na računaru, tastatura uz tablet): čim fokus uđe u dock, on se pokaže kao traka na dnu */
+.dock:has(:focus-visible) { left: 8px; right: 8px; bottom: calc(10px + var(--sb)); width: auto; height: auto; padding: 5px; overflow-x: auto; clip-path: none; justify-content: safe center;
+  font-size: 13px; background: rgba(10, 12, 14, .94); box-shadow: 0 0 0 1px rgba(102, 238, 216, .28); scrollbar-width: none; }
+.dock:has(:focus-visible) a, .dock:has(:focus-visible) button { padding: .8em .85em; white-space: nowrap; }
+.dock :focus-visible { box-shadow: inset 0 0 0 2px #66eed8; }
+.dock:has(:focus-visible) .dock__t { display: none; }
+
+/* prelaz u kategoriju: ekran stanice je traka 16:9 na mestu hero-a te strane (--sy), izoštri se dok joj kadar prilazi */
+#scr { inset: auto; left: calc((var(--w) - 100vw) / 2); top: calc((var(--h) - 100dvh) / 2 + var(--sy, 17dvh)); width: 100vw; height: 56.25vw; opacity: 0; transition: opacity .34s; }
+#scr.in, html[data-back] #scr { opacity: 1; }
+.stage[data-k="brand"] #scr, html[data-back="brand"] #scr { --sy: 57px; }
+.stage[data-k="motion"] #scr, html[data-back="motion"] #scr { --sy: max(10dvh, calc(100dvh - 285px - 56.25vw)); }
+.stage[data-k="uiux"] #scr, html[data-back="uiux"] #scr { --sy: calc(51dvh - 28.125vw); }
+.stage[data-k="ai"] #scr, html[data-back="ai"] #scr { --sy: calc(36.5dvh - 28.125vw); }
+html[data-back] #loop { opacity: 0; }   /* povratak: studio se upali tek kad kadar krene nazad (k.js, telBack) */
+.studio.go .hint, html[data-back] .hint, html.ab-open .hint, html:has(.studio.go) .tb, html[data-back] .tb, html.ab-open .tb { opacity: 0; pointer-events: none; }
+
+/* opening: studio je u mraku dok ga k.js ne upali stanicu po stanicu (canvas #tin); natpis iskoči kad stanica dobije struju.
+   Ako k.js zakaže, mrak nestane sam posle 5 s */
+html[data-intro]:not(.tin) .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(5, 5, 6, .95); animation: intro-safe .3s 5s forwards; }
+#tin { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+html[data-intro] .hit__tl { opacity: 0; animation: tl-safe .3s 5s forwards; }
+html[data-intro] .hit.is-lit .hit__tl { opacity: 1; animation: tl-in .5s var(--spring) both; }
+html[data-intro] .tb, html[data-intro] .hint { opacity: 0; }
+@keyframes tl-safe { to { opacity: 1; } }
+@keyframes tl-in { from { opacity: 0; scale: .6; } }
+@media (prefers-reduced-motion: reduce) { html[data-intro] .hit.is-lit .hit__tl { animation: none; } }
+
+/* ---------- Contact: list koji se digne sa dna ---------- */
+.ct { inset: auto 0 0 0; top: auto; right: 0; width: auto; max-width: none; padding: 26px 20px calc(22px + var(--sb)); border-radius: 28px 28px 0 0; translate: 0 40px;
+  transition: opacity .25s var(--out), translate .45s var(--out), display .45s allow-discrete, overlay .45s allow-discrete; }
+.ct:popover-open { translate: 0 0; }
+@starting-style { .ct:popover-open { opacity: 0; translate: 0 40px; } }
+.ct::backdrop { background: rgba(5, 5, 6, .6); }
+.ct__h { font-size: 24px; margin-bottom: 18px; }
+.ct__mail a { padding-block: 16px; }
+.ct__copy { min-width: 64px; }
+.ct__row a { padding-block: 14px; }
+
+/* ---------- About: kartice jedna ispod druge, Close stoji gore dok se čita ---------- */
+.ab .ab__x--m { display: block; position: sticky; top: calc(12px + var(--st)); z-index: 9; height: 44px; margin: calc(12px + var(--st)) 16px -56px auto; padding: 0 18px; font-size: 15px;
+  background: rgba(10, 12, 14, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 24px -12px #000; }
+.ab__top .ab__x { display: none; }
+.ab__set { padding: calc(72px + var(--st)) 16px calc(32px + var(--sb)); gap: 14px; }
+.ab__me { --od: 136px; gap: 14px; padding: 22px 16px 0; }
+.ab__lt { gap: 7px; }
+.ab__lt b { font-size: 27px; }
+.ab__n { grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 0 18px; }
+.ab__n dt { font-size: 30px; }
+.ab__n dd { font-size: 13px; }
+.ab__xp li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; padding: 9px 0; font-size: 14px; }
+.ab__xp span { grid-column: 1 / -1; grid-row: 2; }
+
+/* ---------- prozor sa radom i bioskop: film preko ekrana, strelice i Close u istom redu gore, opis ispod ---------- */
+.sc[open] { display: block; overflow: hidden auto; overscroll-behavior: contain; }
+.sc__stage { padding: calc(68px + var(--st)) 12px 14px; touch-action: pan-y pinch-zoom; }
+.sc__m { max-height: 72dvh; }
+video.sc__m, iframe.sc__m { width: min(100%, 70dvh * var(--ar)); }
+.sc__site { height: 72dvh; }
+.sc__x { top: calc(12px + var(--st)); right: 16px; height: 44px; padding: 0 18px; font-size: 15px; }
+.sc__x kbd { display: none; }
+.sc__nav { top: calc(12px + var(--st)); translate: none; width: 44px; height: 44px; }
+.sc__prev { left: 16px; } .sc__next { left: 68px; right: auto; }
+.sc__side { gap: 16px; padding: 18px 20px calc(36px + var(--sb)); }
+.sc__t { font-size: clamp(28px, 8.4vw, 36px); }
+.sc__tags a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
+.sc__acts a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; font-size: 15px; }
+.cine { gap: 12px; width: 100%; }
+.cine__ctl { flex-wrap: wrap; gap: 8px 12px; width: 100%; }
+.cine__pp { width: 44px; height: 44px; }
+.cine__pp::before { left: 17px; top: 14px; }
+.cine__pp.is-on::before { left: 16px; top: 15px; }
+.cine__t { min-width: 6.4em; }
+.cine__seek { flex: 1 1 120px; height: 32px; }
+.cine__snd { height: 44px; padding: 0 16px; }
+.cine__ctl .fmt { margin-left: auto; }
+
+/* ---------- strane kategorija ---------- */
+/* gornja traka: ← Studio i Contact; meni kategorija silazi na dno kao točkić iz studija (ista imena, isti red kao u prostoru) */
+.bar { gap: 10px; padding: calc(12px + var(--st)) 16px 22px; background: linear-gradient(rgba(5, 5, 6, .86) 30%, rgba(5, 5, 6, 0)); pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.bar__mark { display: inline-flex; align-items: center; height: 44px; padding: 0 16px; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.bar .bar__cta { height: 44px; margin-left: auto; padding: 0 18px; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.bar::after { content: ""; position: fixed; inset: auto 0 0; z-index: 0; height: calc(92px + var(--sb)); pointer-events: none;
+  background: linear-gradient(rgba(5, 5, 6, 0), rgba(5, 5, 6, .9) 52%, var(--ink)); }
+.bar__nav { position: fixed; inset: auto 0 calc(10px + var(--sb)); z-index: 1; display: flex; gap: 0; margin: 0; padding: 0; border-radius: 0; background: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; font-size: 15px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; view-transition-name: rail;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.bar__nav::-webkit-scrollbar { display: none; }
+.bar__nav::before, .bar__nav::after { content: ""; flex: none; width: 50vw; }
+.bar__nav::after { order: 9; }
+.bar__nav a { position: relative; z-index: 0; flex: none; display: flex; align-items: center; height: 48px; padding: 0 15px; color: rgba(242, 239, 234, .5); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.bar__nav a:hover, .bar__nav a:focus-visible { background: none; }
+.bar__nav a[aria-current] { color: #fff; background: none; box-shadow: none; }
+.bar__nav a[aria-current]::before { content: ""; position: absolute; inset: 5px 0; z-index: -1; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(102, 238, 216, .34), rgba(102, 238, 216, .1));
+  box-shadow: inset 0 1px 0 rgba(200, 255, 246, .75), inset 0 -1px 0 rgba(102, 238, 216, .3), inset 0 0 0 1px rgba(102, 238, 216, .22), 0 0 22px -4px rgba(102, 238, 216, .55); }
+.bar__nav a[href*="3d"] { order: 1; } .bar__nav a[href*="brending"] { order: 2; } .bar__nav a[href*="ai-video"] { order: 3; }
+.bar__nav a[href*="uiux"] { order: 4; } .bar__nav a[href*="motion"] { order: 5; }
+
+/* scene (Motion, UI/UX, AI Video, 3D): jedan ekran bez skrola. Scena stoji između trake i teksta (k.js, zone), tekst i dugmad su iznad točkića */
+.cat--motion, .cat--uiux, .cat--ai, .cat--3d { height: 100svh; min-height: 0; touch-action: pan-y pinch-zoom; }
+.led__h { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.led__info { left: 16px; right: 16px; bottom: calc(66px + var(--sb)); height: 212px; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-content: stretch; align-items: start; gap: 12px; }
+.cat--motion:has(.led__mon:not(.is-prog)) .led__meta { opacity: 0; translate: 0 10px; }   /* dok ide snimak iz studija, ime rada ne stoji ispod njega */
+.led__meta { max-width: none; gap: 6px; align-content: start; }
+.led__k { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.led__t { font-size: clamp(30px, 9.2vw, 40px); line-height: .98; text-wrap: balance; }
+.led__line { margin: 2px 0 0; min-height: 0; font-size: 15px; line-height: 1.42; color: rgba(242, 239, 234, .8);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.led__acts { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.led__nav { flex: none; gap: 6px; margin-left: auto; }
+.led__nav button { width: 46px; height: 46px; -webkit-tap-highlight-color: transparent; }
+.led__nav button:active { background: rgba(242, 239, 234, .14); }
+.mv__watch, .sig__snd, .led__acts .ux__a { flex: none; height: 46px; padding: 0 16px 0 14px; font-size: 15px; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.led__acts .ux__a { padding: 0 16px; }
+.sig__info .led__acts { gap: 6px; }
+.sig__snd { gap: 8px; padding: 0 13px 0 12px; }
+.sig__info .ux__a { padding: 0 13px; }
+.mv__ws { display: none; }
+.fmt { flex: none; }
+.fmt button { height: 38px; padding: 0 11px; }
+
+/* Motion: zid ostaje kao ambijent iza ekrana, ekran je cela širina (16:9) ili cela visina scene (9:16) */
+.led__room { -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.led__glow canvas { width: 170%; filter: blur(48px) saturate(1.5); }
+.cat__hero.led__mon, .cat__hero.ux__scr, .cat__hero.sig__scr, .led__p, .ux__p { -webkit-box-reflect: initial; }
+/* moduli zida su niži od ekrana: susedni radovi vire levo i desno od uspravnog filma */
+.led__p { height: calc(var(--mh) * .46); }
+/* položen film (16:9) stoji uz tekst, a zid je traka iznad njega: rad koji je na ekranu ostaje u zidu, prigušen */
+.cat__hero.led__mon { top: var(--my, var(--cy)); transition: width .75s var(--cut), height .75s var(--cut), top .75s var(--cut); }
+.led__ring { transition: top .75s var(--cut); }
+.led__glow canvas { top: var(--my, var(--cy)); }
+.led.is-strip .led__p.is-out { visibility: visible; filter: brightness(.34); }
+
+/* UI/UX: na telefonu je na ekranu snimak interfejsa; pravi prototip se otvara preko celog ekrana */
+.ux__try, .ux__phone { display: none; }
+.ux__p { transition: transform .8s var(--cut), opacity .5s, filter .4s; filter: brightness(.72) saturate(.95); }
+/* slike iz studije slučaja: tri sličice složene jedna preko druge, dodir otvara prvu (ostale su u istom nizu) */
+.ux__shots { flex: none; margin-left: 2px; gap: 0; }
+.ux__shots button { position: relative; width: 44px; height: 46px; border-radius: 10px; box-shadow: -6px 0 12px -4px rgba(0, 0, 0, .7); }
+.ux__shots button + button { margin-left: -24px; pointer-events: none; }
+.ux__shots button:first-child::after { content: ""; position: absolute; inset: -4px -44px -4px -4px; }
+.ux__links { flex-wrap: nowrap; min-width: 0; }
+.ux__scroll { touch-action: pan-y; }
+.cat__hero.ux__scr { cursor: pointer; }
+
+/* 3D: uputstvo za okretanje stoji pod postoljem, ne među dugmadima */
+.tt__info .tt__hint { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 0; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.tt__stage { touch-action: pan-y; }
+.tt__b span { display: none; }
+#bot { display: none; }
+
+@media (max-width: 379px) {
+  .sig__full { display: none; }
+  .fmt button { padding: 0 9px; }
+  .led__nav button { width: 44px; height: 44px; }
+}
+@media (max-width: 339px) { .fmt { display: none; } }
+@media (max-height: 700px) {
+  .led__info { height: 178px; gap: 10px; }
+  .led__line { -webkit-line-clamp: 2; }
+  .led__t { font-size: clamp(28px, 8.4vw, 34px); }
+}

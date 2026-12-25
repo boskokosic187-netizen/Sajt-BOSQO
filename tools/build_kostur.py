@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SORT = ROOT / "_sortiranje"
+SORT = Path(os.environ.get("BOSQO_SORT") or ROOT / "_sortiranje")   # worktree nema _sortiranje: BOSQO_SORT pokazuje na glavni checkout
 OUT = ROOT
 M = OUT / "m"
 SITE = "https://bosko.trif.rs"
@@ -277,27 +277,14 @@ def build_items():
 EARLY = ("(()=>{const s=sessionStorage,d=document.documentElement,q=v=>v&&[v.ready,v.finished,v.updateCallbackDone].forEach(p=>p&&p.catch(()=>{}));"
          "addEventListener('pageswap',e=>q(e.viewTransition));let a=s.getItem('k_in'),b=s.getItem('k_back');"
          "s.removeItem('k_in');s.removeItem('k_back');"
-         # opening (k.js): samo prvi ulazak u studio u sesiji, ne posle povratka, ne na telefonu, ne uz smanjen pokret
-         "if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px), (max-aspect-ratio: 4/5)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}"
+         # opening (k.js): samo prvi ulazak u studio u sesiji, ne posle povratka, ne uz smanjen pokret
+         "if(d.dataset.page==='studio'&&!b&&!s.getItem('k_intro')&&location.hash!=='#about'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.intro='1';s.setItem('k_intro','1');}"
+         # telefon: studio se posle povratka otvara na stanici iz koje se došlo, i kad nema prelaza između strana
+         "if(b&&d.dataset.page==='studio')d.dataset.from=b;"
          "if(!('onpagereveal' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
          "if(a){a=JSON.parse(a);if(a.k===d.dataset.page){d.dataset.in=a.punch?'punch':'fly';d.dataset.t=a.t||2;}}"
          "if(b&&d.dataset.page==='studio')d.dataset.back=b;"
          "addEventListener('pagereveal',e=>{window.__rev=e;q(e.viewTransition);if(d.dataset.in==='punch'&&e.viewTransition)e.viewTransition.skipTransition();},{once:true});})();")
-
-
-# Telefon: verzija za telefon je u izradi, pa svaka strana na uskom ekranu pokaže samo ovo obaveštenje
-# (isti uslov kao small() u k.js). Kad telefon bude gotov, ovo se briše.
-def mob(up):
-    return f"""<section class="mob" aria-labelledby="mob-h">
-  <picture><source media="(min-width: 600px)" srcset="{up}m/studio/mob-t.webp" width="1240" height="1080"><img class="mob__img" src="{up}m/studio/mob.webp" alt="Boško Kosić in his studio" width="760" height="1080" loading="lazy" decoding="async"></picture>
-  <div class="mob__txt">
-    <p class="mob__k">Mobile version in progress</p>
-    <h2 class="mob__h" id="mob-h">The studio opens on desktop.</h2>
-    <p class="mob__p">I’m rebuilding this site for phones. Until then, open it on a computer, or just write to me.</p>
-    <a class="mob__cta" href="mailto:{_MAIL}?subject=Project%20brief">{_SVG(_IC_MAIL)}Email me</a>
-    <p class="mob__row"><a href="https://www.linkedin.com/in/boskokosic/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="/media/cv/Bosko-Kosic-CV.pdf" download>CV ↓</a></p>
-  </div>
-</section>"""
 
 
 PERSON = json.dumps({
@@ -307,6 +294,10 @@ PERSON = json.dumps({
     "knowsAbout": ["Motion design", "UI/UX design", "AI video", "Brand identity", "3D and CGI"],
     "sameAs": ["https://www.linkedin.com/in/boskokosic/", "https://www.instagram.com/boskokosic/"],
 }, ensure_ascii=False)
+
+
+# telefon i uspravan tablet: isti uslov u k.css, t.css (media na linku) i k.js (SM)
+PHONE = "(max-width: 760px), (max-aspect-ratio: 4/5)"
 
 
 def _v(rel):
@@ -345,10 +336,10 @@ def page(title, desc, body, depth, cls, key, extra="", path="/"):
 <style>@view-transition{{navigation:auto}}</style>
 <script>{EARLY}</script>
 <link rel="stylesheet" href="{up}k.css?v={_v("k.css")}">
+<link rel="stylesheet" href="{up}t.css?v={_v("t.css")}" media="{PHONE}">
 <script src="{up}k.js?v={_v("k.js")}" defer></script>{extra}
 </head>
 <body class="{cls}">
-{mob(up)}
 {body}
 </body>
 </html>
@@ -367,6 +358,12 @@ STATIONS = [
 ]
 KEY = {slug: k for k, slug, _ in STATIONS}
 BOSKO = (41.0, 27.0, 18.0, 42.0)
+# Telefon: studio je poseban uspravan UE kadar (1440×2560, D:/UE/BOSQO_Hero/Scripts/lookdev_tel.py), preuređen tako da
+# se svih pet stanica vidi odjednom. Zona dodira svake stanice u % tog kadra (levo, gore, širina, visina) i natpis
+# koji stalno stoji uz nju (t.css). Ekrani su projektovani uglovi iz tel_loop_ekrani.json.
+TEL = {"brand": (9.8, 29.5, 36.9, 14.2), "3d": (8.0, 66.5, 23.0, 21.5), "ai": (14.7, 10.7, 70.6, 17.0),
+       "uiux": (53.3, 32.5, 34.6, 10.8), "motion": (59.5, 73.5, 30.5, 13.0), "bosko": (28.0, 45.5, 44.0, 24.0)}
+_tel = lambda k: "--tx:{}%;--ty:{}%;--tw:{}%;--th:{}%".format(*TEL[k])
 CONTENT = {"motion": "video", "ai": "video", "uiux": "video", "brand": "grid", "3d": None}  # šta je na ekranu stanice
 
 # Brending: šest pločica zida kao čista mreža. Na kraju preleta pločice iz kadra (x, y, w, h u px kadra 1920×1080,
@@ -427,6 +424,7 @@ _AB_IC = [
 AB_ICONS = "".join(f'<i class="ab__ic ab__ic--{k}" style="--a:{-90 + i * 60}deg"><svg viewBox="0 0 24 24">{d}</svg></i>' for i, (k, d) in enumerate(_AB_IC))
 
 ABOUT = f"""<dialog class="ab" id="about" aria-labelledby="ab-h">
+  <button type="button" class="ab__x ab__x--m" data-close>Close</button>
   <div class="ab__set">
     <aside class="ab__scr ab__scr--l" aria-label="Profile">
       <figure class="ab__me">
@@ -493,6 +491,11 @@ def _chars(t):
     return "".join(f'<i style="--i:{i}">{escape(c) if c != " " else "&nbsp;"}</i>' for i, c in enumerate(t))
 
 
+# prvi kadar studija je pozadina u CSS-u (k.css, t.css), pa se učitava unapred: svaki uređaj samo svoj
+POSTERS = (f'\n<link rel="preload" as="image" href="m/studio/t-loop.webp" media="{PHONE}" fetchpriority="high">'
+           '\n<link rel="preload" as="image" href="m/studio/loop.webp" media="(min-width: 761px) and (min-aspect-ratio: 4/5)" fetchpriority="high">')
+
+
 def studio(items):
     S = "m/studio/"
     hv, hits = [], []
@@ -501,10 +504,10 @@ def studio(items):
         # natpis stanice: staklena kapsula, isti materijal kao dock. AI Video: TV je pri vrhu, pa "AI" levo i "Video" desno od njega
         lab = (f'<span class="hit__lab hit__lab--l"><b>{_chars("AI")}</b></span><span class="hit__lab hit__lab--r"><b>{_chars("Video")}</b></span>'
                if k == "ai" else f'<span class="hit__lab"><b>{_chars(name)}</b></span>')
-        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">{lab}</a>')
+        hits.append(f'<a class="hit hit--{k}" href="{url}/" data-k="{k}" tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%;{_tel(k)}">{lab}<span class="hit__tl">{html.escape(name)}</span></a>')
     x, y, w, h = BOSKO
-    hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%">'
-                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span></button>')
+    hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%;{_tel("bosko")}">'
+                   f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span><span class="hit__tl">About me</span></button>')
     # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
     for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
         hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
@@ -513,21 +516,24 @@ def studio(items):
     order = ["motion", "uiux", "aivideo", "brending", "3d"]
     dock = "".join(f'<a href="{CAT[c][1]}/" data-k="{KEY[c]}">{_SVG(DOCK_IC[c])}<span>{CAT[c][2]}</span></a>' for c in order)
     body = f"""{CONTACT}
+<header class="tb"><button type="button" class="tb__n" data-about><b>Boško Kosić</b><span>AI Creative Director</span></button><button type="button" class="bar__cta" popovertarget="contact">Contact</button></header>
 <main class="studio" id="studio">
   <h1 class="vh">Boško Kosić — motion, UI/UX, AI video, branding and 3D</h1>
   <div class="stage">
-    <video id="loop" src="{S}loop.mp4" poster="{S}loop.webp" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    <video id="loop" muted loop playsinline autoplay preload="auto" aria-label="The studio: five screens, one for each kind of work"></video>
+    <script>(function(l){{if(matchMedia("(prefers-reduced-motion: reduce)").matches)l.autoplay=false;window.kLoop=function(){{var d="t-loop.mp4",c=navigator.mediaCapabilities;if(!matchMedia("{PHONE}").matches)return Promise.resolve("loop.mp4");if(!c||!c.decodingInfo||Math.min(screen.width,screen.height)*devicePixelRatio<1150)return Promise.resolve(d);return c.decodingInfo({{type:"file",video:{{contentType:'video/mp4; codecs="avc1.640032"',width:1440,height:2560,bitrate:2500000,framerate:24}}}}).then(function(i){{return i.supported&&i.smooth&&i.powerEfficient?"t-loop-hd.mp4":d}},function(){{return d}})}};kLoop().then(function(f){{l.src="{S}"+f}})}})(document.getElementById("loop"))</script>
     <video id="intro" muted playsinline preload="none" aria-hidden="true"></video>
     {chr(10).join("    " + v for v in hv).strip()}
     {chr(10).join("    " + v for v in hits).strip()}
     <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
   </div>
+  <p class="hint" aria-hidden="true">Tap a screen to open it</p>
   <nav class="dock" aria-label="Stations"><i class="dock__t" aria-hidden="true"></i>{dock}<button type="button" data-k="bosko" data-about>{_SVG(DOCK_IC["about"])}<span>About</span></button><button type="button" class="dock__ct" popovertarget="contact">{_SVG(_IC_MAIL)}<span>Contact</span></button></nav>
 </main>
 {ABOUT}"""
     (OUT / "index.html").write_text(page("Boško Kosić — Motion, UI/UX, AI Video, Branding & 3D",
                                              "Boško Kosić is a visual and motion designer. Walk into the studio to see films, live interfaces, AI video, brand systems and 3D characters.",
-                                             body, 0, "is-studio", "studio"), encoding="utf-8")
+                                             body, 0, "is-studio", "studio", extra=POSTERS), encoding="utf-8")
 
 
 MVLINE = {
@@ -580,7 +586,7 @@ def led_page(S, mine):
       <p class="led__line">{html.escape(x.get("line", ""))}</p>
     </div>
     <div class="led__acts rise" style="--d:4">
-      <button type="button" class="mv__watch"><i aria-hidden="true"></i>Watch with sound</button>
+      <button type="button" class="mv__watch"><i aria-hidden="true"></i>Watch<span class="mv__ws">&nbsp;with sound</span></button>
       <div class="fmt" role="group" aria-label="Format"><button type="button" data-f="h" aria-pressed="true">16:9</button><button type="button" data-f="v" aria-pressed="false">9:16</button></div>
       <div class="led__nav"><button type="button" data-d="-1" aria-label="Previous work">←</button><button type="button" data-d="1" aria-label="Next work">→</button></div>
     </div>
