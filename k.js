@@ -39,7 +39,7 @@ for (const b of $$(".ct__copy")) b.addEventListener("click", async () => {
 
 /* ---------- studio ---------- */
 if (document.body.classList.contains("is-studio")) {
-  const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt"), bw = $(".bw", scr);
+  const studio = $("#studio"), loop = $("#loop"), scr = $("#scr"), fly = $("#fly"), cnt = $("#cnt"), abl = $("#abl"), bw = $(".bw", scr);
   const CNT = { motion: 1, ai: 2, uiux: 1 };          // stanice čiji se snimak nastavlja na strani kategorije (broj > 1 = verzija snimka, nov link pored keša)
   const T_END = 2;                                       // gde prelet ostavlja snimak na ekranu
   // hover u dva sloja: ng = animacija bez sjaja, gl = sjaj i svetla
@@ -48,6 +48,7 @@ if (document.body.classList.contains("is-studio")) {
   const ui = (k) => $$(`.hit[data-k="${k}"], .dock [data-k="${k}"]`);
   let busy = false, hot = null, armed = null;
   const lite = !!(navigator.connection && navigator.connection.saveData);   // štednja podataka: bez snimaka stanica
+  let film = 0;                                          // About prelet: 0 nema, 1 kamera prilazi, 2 otvoreno, 3 kamera se vraća
   if (reduce) loop.pause();
   // svetlo docka klizi do stanice koja je u kadru
   const tally = $(".dock__t");
@@ -75,23 +76,43 @@ if (document.body.classList.contains("is-studio")) {
 
   // snimci za klik se učitavaju već na hover, da prelet krene bez čekanja
   function arm(k) {
-    if (k === "bosko" || armed === k) return;
+    if (armed === k || film) return;
     armed = k;
-    fly.preload = "auto"; fly.src = `${S}fly-${k}.mp4`;
+    fly.preload = "auto"; fly.src = k === "bosko" ? `${S}ab-in.mp4` : `${S}fly-${k}.mp4`;
+    if (k === "bosko") abl.preload = "auto";
     if (CNT[k]) { cnt.preload = "auto"; cnt.src = `${S}c-${k}.mp4${CNT[k] > 1 ? "?v=" + CNT[k] : ""}`; } else cnt.removeAttribute("src");
   }
+  // Slojevi animacije stanice. Boško ima dva: on (mahanje) i kamera na šinama ("cam", isti hover, svoj snimak i maska).
+  const PARTS = { bosko: ["bosko", "cam"] };
+  const parts = (k) => PARTS[k] || [k];
+  // Pokretni predmeti: kamera na šinama i Scout. Sjaj svake stanice je snimljen sa njima NA MESTU, pa dok su pomereni
+  // sjaj suseda ostavlja njihovu siluetu tamo gde su stajali (senka ispred TV-a, proziran Scout). Zato se predmet vrati
+  // čim miš ode sa njegove stanice: snimak se premota na kadar pri kraju u kom predmet izgleda isto (to, 24 fps), pa
+  // odatle sam dođe na mesto. home = sekunda od koje stoji. Tabele pravi tools/studio_maske.py.
+  const MOV = {
+    cam: { home: 3.71, to: [95,95,95,95,95,95,95,95,87,86,85,84,83,82,81,80,79,78,77,76,75,74,73,72,71,70,70,70,70,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,71,70,70,70,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95] },
+    "3d": { home: 3.67, to: [95,95,95,95,95,95,95,95,83,81,79,78,76,75,74,71,69,58,57,58,58,58,69,72,74,75,75,73,71,69,58,58,58,58,67,71,73,75,75,73,71,67,58,57,57,58,59,66,62,74,74,73,62,66,58,57,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95] },
+  };
+  // WAIT: stanica se pali (animacija i sjaj) tek kad se predmet vrati na mesto: kamera stoji ispred TV-a Motiona i
+  // prolazi ispod ekrana UI/UX-a, Scout stoji ispred zida Brandinga. Dok neko čeka, predmet se vraća brže (RUSH).
+  // CUT: ekrani koji se odmah pretope u petlju kad stanica krene, jer njen predmet prolazi preko njih (kamera preko
+  // TV-a Motiona, Scoutova ruka preko pločica) ili im se sadržaj dodiruje (Motion i UI/UX).
+  const WAIT = { motion: ["cam"], uiux: ["cam"], brand: ["3d"] };
+  const CUT = { bosko: ["motion"], "3d": ["brand"], motion: ["uiux"], uiux: ["motion"] };
+  const RUSH = 1.75, PATIENCE = 1600;
+  const live = (v) => v.classList.contains("on") && !v.paused && !v.ended;
+  const away = (j) => live(ng[j]) && ng[j].currentTime < MOV[j].home;
   // sloj se gasi pretapanjem; pauza tek kad se pretapanje završi
-  const off = (v, ms) => { v.classList.remove("on"); setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
-  // Bosko hover: kamera na šinama prođe kroz oblasti drugih stanica; dok se ne vrati, animacija druge stanice čeka
-  // (bila bi dupla kamera), a njen sjaj se pali odmah
-  const CAM = "bosko";
-  let cam = false;
-  for (const [j, v] of Object.entries(ng)) v.addEventListener("ended", () => {
-    off(v, 300);
-    if (j !== CAM) return;
-    cam = false;
-    if (hot && hot !== CAM && !busy && !reduce) start(hot, true);
-  });
+  const off = (v, ms) => { v.classList.remove("on"); clearTimeout(v._off); v._off = setTimeout(() => v.classList.contains("on") || v.pause(), ms); };
+  // Miš je otišao sa stanice: animacija dovrši krug (kraj snimka = isti kadar kao petlja), a pokretni predmet krene nazad odmah.
+  function retire(j) {
+    const v = ng[j], m = MOV[j];
+    v.loop = false;
+    if (!m || !live(v)) return;
+    const f = Math.min(95, Math.floor(v.currentTime * 24 + .01)), g = m.to[f];
+    if (g > f + 1) v.currentTime = (g + .5) / 24;
+  }
+  for (const v of Object.values(ng)) v.addEventListener("ended", () => off(v, 300));
   // Sjaj (8 s, UE Scripts/tools/hold_glow.py): 0-4 s svetlosna predstava koja se na kraju ne gasi, 4-8 s okviri i svetla
   // stalno upaljeni, u istom tajmingu kao animacija. Krug 4-8 s se vrti dok je miš na stanici.
   const HOLD = 4;
@@ -102,38 +123,56 @@ if (document.body.classList.contains("is-studio")) {
   });
   function glow(k, t) {
     const g = gl[k];
+    clearTimeout(g._off);
     g.loop = false; g.preload = "auto"; g.currentTime = t;
     g.play().then(() => (hot === k && !busy ? g.classList.add("on") : g.pause())).catch(() => {});
   }
-  // Odlazak sa stanice (i prelazak na drugu): sjaj i svetla se gase odmah, a pokrenuta animacija uvek
-  // dovrši krug (kraj snimka = isti kadar kao petlja). now: prelet i About gase sve odmah.
+  // Odlazak sa stanice (i prelazak na drugu): sjaj i svetla se gase odmah, animacija dovrši krug, predmet se vrati.
+  // now: prelet i About gase sve odmah.
+  let pend = 0;
   function heat(k, now = false) {
-    if (hot === k && !now) return;
+    if (film || (hot === k && !now)) return;
     if (hot) ui(hot).forEach((e) => e.classList.remove("is-hot"));
+    cancelAnimationFrame(pend);
+    const lit = !k || busy || reduce || lite || small() ? [] : parts(k);
     for (const [j, v] of Object.entries(gl)) if (j !== k && !v.paused) off(v, 150);
     for (const [j, v] of Object.entries(ng)) {
-      if (j === k || v.paused) continue;
-      if (now) { off(v, 300); if (j === CAM) cam = false; }
-      else v.loop = false;
+      if (lit.includes(j) || v.paused) continue;
+      if (now || (lit.length && CUT[k]?.includes(j))) off(v, 300);
+      else retire(j);
     }
     hot = k;
     tallyTo(busy ? null : k);
     if (k) fitLabels();                                  // font je do sad sigurno stigao
     if (!k || busy) return;
     ui(k).forEach((e) => e.classList.add("is-hot"));
-    if (reduce || lite) return;
-    if (cam && k !== CAM) { glow(k, HOLD); return; }     // kamera se još vraća: sjaj odmah, animacija na "ended"
-    start(k);
+    if (!lit.length) return;
+    // natpis i dock reaguju odmah; svetla i animacija sačekaju da se kamera ili Scout vrate (najviše PATIENCE)
+    const t0 = performance.now();
+    const step = () => {
+      if (hot !== k || busy) return;
+      const blk = (WAIT[k] || []).filter(away);
+      if (blk.length && performance.now() - t0 < PATIENCE) {
+        for (const j of blk) ng[j].playbackRate = RUSH;
+        pend = requestAnimationFrame(step);
+        return;
+      }
+      for (const j of blk) off(ng[j], 300);
+      start(k);
+    };
+    step();
   }
-  // held: sjaj već gori (čekalo se na kameru), animacija kreće od početka, sjaj samo uskladi tajming
-  function start(k, held = false) {
-    const a = ng[k];
-    if (k === CAM) cam = true;
-    a.loop = true;
-    if (a.classList.contains("on") && !a.paused) { glow(k, HOLD + a.currentTime); return; }   // vratio se dok animacija dovršava: nastavi, sjaj odmah pun
-    a.preload = "auto"; a.currentTime = 0;                 // animacija uvek od početka (pretapanje sakrije razliku sa petljom)
-    a.play().then(() => (busy ? a.pause() : a.classList.add("on"))).catch(() => {});
-    glow(k, held ? HOLD : 0);
+  function start(k) {
+    let t = 0;
+    for (const j of parts(k)) {
+      const a = ng[j];
+      clearTimeout(a._off);
+      a.loop = true; a.playbackRate = 1;
+      if (live(a)) { if (j === k) t = HOLD + a.currentTime; continue; }   // još dovršava krug ili se vraća: nastavi, sjaj odmah pun
+      a.preload = "auto"; a.currentTime = 0;               // inače uvek od početka (pretapanje sakrije razliku sa petljom)
+      a.play().then(() => { if ((busy && !film) || hot !== k) { if (!a.classList.contains("on")) a.pause(); } else a.classList.add("on"); }).catch(() => {});
+    }
+    glow(k, t);
   }
   for (const el of $$(".hit, .dock [data-k]")) {
     const k = el.dataset.k;
@@ -145,18 +184,79 @@ if (document.body.classList.contains("is-studio")) {
     el.addEventListener("pointerdown", () => { if (small() && !busy) armTel(k); });
     if (el.matches("a")) el.addEventListener("click", (e) => go(e, k, el.href));
   }
-  // About: kamera stoji, dva ekrana uđu sa strane; zatvaranje je isti pokret unazad
+  // About: kamera priđe Bošku (UE prelet, kao za stanice), pa dva staklena ekrana uđu sa strane. Zatvaranje: ekrani odu,
+  // kamera se vrati u široki kadar. Prvi kadar preleta je hover u tački T_GO (kamera na šinama stoji pred Boškom, on maše),
+  // pa se hover pre preleta ubrza do te tačke i spoj se ne vidi. Posle povratka kamera na šinama se sama otkotrlja kući
+  // (njen sloj od T_CAM). Uzak ekran i manje pokreta: bez preleta, samo ekrani.
   const ab = $("#about");
+  const T_GO = 34 / 24, T_CAM = 62 / 24, RUSH_GO = 2.2;
+  const filmOK = () => !reduce && !small() && !matchMedia("(max-width: 1000px), (max-aspect-ratio: 5/4)").matches;
   const twoFrames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  async function openAbout() {
-    if (busy || ab.open) return;
-    heat(null, true);
+  const until = (v, t, max) => new Promise((r) => { const t0 = performance.now(); const f = () => (v.currentTime >= t || v.ended || performance.now() - t0 > max ? r() : requestAnimationFrame(f)); f(); });
+  const ended = (v) => new Promise((r) => v.addEventListener("ended", r, { once: true }));
+  const shown = (v) => new Promise((r) => { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => r()); else v.addEventListener("playing", r, { once: true }); setTimeout(r, 500); });
+  let wantClose = false, warmT = 0;
+  // Zagrevanje: grafička prvi put sastavlja crtanje staklenih ekrana oko pola sekunde i za to vreme ceo kadar stoji.
+  // Zato se ekrani jednom otvore i zatvore skoro providni (k.css .ab.warm) dok je intro još taman, pa prvo pravo
+  // otvaranje ne zastane usred prileta kamere.
+  function warmEnd() { clearTimeout(warmT); warmT = 0; if (ab.classList.contains("warm")) { ab.classList.remove("warm", "in", "out"); ab.inert = false; } }
+  function warmAbout() {
+    if (ab.open || warmT || !filmOK()) return;
+    ab.inert = true;
+    ab.classList.add("warm", "in");
+    warmT = setTimeout(() => { ab.classList.replace("in", "out"); warmT = setTimeout(warmEnd, 350); }, 650);
+  }
+  async function panels() {
+    warmEnd();
     ROOT.classList.add("ab-open");
     ab.classList.remove("out");
     ab.showModal();
     await twoFrames();
     ab.classList.add("in");
     count();
+  }
+  // hover slojevi stanu odmah (studio je pokriven preletom)
+  function hush() {
+    cancelAnimationFrame(pend);
+    for (const v of [...Object.values(ng), ...Object.values(gl)]) { clearTimeout(v._off); v.classList.remove("on"); v.pause(); v.playbackRate = 1; }
+    if (hot) ui(hot).forEach((e) => e.classList.remove("is-hot"));
+    hot = null; tallyTo(null);
+  }
+  async function openAbout() {
+    if (busy || ab.open || film) return;
+    if (!filmOK()) { heat(null, true); return panels(); }
+    const b = ng.bosko, c = ng.cam;
+    // hover Boška teče i još nije stigao do T_GO: ubrza se do nje, pa prelet nastavi iz istog kadra
+    const sync = hot === "bosko" && !b.paused && !c.paused && !b.ended && Math.abs(b.currentTime - c.currentTime) < .1 && b.currentTime < T_GO + .05;
+    arm("bosko");
+    busy = true; film = 1; wantClose = false;
+    cancelAnimationFrame(pend);
+    studio.classList.add("go");                           // natpisi i dock nestanu
+    ROOT.classList.add("ab-film");
+    for (const v of Object.values(gl)) if (!v.paused) off(v, 150);
+    for (const [j, v] of Object.entries(ng)) if (j !== "bosko" && j !== "cam" && !v.paused) off(v, 300);
+    if (sync) b.playbackRate = c.playbackRate = RUSH_GO;
+    await Promise.all([ready(fly), sync ? until(b, T_GO - .03, 1000) : wait(120)]);
+    if (sync) b.playbackRate = c.playbackRate = 1;
+    const done = ended(fly);
+    scr.style.backgroundImage = "";
+    fly.currentTime = 0;
+    scr.classList.add("on", "soft");
+    try { await fly.play(); } catch {                     // prelet ne može da krene: About se otvori bez njega
+      scr.classList.remove("on", "soft"); studio.classList.remove("go"); ROOT.classList.remove("ab-film");
+      film = 0; busy = false; heat(null, true);
+      return panels();
+    }
+    if (!abl.getAttribute("src")) abl.src = `${S}ab-loop.mp4`;
+    abl.preload = "auto";
+    setTimeout(() => { hush(); loop.pause(); }, 280);
+    await Promise.race([until(fly, .95, 2000), done]);
+    panels();                                             // ekrani se otvaraju dok kamera sleće
+    await done;
+    abl.currentTime = 0;
+    abl.play().then(() => shown(abl)).then(() => abl.classList.add("on")).catch(() => {});   // Boško diše u bliskom kadru
+    film = 2;
+    if (wantClose) closeAbout();
   }
   // brojke na levom ekranu se odbroje kad se ekran upali
   const nums = $$("#about [data-n]");
@@ -180,17 +280,42 @@ if (document.body.classList.contains("is-studio")) {
   }
   async function closeAbout() {
     if (!ab.open || ab.classList.contains("out")) return;
+    if (film === 1) { wantClose = true; return; }         // kamera još prilazi: zatvori čim stane
     ab.classList.remove("in");
     ab.classList.add("out");
-    await wait(reduce ? 220 : 720);
+    if (film !== 2) { await wait(reduce ? 220 : 720); return shut(); }
+    film = 3;
+    const c = ng.cam;
+    fly.src = `${S}ab-out.mp4`; fly.preload = "auto"; armed = null;
+    c.preload = "auto"; c.loop = false; c.playbackRate = 1; c.currentTime = T_CAM;   // kamera na šinama čeka svoj povratak
+    loop.currentTime = 0;
+    await Promise.all([ready(fly), wait(160)]);
+    const done = ended(fly);
+    const ok = await fly.play().then(() => shown(fly)).then(() => 1, () => 0);
+    abl.classList.remove("on");                           // ispod je prelet unazad, isti kadar
+    await wait(560);
     shut();
+    abl.pause();
+    if (ok) await Promise.race([done, wait(4000)]);
+    // široki kadar: petlja kreće od početka, kamera na šinama se otkotrlja kući
+    c.style.transition = "none";
+    c.classList.add("on");
+    c.play().catch(() => {});
+    if (!reduce) { loop.play().catch(() => {}); await shown(loop); }
+    scr.classList.remove("on", "soft");
+    requestAnimationFrame(() => (c.style.transition = ""));
+    studio.classList.remove("go");
+    ROOT.classList.remove("ab-film");
+    busy = false; film = 0;
   }
   for (const b of $$("[data-about]")) b.addEventListener("click", openAbout);
   $$("[data-close]", ab).forEach((b) => b.addEventListener("click", closeAbout));
   ab.addEventListener("cancel", (e) => { e.preventDefault(); closeAbout(); });          // Esc
   ab.addEventListener("click", (e) => { if (!e.target.closest(".ab__scr")) closeAbout(); });   // klik pored ekrana
   ab.addEventListener("close", () => { ab.classList.remove("in", "out"); ROOT.classList.remove("ab-open"); });
-  if (location.hash === "#about") openAbout();
+  // Esc dok kamera još prilazi (ekrani još nisu otvoreni): About se zatvori čim kamera stane
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && film === 1) wantClose = true; });
+  if (location.hash === "#about") { heat(null, true); panels(); }                       // direktan link: bez prileta
 
   // kad je studio miran, hover snimci se učitaju unapred
   // (na telefonu ne: tamo hovera nema)
@@ -430,10 +555,11 @@ if (document.body.classList.contains("is-studio")) {
       if (iv.readyState < 3) return endIntro(true);
       iv.play().then(() => {
         if (over) return;
-        fitLabels(); raf = requestAnimationFrame(tick);
+        fitLabels(); raf = requestAnimationFrame(tick); warmAbout();
       }).catch(() => endIntro(true));
     });
-  }
+  } else if (window.requestIdleCallback) requestIdleCallback(warmAbout, { timeout: 3000 });
+  else setTimeout(warmAbout, 1500);
 
   // povratak iz kategorije: hero se vrati u ekran, pa kamera izleti nazad u studio
   if (ROOT.dataset.back && small()) telBack(ROOT.dataset.back);
@@ -464,10 +590,10 @@ if (document.body.classList.contains("is-studio")) {
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
     endIntro(true);
-    busy = false; armed = null;
+    busy = false; armed = null; film = 0;
     telRest();
-    studio.classList.remove("go");
-    scr.classList.remove("on"); cnt.classList.remove("on");
+    studio.classList.remove("go"); ROOT.classList.remove("ab-film");
+    scr.classList.remove("on", "soft"); cnt.classList.remove("on"); abl.classList.remove("on"); abl.pause();
     scr.style.viewTransitionName = ""; scr.style.backgroundImage = "";
     bw.classList.remove("on", "flat", "out");
     fly.pause(); cnt.pause();
@@ -1070,6 +1196,8 @@ if (document.body.classList.contains("is-cat")) {
     const meta = $(".ux__info .led__meta"), kEl = $(".led__k", meta), tEl = $(".led__t", meta), lEl = $(".led__line", meta), yEl = $(".ux__try span", meta), links = $(".ux__links");
     const DW = 1440, DH = 900, PW = 390, PH = 844;
     let cur = -1, on = false, G = {}, tk = 0;
+    // stigao direktno (ne preletom iz studija): ekran je od starta u svom obliku, bez pretvaranja 16:9 -> 16:10 (pomeranje strane)
+    let direct = ROOT.dataset.in !== "fly";
     const esc2 = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
     // geometrija: ekran 16:10 do 1440 px; prototip se crta u svojoj veličini i samo umanjuje (nikad uveća)
@@ -1089,7 +1217,7 @@ if (document.body.classList.contains("is-cat")) {
       ux.style.perspective = `${pv}px`;
       ux.style.setProperty("--cy", `${cy}px`);
       scr.style.width = `${w}px`;
-      scr.style.height = `${cur < 0 ? (w * 9) / 16 : h}px`;
+      scr.style.height = `${cur < 0 && !direct ? (w * 9) / 16 : h}px`;
       scr.style.setProperty("--x", `${-sh}px`);
       live.style.setProperty("--s", s);
       live.style.setProperty("--lw", `${w / s}px`);
@@ -1220,6 +1348,7 @@ if (document.body.classList.contains("is-cat")) {
       ux.classList.remove("is-on", "is-phone");
       scr.classList.remove("is-prog");
       live.classList.remove("is-live");
+      direct = false;                                      // nazad u studio: ekran se vrati u 16:9 za prelet
       cur = -1; lay();
       intro.play().catch(() => {});
       await wait(450);
@@ -1236,13 +1365,14 @@ if (document.body.classList.contains("is-cat")) {
     const meta = $(".sig__info .led__meta"), kEl = $(".led__k", meta), tEl = $(".led__t", meta), lEl = $(".led__line", meta);
     const snd = $(".sig__snd"), sndL = $("span", snd);
     let cur = -1, on = false, tk = 0, F = [], now = -1, G = {};
+    let direct = ROOT.dataset.in !== "fly";              // kao UI/UX: bez preleta ekran je od starta u obliku prvog filma
     v.loop = true;
 
     // ekran stoji između naslova i teksta ispod njega; nikad veći od fajla (1920)
     function lay() {
       const sm = small(), z = sm && zone();
       const cx = innerWidth / 2, cy = sm ? z.cy : (140 + innerHeight - 250) / 2, ah = sm ? z.h : Math.max(220, innerHeight - 410);
-      const ar = cur < 0 ? 16 / 9 : A[cur].ar;
+      const ar = cur < 0 ? (direct ? A[0].ar : 16 / 9) : A[cur].ar;
       let w, h;
       if (ar > 1) { w = Math.min(sm ? innerWidth - 32 : innerWidth * 0.56, 1920, ah * ar); h = w / ar; }
       else { h = Math.min(ah * (sm ? 0.9 : 0.96), 1920); w = h * ar; }
@@ -1353,7 +1483,7 @@ if (document.body.classList.contains("is-cat")) {
         if (t !== tk) return;
         scr.classList.add("is-prog");
         if (first) intro.pause();
-        v.src = a.src; v.poster = a.poster; v.muted = snd.getAttribute("aria-pressed") !== "true";
+        v.src = a.src + (a.start ? `#t=${a.start}` : ""); v.poster = a.poster;   // start: preskoči crni uvod filma (petlja posle ide od 0) v.muted = snd.getAttribute("aria-pressed") !== "true";
         v.play().catch(() => {});
       });
       lay();
@@ -1402,6 +1532,7 @@ if (document.body.classList.contains("is-cat")) {
       drop(F); F = [];
       sig.classList.remove("is-on");
       scr.classList.remove("is-prog", "is-tune");
+      direct = false;
       cur = -1; lay();
       intro.play().catch(() => {});
       await wait(450);

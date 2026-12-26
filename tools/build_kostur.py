@@ -508,9 +508,10 @@ def studio(items):
     x, y, w, h = BOSKO
     hits.insert(3, f'<button type="button" class="hit hit--bosko" data-k="bosko" data-about tabindex="-1" aria-hidden="true" style="left:{x}%;top:{y}%;width:{w}%;height:{h}%;{_tel("bosko")}">'
                    f'<span class="hit__lab"><b>{_chars("Who am I?")}</b></span><span class="hit__tl">About me</span></button>')
-    # hover u dva sloja: ng = animacija bez sjaja (Boško poslednji, preko svih), gl = sjaj i svetla
-    for k in ("brand", "ai", "uiux", "motion", "3d", "bosko"):
-        hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
+    # hover u dva sloja: ng = animacija bez sjaja, gl = sjaj i svetla. "cam" je kamera na šinama iz Boškovog hovera,
+    # zaseban sloj da se vrati na mesto čim miš ode sa Boška (k.js MOV); 3d2 i cam imaju guste ključne frejmove
+    for k, f in (("brand", "brand"), ("ai", "ai"), ("uiux", "uiux"), ("motion", "motion"), ("3d", "3d2"), ("bosko", "bosko"), ("cam", "cam")):
+        hv.append(f'<video class="ng" data-k="{k}" src="{S}ng-{f}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     for k in ("brand", "3d", "ai", "bosko", "uiux", "motion"):
         hv.append(f'<video class="gl" data-k="{k}" src="{S}gl-{k}.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>')
     order = ["motion", "uiux", "aivideo", "brending", "3d"]
@@ -525,7 +526,7 @@ def studio(items):
     <video id="intro" muted playsinline preload="none" aria-hidden="true"></video>
     {chr(10).join("    " + v for v in hv).strip()}
     {chr(10).join("    " + v for v in hits).strip()}
-    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
+    <div id="scr" aria-hidden="true"><video id="fly" muted playsinline preload="none"></video><video id="cnt" muted loop playsinline preload="none"></video><video id="abl" muted loop playsinline preload="none"></video>{bgrid(S)}</div>
   </div>
   <p class="hint" aria-hidden="true">Tap a screen to open it</p>
   <nav class="dock" aria-label="Stations"><i class="dock__t" aria-hidden="true"></i>{dock}<button type="button" data-k="bosko" data-about>{_SVG(DOCK_IC["about"])}<span>About</span></button><button type="button" class="dock__ct" popovertarget="contact">{_SVG(_IC_MAIL)}<span>Contact</span></button></nav>
@@ -667,7 +668,7 @@ def ux_page(S, mine):
 AI = [
     dict(id=1, t="DEAD AIR", kind="AI film · Self-initiated · 0:48", glow="#FF3D2E", ar=2.39, crop=(1920, 804, 0, 138),
          line="A trailer for a film that doesn’t exist: eleven years without a signal, one operator on the last mast, and the night someone answers.",
-         beats=[3, 7, 11, 14, 17, 20.5, 25, 31, 36, 40]),
+         beats=[3, 7, 11, 14, 17, 20.5, 25, 31, 36, 40], start=2.1),   # start: film počinje sa 2 s crnog, ekran kreće od slike
     dict(id=8, t="Cassa Realty", kind="Reel 9:16 · Cassa Realty · 0:28", glow="#D9B06C", ar=9 / 16, crop=None,
          line="Of all the windows in the city, one is yours. The camera travels from window to window and lands on the night skyline, where the agency signs off.",
          beats=[0.6, 3.2, 5.6, 8.4, 11.2, 14.2, 17.4, 19.2, 22.4, 25.6]),

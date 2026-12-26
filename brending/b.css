@@ -87,7 +87,7 @@
 .pf img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .45s var(--out); }
 .pf img.is-on { opacity: 1; }
 .sw { display: flex; gap: 6px; margin-top: 18px; }
-.sw button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px 8px 10px; border: 1px solid currentColor; border-radius: 99px; background: none; font: 600 13px/1 var(--f-sans); cursor: pointer; opacity: .62; transition: opacity .2s; }
+.sw button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px 8px 10px; border: 1px solid currentColor; border-radius: 99px; background: none; font: 600 13px/1 var(--f-sans); cursor: pointer; opacity: .7; transition: opacity .2s; }   /* .7: kontrast 5,4:1 na svetloj pozadini (WCAG AA) */
 .sw button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--c, currentColor); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
 .sw button[aria-pressed="true"] { opacity: 1; }
 .sw button:hover { opacity: 1; }
@@ -178,7 +178,7 @@
 .sc__info { padding-top: clamp(16px, 6svh, 64px); }
 .sc__info p { margin: 26px 0 0; max-width: 34rem; }
 .sc__info b { color: var(--a); }
-.sc__info .sc__n { font: 600 12px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+.sc__info .sc__n { font: 600 12px/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; }   /* puna boja: na crvenoj ITS pozadini je i tako tek 4,7:1 */
 .phone { width: min(360px, 86vw); height: min(720px, 78svh); padding: 10px; border-radius: 44px; background: #0b0b0c; box-shadow: 0 60px 100px -40px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .14); }
 .feed { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; border-radius: 34px; background: #000; scrollbar-width: none; }
 .feed::-webkit-scrollbar { display: none; }

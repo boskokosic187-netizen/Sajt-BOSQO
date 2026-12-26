@@ -34,6 +34,7 @@ def ff(dst, *args, crf=23, g=24, vf=None, x=()):
 # Gusto samo gde k.js skače usred snimka: sjaj (gl, na 4 s i bilo gde) i sadržaj ekrana (c, na 2 s).
 # Petlja, animacija (ng) i preleti se puštaju samo od početka.
 G_LONG = 96
+G_SEEK = 8          # snimci koje k.js premotava usred pokreta (kamera, Scout)
 
 # Boškov lik (stolica u sredini kadra): x264 mu daje više bitova nego ostatku kadra, da lice ostane oštro
 BOSKO_ROI = "addroi=x=816:y=288:w=304:h=464:qoffset=-0.18"
@@ -59,15 +60,32 @@ def main():
     # hover u dva sloja (UE Scripts/tools/studio_glow.py): ng = animacija bez sjaja + maska stanice, gl = samo sjaj
     for n in ("3d", "ai", "bosko", "brand", "motion", "uiux"):
         ff(OUT / f"gl-{n}.mp4", "-i", F / f"fin_hero_gls_{n}.mp4", crf=26)   # 8 s: predstava + stalni sjaj (hold_glow.py)
+        if n == "3d":
+            continue
         ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{n}.mp4", crf=24, g=G_LONG, vf=BOSKO_ROI if n == "bosko" else None)
-        if not (OUT / f"mask-{n}.png").exists():
-            shutil.copyfile(F / f"mask_{n}.png", OUT / f"mask-{n}.png")
+    # Pokretni predmeti (kamera na šinama iz Boškovog hovera, Scout iz 3D hovera): k.js ih premotava na povratak čim miš
+    # ode (MOV), zato gusti ključni frejmovi. Da fajl ostane mali, u snimku je samo oblast predmeta (maska iz
+    # tools/studio_maske.py, koja se pravi pre ovoga iz UE rendera), ostalo je crno.
+    for n, src in (("cam", "bosko"), ("3d2", "3d")):
+        m = OUT / f"mask3-{'3d' if n == '3d2' else n}.png"
+        if not m.exists():
+            raise SystemExit(f"nema {m.name}: prvo python -I tools/studio_maske.py")
+        ff(OUT / f"ng-{n}.mp4", "-i", F / f"fin_hero_hvng_{src}.mp4", "-loop", "1", "-i", m, "-filter_complex",
+           "[1:v]alphaextract,scale=1920:1080:flags=bicubic,gblur=sigma=10,lut=y='min(255,val*16)',format=gray[m];"
+           "[0:v][m]alphamerge[v];color=black:s=1920x1080:r=24[b];[b][v]overlay=format=yuv420,format=yuv420p",
+           "-frames:v", "96", crf=24, g=G_SEEK)
     # preleti: tamo i nazad; 3D ide sa udarcem (3dp), a nazad običnim preletom unazad
     for n in ("motion", "ai", "uiux", "brand"):
         ff(OUT / f"fly-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=24, g=48)
         ff(OUT / f"back-{n}.mp4", "-i", F / f"fin_klik_{n}.mp4", crf=24, g=48, vf="reverse")
     ff(OUT / "fly-3d.mp4", "-i", F / "fin_klik_3dp.mp4", crf=24, g=48)
     ff(OUT / "back-3d.mp4", "-i", F / "fin_klik_3d.mp4", crf=24, g=48, vf="reverse")
+    # About: prilaz Bošku (prelet, on odmahne), petlja bliskog kadra (diše) i povratak u široki kadar
+    # (UE fin_fly_bosko + ekrani_fly_comp.py: BOSQO_BKSEQ=wave / BOSQO_FLYFREEZE / BOSQO_FLYREV)
+    BIG = "addroi=x=640:y=120:w=640:h=840:qoffset=-0.15"   # Boško u bliskom kadru
+    ff(OUT / "ab-in.mp4", "-i", F / "fin_about_in.mp4", crf=23, g=G_LONG)
+    ff(OUT / "ab-loop.mp4", "-i", F / "fin_about_loop.mp4", crf=23, g=G_LONG, vf=BIG)
+    ff(OUT / "ab-out.mp4", "-i", F / "fin_about_out.mp4", crf=24, g=G_LONG)
     # sadržaj ekrana posle preleta (isti izvor i isto rastezanje kao u kompozitu, nastavlja od 2,0 s)
     ff(OUT / "c-motion.mp4", "-i", G / "motion_loop_10s.mp4", crf=23)
     # izvor je 2.39:1 (1920x804): isečak 16:9 tačno kao kraj preleta (fly-ai), ne razvlačenje
